@@ -1,0 +1,43 @@
+# PRAXIS Project State
+# This file is managed by the PRAXIS framework.
+# Updated automatically by hook scripts and /status command.
+
+project:
+  name: "{Project Name}"
+  level: auto
+  started: ""
+  last_session: ""
+
+phases:
+  discover:
+    status: not-started
+  plan:
+    status: not-started
+  validate:
+    status: not-started
+  architect:
+    status: not-started
+  design:
+    status: not-started
+  stories:
+    status: not-started
+  build:
+    status: not-started
+  test:
+    status: not-started
+  review:
+    status: not-started
+  retro:
+    status: not-started
+
+current:
+  phase: ""
+  agent: ""
+  story: ""
+
+metrics:
+  stories_total: 0
+  stories_completed: 0
+  test_coverage: 0
+  security_findings: 0
+  gates_passed: 0

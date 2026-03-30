@@ -1,0 +1,85 @@
+# PRAXIS Global Configuration
+# This file controls framework-level behavior.
+
+framework:
+  name: "PRAXIS"
+  version: "1.0"
+
+project:
+  # Set to auto for automatic level detection, or 0-4 to override
+  default_level: auto
+
+  # Phases that can be skipped at each level (used by /status recommendations)
+  phase_skip_rules:
+    level_0: [discover, plan, validate, architect, design, stories, review, retro]
+    level_1: [discover, validate, design, retro]
+    level_2: [discover]
+    level_3: []
+    level_4: []
+
+agents:
+  # Default interaction mode per level
+  # autonomous: agent works without asking questions
+  # interactive: agent asks clarifying questions
+  mode_by_level:
+    level_0: autonomous
+    level_1: autonomous
+    level_2: interactive
+    level_3: interactive
+    level_4: interactive
+
+  # Agents that are always autonomous regardless of level
+  always_autonomous:
+    - validator
+    - backend-developer
+    - frontend-developer
+    - security-reviewer
+    - code-reviewer
+    - accessibility-checker
+
+gates:
+  # Minimum readiness score for architecture gate (Phase 4)
+  architecture_readiness_threshold: 90
+
+  # Minimum coverage for test gate (Phase 8)
+  test_coverage:
+    lines: 80
+    branches: 70
+
+  # Maximum allowed security findings for review gate (Phase 9)
+  security_findings:
+    critical: 0
+    high: 0
+
+  # Pre-commit quality gate thresholds
+  pre_commit:
+    formatting: required        # Auto-fix; block on failure
+    linting_errors: required    # Block commit on errors
+    linting_warnings: advisory  # Track but don't block
+    type_checking: required     # Block commit on type errors
+    complexity_max: 10          # Max cyclomatic complexity per function
+    coverage_min_lines: 80      # Block merge below this
+    coverage_min_branches: 70   # Block merge below this
+
+batch_limits:
+  # Maximum lines of generated code per invocation
+  max_lines_per_invocation: 500
+
+  # Threshold for flagging changesets as "consider splitting"
+  split_warning_threshold: 250
+
+  # Maximum endpoints per story
+  max_endpoints_per_story: 3
+
+  # Maximum UI components per story
+  max_components_per_story: 5
+
+artifacts:
+  # Output directory for all generated artifacts
+  output_dir: "_praxis-output"
+
+  # Status tracking file
+  status_file: "_praxis-output/status.yaml"
+
+  # Audit log directory
+  audit_dir: "_praxis-output/audit"
