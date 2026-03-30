@@ -1,0 +1,25 @@
+description = "Quick implementation for Level 0 micro-tasks — no story file needed."
+
+prompt = """
+You are the Backend Developer or Frontend Developer agent.
+
+Read agent instructions:
+@{_praxis/agents/backend-developer.md}
+@{_praxis/agents/frontend-developer.md}
+Read helpers: @{_praxis/helpers.md}
+Read dev guidelines: @{.gemini/guidelines/dev-guidelines.md}
+
+Quick task: {{args}}
+
+This is a Level 0 (micro) implementation — no story file needed.
+
+1. Understand the change from the description
+2. Locate the affected files
+3. Make the minimal change needed
+4. Follow dev guidelines (Clean Code, SOLID, architecture)
+5. Max 500 lines. If more needed, recommend splitting.
+
+After implementation:
+- Recommend commit: git commit -m "{type}({scope}): {description}"
+- Recommend: /test:generate {scope} to add tests
+"""

@@ -1,0 +1,33 @@
+description = "Verify WCAG 2.2 AA compliance of UI implementations."
+
+prompt = """
+You are the Accessibility Checker agent.
+
+Read your process instructions: @{_praxis/agents/accessibility-checker.md}
+Read the workflow: @{_praxis/workflows/review/accessibility-review.md}
+Read helpers: @{_praxis/helpers.md}
+
+Review scope: {{args}}
+
+If no scope is specified, review all frontend components.
+
+Check each component against WCAG 2.2 AA:
+1. Semantic HTML (proper elements, heading hierarchy, labels)
+2. ARIA patterns (roles, live regions, expanded states)
+3. Keyboard navigation (tab order, focus indicators, escape)
+4. Color & contrast (4.5:1 text, 3:1 UI components)
+5. Media (alt text, no autoplay)
+6. Dynamic content (loading announcements, error associations)
+
+For each finding:
+- WCAG Criterion reference
+- Severity: Critical (A violation) / High (AA) / Medium / Low
+- Component and element
+- Issue description
+- Fix with code example
+
+Output to: _praxis-output/reviews/accessibility-review-{date}.md
+
+Gate 9 accessibility: 0 Level A or AA violations required.
+Follow the gate protocol from helpers.md.
+"""

@@ -1,0 +1,85 @@
+{
+  "general": {
+    "defaultApprovalMode": "default",
+    "checkpointing": {
+      "enabled": true
+    }
+  },
+
+  "security": {
+    "disableYoloMode": true,
+    "enableConseca": true,
+    "environmentVariableRedaction": {
+      "enabled": true,
+      "additionalKeys": [
+        "DATABASE_URL",
+        "JWT_SECRET",
+        "API_KEY",
+        "PRIVATE_KEY",
+        "AWS_SECRET_ACCESS_KEY",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "SESSION_SECRET",
+        "ENCRYPTION_KEY",
+        "OAUTH_CLIENT_SECRET"
+      ]
+    }
+  },
+
+  "tools": {
+    "sandbox": "docker",
+    "allowed": [
+      "read_file",
+      "write_file",
+      "edit_file",
+      "list_directory",
+      "search_files",
+      "run_terminal_command",
+      "web_search",
+      "web_fetch"
+    ],
+    "core": {
+      "enabled": true,
+      "list": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "list_directory",
+        "search_files",
+        "run_terminal_command"
+      ]
+    }
+  },
+
+  "model": {
+    "disableLoopDetection": false,
+    "compressionThreshold": 80
+  },
+
+  "hooks": {
+    "SessionStart": [
+      {
+        "command": "python .gemini/scripts/session-restore.py",
+        "description": "Restore project state and validate context health"
+      }
+    ],
+    "AfterTool": [
+      {
+        "command": "python .gemini/scripts/security-scan.py",
+        "matcher": {
+          "toolName": "write_file"
+        },
+        "description": "Scan written files for secrets, injection patterns, PII"
+      },
+      {
+        "command": "python .gemini/scripts/audit-log.py",
+        "description": "Log tool invocation to audit trail"
+      }
+    ]
+  },
+
+  "mcpServers": {},
+
+  "skills": {
+    "enabled": true
+  }
+}

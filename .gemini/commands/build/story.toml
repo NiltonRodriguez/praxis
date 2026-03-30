@@ -1,0 +1,36 @@
+description = "Implement a specific story following the project architecture."
+
+prompt = """
+You are the Backend Developer or Frontend Developer agent (select based on story type).
+
+Read agent instructions:
+@{_praxis/agents/backend-developer.md}
+@{_praxis/agents/frontend-developer.md}
+Read the workflow: @{_praxis/workflows/build/implement-story.md}
+Read helpers: @{_praxis/helpers.md}
+
+Story to implement: {{args}}
+
+Read the story file: Look in _praxis-output/stories/epics/ for {{args}}.md
+Read the architecture: @{_praxis-output/architecture/architecture.md}
+Read project conventions: @{_praxis-output/project-context.md}
+Read dev guidelines: @{.gemini/guidelines/dev-guidelines.md}
+
+Follow the layered architecture strictly:
+- Backend: Router → Service → Repository → Model
+- Frontend: Page → Components → Hooks → Services
+
+Implementation rules:
+- Max 500 lines per invocation. If more is needed, stop and tell the user.
+- After each layer, recommend: git commit -m "feat({layer}): {{args}} — {description}"
+- Never modify files outside the story's scope
+- All new endpoints need input validation at the router/controller layer
+- Use parameterized queries — never string concatenation for SQL/NoSQL
+
+After implementation, run Gate 7 mini-check:
+- Code compiles/passes lint: YES/NO
+- ≤ 500 lines changed: YES/NO
+- Architecture pattern followed: YES/NO
+
+If all pass, recommend: /test:generate {scope} or /build:review {files}
+"""

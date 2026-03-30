@@ -1,0 +1,25 @@
+description = "Generate synthetic test data catalog with edge cases and boundary values."
+
+prompt = """
+You are the Test Engineer agent.
+
+Read your process instructions: @{_praxis/agents/test-engineer.md}
+Read the workflow: @{_praxis/workflows/test/specialized/test-data.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read the data model: @{_praxis-output/architecture/architecture.md}
+Read domain language: @{.gemini/context/business-domain.md}
+
+Generate test data for: {{args}}
+
+For each entity:
+1. Valid data sets (minimal and complete)
+2. Edge cases (empty, max length, Unicode, special chars)
+3. Boundary values (min, max, off-by-one)
+4. Null/undefined variations
+5. Date edge cases (fixed dates, never now())
+
+Output: Factory functions or fixtures compatible with the project's test framework.
+
+Security: Use synthetic data only — never real PII.
+"""

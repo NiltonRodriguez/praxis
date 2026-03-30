@@ -1,0 +1,70 @@
+# Definition of Done (DoD)
+
+> A story or feature is "Done" when it meets ALL criteria below.
+> Used by: Phase 9 (Review), `/review:security`, `/review:accessibility`
+
+---
+
+## Code Quality
+
+- [ ] Code compiles without errors
+- [ ] Formatter passes (Black+isort / Prettier — no style violations)
+- [ ] Linter passes with zero errors (Ruff / ESLint)
+- [ ] Type checker passes (MyPy / tsc — strict mode)
+- [ ] Cyclomatic complexity ≤10 per function (Radon / ESLint)
+- [ ] Architecture pattern followed — no layer bypassing
+- [ ] Input validation at entry layer (router/controller)
+- [ ] Parameterized queries — no string concatenation for SQL/NoSQL
+- [ ] No hardcoded secrets, URLs, or configuration values
+- [ ] Error handling follows project conventions
+- [ ] Code does not exceed batch limits (≤500 lines per story layer)
+
+## Testing
+
+- [ ] Unit tests written and passing
+- [ ] Integration tests written and passing (where applicable)
+- [ ] Test coverage ≥80% lines, ≥70% branches
+- [ ] Edge cases and error paths covered
+- [ ] Tests are independent — no shared mutable state
+- [ ] Mock external dependencies — no real service calls in tests
+
+## Security
+
+- [ ] No Critical or High findings in security review
+- [ ] OWASP Top 10 Web risks addressed
+- [ ] No secrets in code or configuration files
+- [ ] Authentication/authorization verified for all endpoints
+- [ ] Input sanitization at all entry points
+
+## Accessibility
+
+- [ ] WCAG 2.2 AA compliance verified (for UI changes)
+- [ ] Semantic HTML used
+- [ ] ARIA attributes present where needed
+- [ ] Keyboard navigation functional
+- [ ] Color contrast ratios met (4.5:1 for text, 3:1 for UI)
+
+## Documentation
+
+- [ ] All public functions/classes have docstrings (Google-style / TSDoc)
+- [ ] Docstrings include: Args, Returns, Raises/Throws
+- [ ] API endpoints produce valid OpenAPI / Swagger documentation
+- [ ] Request/response schemas are complete and accurate in API docs
+- [ ] Error responses documented with codes and messages
+- [ ] Service contracts documented with typed interfaces
+- [ ] Architecture Decision Records created for significant decisions
+- [ ] README updated if setup steps changed
+
+## Version Control
+
+- [ ] Commits follow conventional format: `{type}({scope}): {description}`
+- [ ] Each logical layer committed separately
+- [ ] No merge conflicts with target branch
+- [ ] Checkpoint created at phase gate completion
+
+## Traceability
+
+- [ ] Story links to source requirement (FR-NNN or NFR-NNN)
+- [ ] All acceptance criteria verified
+- [ ] `_praxis-output/status.yaml` updated
+- [ ] Review report generated and findings resolved

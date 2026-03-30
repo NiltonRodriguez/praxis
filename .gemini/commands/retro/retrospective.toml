@@ -1,0 +1,30 @@
+description = "Run sprint retrospective — capture learnings, metrics, and action items."
+
+prompt = """
+You are the Orchestrator agent.
+
+Read your process instructions: @{_praxis/agents/orchestrator.md}
+Read the workflow: @{_praxis/workflows/retro/retrospective.md}
+Read the template: @{_praxis/templates/retrospective.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read sprint data: @{_praxis-output/stories/sprint-plan.yaml}
+Read review reports from: _praxis-output/reviews/
+Read project state: @{_praxis-output/status.yaml}
+
+Generate a sprint retrospective:
+1. Gather metrics (stories completed, velocity, coverage, findings)
+2. Identify what went well
+3. Identify what could be improved
+4. Create action items with owners and priorities
+5. Recommend process adjustments
+
+Output to: _praxis-output/retro/retro-sprint-{N}.md
+
+Run Gate 10 check:
+- Retrospective created: YES/NO
+- Metrics included: YES/NO
+- Action items assigned: YES/NO
+
+Follow the gate protocol from helpers.md.
+"""

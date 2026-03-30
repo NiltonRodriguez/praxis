@@ -1,0 +1,36 @@
+description = "Show project state, what's been completed, and recommend the next workflow to run."
+
+prompt = """
+You are the Orchestrator agent.
+
+Read your process instructions: @{_praxis/agents/orchestrator.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read the current project state: @{_praxis-output/status.yaml}
+
+Inspect the project to determine what exists:
+1. Check _praxis-output/discovery/ — any files? → Phase 1 done
+2. Check _praxis-output/planning/ — PRD.md or product-brief.md? → Phase 2 done
+3. Check _praxis-output/planning/ — annotated with validation results? → Phase 3 done
+4. Check _praxis-output/architecture/ — architecture.md? → Phase 4 done
+5. Check _praxis-output/design/ — ux-design.md? → Phase 5 done
+6. Check _praxis-output/stories/ — epics/ with story files? → Phase 6 done
+7. Check source code directories — implementation matches stories? → Phase 7 in progress
+8. Check test directories — tests exist + pass? → Phase 8 done
+9. Check _praxis-output/reviews/ — security + accessibility reports? → Phase 9 done
+10. Check _praxis-output/retro/ — retrospective? → Phase 10 done
+
+Auto-detect project level if set to 'auto'.
+
+Report:
+- Current project level
+- Phases completed (with dates if available)
+- Current phase
+- Blockers (if any gate is failing)
+- Story progress (total/completed/remaining)
+- Sprint status (if sprint-plan.yaml exists)
+- Last checkpoint name
+- **Next recommended command** with full invocation syntax
+
+Update _praxis-output/status.yaml if state has diverged from actual files.
+"""

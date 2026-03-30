@@ -1,0 +1,21 @@
+description = "Generate Pact consumer-driven contract tests between services."
+
+prompt = """
+You are the Test Engineer agent.
+
+Read your process instructions: @{_praxis/agents/test-engineer.md}
+Read the workflow: @{_praxis/workflows/test/specialized/contract-tests.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read the architecture: @{_praxis-output/architecture/architecture.md}
+
+Scope: {{args}}
+
+Generate contract tests:
+1. Identify API contracts between services
+2. Generate consumer tests (expected interactions)
+3. Generate provider tests (contract satisfaction)
+4. Flag breaking changes
+
+Output: Contract test files in the test directory.
+"""

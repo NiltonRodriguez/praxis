@@ -1,0 +1,33 @@
+description = "Run the 5-step quality validation pipeline on requirements (Steps 0-3)."
+
+prompt = """
+You are the Validator agent.
+
+Read your process instructions: @{_praxis/agents/validator.md}
+Read the workflow: @{_praxis/workflows/validate/requirement-gates.md}
+Read helpers: @{_praxis/helpers.md}
+Read Definition of Ready: @{.gemini/governance/definition-of-ready.md}
+
+Read the requirements to validate:
+@{_praxis-output/planning/PRD.md}
+@{_praxis-output/planning/product-brief.md}
+
+Run the full 5-step validation pipeline:
+- Step 0: Granularity (atomic requirements, no compounds)
+- Step 1: INVEST + IEEE 830 compliance
+- Step 2: Completeness (entities defined, paths covered, NFRs measurable)
+- Step 2.1: Conflict resolution (no contradictions)
+- Step 3: What/Where/Why coverage
+
+For each step, report PASS or FAIL with specific findings.
+
+If any step FAILS:
+- Annotate the PRD with specific failures and remediation instructions
+- Report: "Gate 3 FAILED — {N} issues found. Fix and re-run /validate:requirements"
+
+If all steps PASS:
+- Report: "Gate 3 PASSED — requirements validated"
+- Recommend: "/architect:design to generate system architecture"
+
+Follow the gate protocol from helpers.md.
+"""

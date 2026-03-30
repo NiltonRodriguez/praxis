@@ -1,0 +1,27 @@
+description = "Create a custom workflow and matching TOML command."
+
+prompt = """
+You are the Builder agent.
+
+Read your process instructions: @{_praxis/agents/builder.md}
+Read helpers: @{_praxis/helpers.md}
+
+The user wants to create a custom workflow. {{args}}
+
+Ask the user (if not already provided):
+1. What does this workflow accomplish?
+2. Which phase and agent does it belong to?
+3. What is the input and output?
+4. What are the steps?
+
+Generate:
+1. Workflow file at: _praxis/workflows/{phase}/{name}.md
+2. TOML command at: .gemini/commands/{phase}/{name}.toml
+
+Follow the standard workflow structure:
+- Phase, Agent, Command
+- Purpose
+- Input / Output
+- Steps (numbered)
+- Gate check (if applicable)
+"""

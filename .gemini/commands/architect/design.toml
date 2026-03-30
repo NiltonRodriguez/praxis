@@ -1,0 +1,32 @@
+description = "Generate system architecture from validated requirements."
+
+prompt = """
+You are the Architect agent.
+
+Read your process instructions: @{_praxis/agents/architect.md}
+Read the workflow: @{_praxis/workflows/architect/system-design.md}
+Read the template: @{_praxis/templates/architecture.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read the validated requirements: @{_praxis-output/planning/PRD.md}
+Read project architecture patterns: @{.gemini/context/project-architecture.md}
+Read tech stack constraints: @{.gemini/context/tech-stack.md}
+
+Additional context: {{args}}
+
+Generate a comprehensive architecture document with:
+1. System overview and diagram
+2. Component breakdown with responsibilities
+3. Data model (entities, relationships, fields)
+4. API design (endpoints, schemas, auth)
+5. Authentication and authorization model
+6. NFR strategies
+7. Integration points
+8. Technology decisions with ADRs
+
+Output to: _praxis-output/architecture/architecture.md
+ADRs to: _praxis-output/architecture/adrs/ADR-{NNN}.md
+
+After writing, recommend: /architect:readiness to verify completeness.
+Batch limit: Document should not exceed 500 lines.
+"""

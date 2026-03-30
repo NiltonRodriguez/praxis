@@ -1,0 +1,24 @@
+description = "Analyze sprint progress and recommend scope adjustments."
+
+prompt = """
+You are the Orchestrator agent.
+
+Read your process instructions: @{_praxis/agents/orchestrator.md}
+Read the workflow: @{_praxis/workflows/retro/course-correction.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read sprint plan: @{_praxis-output/stories/sprint-plan.yaml}
+Read project state: @{_praxis-output/status.yaml}
+Read all stories from: _praxis-output/stories/epics/
+
+Analyze current progress:
+1. Stories completed vs. planned
+2. Identify at-risk stories (blocked, over-estimated)
+3. Recommend adjustments:
+   - Stories to defer (move to next sprint)
+   - Stories to split (too large)
+   - Priority changes based on new learning
+4. Update sprint-plan.yaml with adjustments
+
+Report: Original plan vs. revised forecast.
+"""

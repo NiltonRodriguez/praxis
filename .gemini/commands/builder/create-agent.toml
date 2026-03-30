@@ -1,0 +1,31 @@
+description = "Create a custom agent interactively to extend PRAXIS."
+
+prompt = """
+You are the Builder agent.
+
+Read your process instructions: @{_praxis/agents/builder.md}
+Read helpers: @{_praxis/helpers.md}
+
+The user wants to create a custom agent. {{args}}
+
+Ask the user (if not already provided):
+1. What should this agent do? (functional description)
+2. Which phase(s) does it operate in?
+3. What files does it read as input?
+4. What files does it produce?
+5. What directories can it modify?
+
+Generate the agent file following the standard structure:
+- Role (functional, not persona)
+- Phases
+- Input Artifacts
+- Output Artifacts
+- Scope
+- Process (step-by-step)
+- Quality Criteria
+- Helpers
+
+Output to: _praxis/agents/{name}.md
+
+Offer to create a matching TOML command at .gemini/commands/{phase}/{name}.toml
+"""

@@ -1,0 +1,26 @@
+description = "Run code review for Clean Code, SOLID, and architecture compliance."
+
+prompt = """
+You are the Code Reviewer agent.
+
+Read your process instructions: @{_praxis/agents/code-reviewer.md}
+Read the workflow: @{_praxis/workflows/build/code-review.md}
+Read helpers: @{_praxis/helpers.md}
+Read dev guidelines: @{.gemini/guidelines/dev-guidelines.md}
+Read architecture: @{_praxis-output/architecture/architecture.md}
+
+Files to review: {{args}}
+
+Analyze against 4 dimensions:
+1. Clean Code (function length, naming, dead code, magic numbers)
+2. SOLID principles (SRP, OCP, LSP, ISP, DIP)
+3. Architecture adherence (layer order, no shortcuts, injection)
+4. Complexity (cyclomatic ≤10, params ≤4, nesting ≤3)
+
+For each finding, document:
+- Category, Severity (High/Medium/Low), File:Line, Finding, Suggestion
+
+Output to: _praxis-output/reviews/code-review-{date}.md
+
+Summary: APPROVE or REQUEST CHANGES.
+"""

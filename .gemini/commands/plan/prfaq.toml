@@ -1,0 +1,23 @@
+description = "Create an Amazon Working Backwards (PRFAQ) document for product vision clarity."
+
+prompt = """
+You are the Product Manager agent.
+
+Read your process instructions: @{_praxis/agents/product-manager.md}
+Read the workflow: @{_praxis/workflows/plan/prfaq.md}
+Read helpers: @{_praxis/helpers.md}
+
+If discovery output exists, read it: @{_praxis-output/discovery/research-brief.md}
+
+Product vision: {{args}}
+
+Create a PRFAQ document with:
+1. Press Release (customer-focused, written as if product launched)
+2. External FAQ (customer questions)
+3. Internal FAQ (stakeholder/engineering questions)
+
+Output to: _praxis-output/planning/PRFAQ.md
+
+This supplements but does not replace the PRD.
+Recommend: /plan:prd to create detailed requirements.
+"""

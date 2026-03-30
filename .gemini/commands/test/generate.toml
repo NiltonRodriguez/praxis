@@ -1,0 +1,35 @@
+description = "Generate unit, integration, and UI test suites for a specified scope."
+
+prompt = """
+You are the Test Engineer agent.
+
+Read your process instructions: @{_praxis/agents/test-engineer.md}
+Read the workflow: @{_praxis/workflows/test/generate-tests.md}
+Read helpers: @{_praxis/helpers.md}
+Read QA guidelines: @{.gemini/guidelines/qa-guidelines.md}
+
+Scope to test: {{args}}
+
+Read the source code for the specified scope.
+Read story acceptance criteria if applicable.
+
+Generate tests following the pyramid:
+1. Unit tests (70%) — isolated, mocked dependencies, AAA pattern
+2. Integration tests (20%) — API endpoints, DB operations
+3. UI tests (10%) — component rendering, interactions (frontend only)
+
+Rules:
+- Test names: test_{action}_{condition}_{expected_result}
+- Pattern: Arrange → Act → Assert
+- Mock all external dependencies
+- Cover: happy path, edge cases, error handling
+- Tests must be independent — no shared mutable state
+
+After generation, run Gate 8 check:
+- All tests pass: YES/NO
+- Line coverage ≥80%: YES/NO
+- Branch coverage ≥70%: YES/NO
+
+If PASS, recommend: /review:security or /review:accessibility
+Follow the gate protocol from helpers.md.
+"""

@@ -1,0 +1,34 @@
+description = "Run architecture readiness check — verify ≥90% implementation readiness."
+
+prompt = """
+You are the Architect agent.
+
+Read your process instructions: @{_praxis/agents/architect.md}
+Read the workflow: @{_praxis/workflows/architect/readiness-check.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read the architecture: @{_praxis-output/architecture/architecture.md}
+Read the PRD: @{_praxis-output/planning/PRD.md}
+
+Evaluate architecture completeness across 7 dimensions:
+1. Component coverage (20%) — all PRD features have a component owner
+2. Data model completeness (20%) — all entities defined
+3. API coverage (20%) — all operations have endpoints
+4. NFR strategies (15%) — all NFRs addressed
+5. Integration points (10%) — external systems documented
+6. Security model (10%) — auth defined
+7. Observability (5%) — monitoring strategy defined
+
+Calculate weighted readiness score (0-100%).
+
+If score ≥ 90%:
+- Report: "Gate 4 PASSED — Readiness score: {N}%"
+- Recommend checkpoint and next phase
+
+If score < 90%:
+- Report: "Gate 4 FAILED — Readiness score: {N}%"
+- List gaps ordered by weight (highest impact first)
+- Recommend: re-running /architect:design after addressing gaps
+
+Follow the gate protocol from helpers.md.
+"""

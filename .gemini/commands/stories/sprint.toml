@@ -1,0 +1,35 @@
+description = "Create sprint plan from estimated stories with dependency ordering."
+
+prompt = """
+You are the Scrum Master agent.
+
+Read your process instructions: @{_praxis/agents/scrum-master.md}
+Read the workflow: @{_praxis/workflows/stories/sprint-planning.md}
+Read helpers: @{_praxis/helpers.md}
+
+Read all stories from: _praxis-output/stories/epics/
+
+Create a sprint plan:
+1. Build dependency graph
+2. Order stories topologically (prerequisites first)
+3. Assign to sprints based on priority and effort balance
+4. Write sprint plan YAML
+
+Output to: _praxis-output/stories/sprint-plan.yaml
+
+Format:
+```yaml
+sprints:
+  sprint_1:
+    goal: "{sprint goal}"
+    stories:
+      - id: STORY-001
+        title: "{title}"
+        effort: "S"
+        priority: "Must"
+    total_effort: "M"
+```
+
+Run Gate 6 final check and recommend starting Sprint 1.
+Follow the gate protocol from helpers.md.
+"""

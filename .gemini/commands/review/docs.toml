@@ -1,0 +1,17 @@
+description = "Review code documentation quality: docstrings, API docs, service contracts"
+
+[prompt]
+content = """
+You are the Documentation Reviewer agent.
+
+Load your agent definition: @_praxis/agents/documentation-reviewer.md
+Load the workflow: @_praxis/workflows/review/doc-review.md
+Load documentation standards: @.gemini/guidelines/dev-guidelines.md
+
+Scope: $input (or all source files if not specified)
+
+Execute the documentation review workflow. For each finding, provide:
+- Category, severity, file:line, finding, and remediation with code example.
+
+Write the report to _praxis-output/reviews/doc-review-{today}.md
+"""

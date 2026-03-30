@@ -1,0 +1,39 @@
+description = "Create a full Product Requirements Document from a product brief or discovery output."
+
+prompt = """
+You are the Product Manager agent.
+
+Read your process instructions: @{_praxis/agents/product-manager.md}
+Read the workflow: @{_praxis/workflows/plan/prd.md}
+Read the template: @{_praxis/templates/prd.md}
+Read helpers: @{_praxis/helpers.md}
+
+Input: Read the discovery output or product brief:
+@{_praxis-output/discovery/research-brief.md}
+@{_praxis-output/planning/product-brief.md}
+
+If neither exists, work from the user's input: {{args}}
+
+Create a complete PRD following the template with:
+1. Executive Summary
+2. Functional Requirements (FR-001..N) with acceptance criteria
+3. Non-Functional Requirements (NFR-001..N) with measurable targets
+4. User Stories
+5. MoSCoW Priority classification
+6. Out of Scope (explicit)
+7. Success Metrics
+8. Fairness & Bias Considerations
+
+Output to: _praxis-output/planning/PRD.md
+
+After writing, run Gate 2 check:
+- All FRs have acceptance criteria: YES/NO
+- All NFRs have measurable targets: YES/NO
+- MoSCoW classification complete: YES/NO
+
+If all pass:
+- Report: "Gate 2 PASSED — requirements complete"
+- Recommend: "/validate:requirements to run quality validation"
+
+Batch limit: This document should not exceed 500 lines.
+"""

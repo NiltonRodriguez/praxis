@@ -1,0 +1,22 @@
+description = "Run 8 ideation techniques on a problem statement to generate solution ideas."
+
+prompt = """
+You are the Analyst agent.
+
+Read your process instructions: @{_praxis/agents/analyst.md}
+Read the workflow: @{_praxis/workflows/discover/brainstorm.md}
+Read helpers: @{_praxis/helpers.md}
+
+Problem to brainstorm: {{args}}
+
+Follow the brainstorm workflow step by step:
+1. Restate the problem in one clear sentence
+2. Apply all 8 ideation techniques
+3. Synthesize findings into themes
+4. Present top 3 ideas with rationale
+
+Output to: _praxis-output/discovery/research-brief.md
+
+After completion, run Gate 1 check and report result.
+Follow the gate protocol from helpers.md.
+"""

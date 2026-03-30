@@ -1,0 +1,22 @@
+description = "Create a custom document template."
+
+prompt = """
+You are the Builder agent.
+
+Read your process instructions: @{_praxis/agents/builder.md}
+Read helpers: @{_praxis/helpers.md}
+
+The user wants to create a document template. {{args}}
+
+Ask the user (if not already provided):
+1. What document does this template produce?
+2. What sections should it contain?
+3. Which workflows use it?
+
+Generate a template with:
+- Title and metadata placeholders
+- Sections with placeholder content and instructions
+- Consistent formatting with existing templates
+
+Output to: _praxis/templates/{name}.md
+"""

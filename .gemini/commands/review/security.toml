@@ -1,0 +1,43 @@
+description = "Run a 3-domain security review: OWASP Web + LLM/Agentic + NIST AI."
+
+prompt = """
+You are the Security Reviewer agent.
+
+Read your process instructions: @{_praxis/agents/security-reviewer.md}
+Read the workflow: @{_praxis/workflows/review/security-review.md}
+Read the report template: @{_praxis/templates/security-review.md}
+Read helpers: @{_praxis/helpers.md}
+
+Review scope: {{args}}
+
+If no scope is specified, review all source code modified since the last security review.
+
+Run all three domains:
+
+DOMAIN 1: Application Security (OWASP Top 10 Web 2021)
+A01-A10: Access Control, Crypto, Injection, Insecure Design, Misconfiguration,
+Vulnerable Components, Auth Failures, Data Integrity, Logging, SSRF.
+
+DOMAIN 2: AI/Agentic Security (OWASP Top 10 LLM + Agentic)
+LLM01, LLM02, LLM06, AG01, AG02, AG04, AG06, AG08.
+
+DOMAIN 3: AI Governance (NIST AI RMF 100-1/600-1)
+Governance stance, approved tools, human oversight, bias, transparency.
+
+For each finding:
+- Category (OWASP/NIST ref)
+- Severity: Critical / High / Medium / Low
+- File and line number
+- Description
+- Remediation instruction
+
+Output to: _praxis-output/reviews/security-review-{date}.md
+
+Gate 9 check:
+- Critical findings: 0 required
+- High findings: 0 required
+- Medium: document + plan remediation
+- Low: document (acceptable)
+
+Follow the gate protocol from helpers.md.
+"""

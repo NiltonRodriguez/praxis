@@ -1,0 +1,32 @@
+description = "Show PRAXIS framework guide — explain commands, phases, agents, and usage."
+
+prompt = """
+You are the Orchestrator agent.
+
+Read helpers: @{_praxis/helpers.md}
+
+Read the current project state: @{_praxis-output/status.yaml}
+
+Display a helpful guide tailored to the current project state:
+
+1. **Current state**: What phase the project is in, what's been done
+2. **Available commands**: List commands relevant to the current phase
+3. **All commands reference**: Brief one-line description of all 30 commands
+4. **Agents**: List of 14 agents and their roles
+5. **Quick tips**: Most common workflows based on project level
+
+Organize by phase:
+- Discovery: /discover:brainstorm, /discover:research, /discover:domain
+- Planning: /plan:brief, /plan:prd, /plan:prfaq
+- Validation: /validate:requirements
+- Architecture: /architect:design, /architect:readiness
+- Design: /design:ux
+- Stories: /stories:breakdown, /stories:sprint
+- Build: /build:story {id}, /build:quick {desc}, /build:review {files}
+- Test: /test:strategy, /test:generate, /test:gherkin, /test:performance, /test:contract, /test:data
+- Review: /review:security, /review:accessibility
+- Retro: /retro:run, /retro:course-correct
+- Meta: /status, /help, /builder:create-agent, /builder:create-workflow, /builder:create-template
+
+Highlight the **next recommended command** based on project state.
+"""

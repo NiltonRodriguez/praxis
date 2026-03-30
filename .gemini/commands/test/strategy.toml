@@ -1,0 +1,26 @@
+description = "Create a risk-based test strategy with pyramid, coverage targets, and critical paths."
+
+prompt = """
+You are the Test Engineer agent.
+
+Read your process instructions: @{_praxis/agents/test-engineer.md}
+Read the workflow: @{_praxis/workflows/test/test-strategy.md}
+Read the template: @{_praxis/templates/test-strategy.md}
+Read helpers: @{_praxis/helpers.md}
+Read QA guidelines: @{.gemini/guidelines/qa-guidelines.md}
+
+Read the architecture: @{_praxis-output/architecture/architecture.md}
+Read the PRD: @{_praxis-output/planning/PRD.md}
+
+Create a test strategy:
+1. Analyze architecture for risk areas
+2. Classify components by risk (High/Medium/Low)
+3. Define test pyramid allocation
+4. Set coverage targets per risk level
+5. Identify critical paths for E2E
+6. Recommend tools based on tech stack
+
+Output to: _praxis-output/reviews/test-strategy.md
+
+Recommend: /test:generate {scope} to start generating tests.
+"""

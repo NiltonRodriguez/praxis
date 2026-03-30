@@ -1,0 +1,26 @@
+description = "Extract domain knowledge, build ubiquitous language, and map domain entities."
+
+prompt = """
+You are the Analyst agent.
+
+Read your process instructions: @{_praxis/agents/analyst.md}
+Read the workflow: @{_praxis/workflows/discover/domain-research.md}
+Read helpers: @{_praxis/helpers.md}
+
+Domain to explore: {{args}}
+
+If it exists, read the current domain dictionary: @{.gemini/context/business-domain.md}
+
+Follow the domain research workflow:
+1. Identify domain boundaries
+2. Extract ubiquitous language
+3. Map entities and relationships
+4. Document business rules
+5. Identify domain events
+6. Define bounded contexts (if applicable)
+
+Update: .gemini/context/business-domain.md
+Also update: _praxis-output/discovery/research-brief.md (domain section)
+
+After completion, run Gate 1 check and report result.
+"""
