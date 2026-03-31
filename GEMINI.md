@@ -1,7 +1,7 @@
 # PRAXIS — {Project Name}
 
 > Framework: PRAXIS v1.0 | AI-driven development with enterprise governance
-> Toolchain: Google Gemini (CLI, Code Assist, Jules)
+> Toolchain: Google Gemini (CLI, Code Assist, Jules) + Antigravity IDE
 
 ## Project Summary
 

@@ -358,6 +358,13 @@ project-root/
 │   ├── scripts/                       ← Hook scripts (Python)
 │   └── specs/                         ← Lightweight specs (Level 0-1)
 │
+├── .agents/                           ← Antigravity IDE integration
+│   ├── rules/                         ← Always-on behavioral rules
+│   ├── workflows/                     ← 8 Markdown slash commands
+│   ├── skills/                        ← 5 auto-discovered agent skills
+│   └── README.md                      ← Antigravity setup guide
+│
+├── JULES.md                           ← Jules prompt templates & setup guide
 ├── backend/GEMINI.md                  ← JIT backend rules
 ├── frontend/GEMINI.md                 ← JIT frontend rules
 └── tests/GEMINI.md                    ← JIT test rules
@@ -370,6 +377,7 @@ project-root/
 | `_praxis/` | **How** work is done — methodology, governance, guidelines | Framework maintainers / Builder |
 | `_praxis-output/` | **What** was produced — artifacts | AI agents during workflows |
 | `.gemini/` | **Integration** with Gemini CLI — commands, settings, hooks | Project leads |
+| `.agents/` | **Integration** with Antigravity IDE — rules, workflows, skills | Project leads |
 
 ---
 
@@ -422,7 +430,9 @@ gemini --checkpointing
 cp -r PRAXIS_Framework/_praxis my-project/
 cp -r PRAXIS_Framework/_praxis-output my-project/
 cp -r PRAXIS_Framework/.gemini my-project/
+cp -r PRAXIS_Framework/.agents my-project/          # Antigravity IDE support
 cp PRAXIS_Framework/GEMINI.md PRAXIS_Framework/AGENTS.md my-project/
+cp PRAXIS_Framework/JULES.md my-project/             # Jules guide (optional)
 
 # 2. Start Gemini CLI and run interactive setup
 gemini --checkpointing
@@ -461,23 +471,35 @@ User: Review database migrations for safety — check for data loss,
 
 ## Multi-Surface Strategy
 
-PRAXIS works across all four Gemini tools:
+PRAXIS works across the Google AI ecosystem:
 
 | Tool | Context Entry | Enforcement Layers | Best For |
 |------|--------------|-------------------|---------|
-| **Gemini CLI** | GEMINI.md + settings.json | All 4 layers | Full workflow execution |
-| **Code Assist** | GEMINI.md + settings.json | Layers 1-3 | Inline completion, quick chat |
-| **Jules** | AGENTS.md | Layer 1 (behavioral) | Async story implementation |
-| **Antigravity** | GEMINI.md | Layers 1-3 | Cloud-native development |
+| **Gemini CLI** | GEMINI.md + settings.json | All 4 layers | Full workflow execution — planning, governance, review |
+| **Antigravity IDE** | .agents/ (rules + skills + workflows) | Layers 1-4 | IDE-native agentic development with full enforcement |
+| **Code Assist** | GEMINI.md + settings.json | Layers 1-3 | Inline completion, quick chat, code suggestions |
+| **Jules** | AGENTS.md + JULES.md | Layer 1 + Scheduled Tasks | Async story implementation, automated maintenance |
+
+### Antigravity Enforcement Details
+
+| PRAXIS Layer | Antigravity Mechanism |
+|---|---|
+| Layer 1: Methodology | `.agents/rules/` (Always On), `.agents/workflows/`, `.agents/skills/` |
+| Layer 2: Governance | Skills with DoR/DoD, DORA alignment, `@_praxis/governance/` references |
+| Layer 3: Infrastructure | Seatbelt/nsjail sandboxing, Strict Mode, terminal allow/deny lists |
+| Layer 4: Phase-Contextual | Workflows with phase-specific Review Policy guidance |
 
 ### Recommended Handoff Pattern
 
 ```
-1. Gemini CLI  → Planning phases (commands, full governance)
-2. Jules       → Implement stories asynchronously
-3. Code Assist → Fix inline issues, refactor, auto-complete
-4. Gemini CLI  → Testing, review, retrospective
+1. Gemini CLI / Antigravity → Planning phases (full governance, interactive)
+2. Jules                    → Implement stories asynchronously (bounded by AGENTS.md)
+3. Code Assist              → Fix inline issues, refactor, auto-complete
+4. Gemini CLI / Antigravity → Testing, review, retrospective (quality gates)
 ```
+
+See `JULES.md` for detailed Jules prompt templates and scheduled task configuration.
+See `.agents/README.md` for Antigravity setup and workflow reference.
 
 ---
 
