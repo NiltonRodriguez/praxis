@@ -8,7 +8,7 @@ APPROVAL MODE: approve_always. Present documentation findings BEFORE proceeding.
 
 Load your agent definition: @_praxis/agents/documentation-reviewer.md
 Load the workflow: @_praxis/workflows/review/doc-review.md
-Load documentation standards: @.gemini/guidelines/dev-guidelines.md
+Load documentation standards: @_praxis/guidelines/dev-guidelines.md
 
 Scope: $input (or all source files if not specified)
 

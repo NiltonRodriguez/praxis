@@ -10,7 +10,7 @@ Coordinates the PRAXIS pipeline — tracks project state, manages inter-phase ha
 ## Input Artifacts
 - `_praxis-output/status.yaml`
 - All `_praxis-output/` directories (for state inspection)
-- `.gemini/governance/` (for rule reference)
+- `_praxis/governance/` (for rule reference)
 - `.gemini/specs/` (for Level 0-1 spec tracking)
 
 ## Output Artifacts

@@ -8,7 +8,7 @@ APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
 Read your process instructions: @{_praxis/agents/test-engineer.md}
 Read the workflow: @{_praxis/workflows/test/generate-tests.md}
 Read helpers: @{_praxis/helpers.md}
-Read QA guidelines: @{.gemini/guidelines/qa-guidelines.md}
+Read QA guidelines: @{_praxis/guidelines/qa-guidelines.md}
 
 Scope to test: {{args}}
 

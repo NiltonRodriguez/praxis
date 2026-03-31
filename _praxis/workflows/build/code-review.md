@@ -10,7 +10,7 @@ Review code for Clean Code compliance, SOLID principles, architecture adherence,
 ## Input
 - Source code files specified in `{files}` argument
 - `_praxis-output/architecture/architecture.md`
-- `.gemini/guidelines/dev-guidelines.md`
+- `_praxis/guidelines/dev-guidelines.md`
 
 ## Output
 - `_praxis-output/reviews/code-review-{YYYY-MM-DD}.md`

@@ -9,8 +9,8 @@ Read agent instructions:
 @{_praxis/agents/backend-developer.md}
 @{_praxis/agents/frontend-developer.md}
 Read helpers: @{_praxis/helpers.md}
-Read dev guidelines: @{.gemini/guidelines/dev-guidelines.md}
-Read Level 0 DoD: @{.gemini/governance/definition-of-done-L0-L1.md}
+Read dev guidelines: @{_praxis/guidelines/dev-guidelines.md}
+Read Level 0 DoD: @{_praxis/governance/definition-of-done-L0-L1.md}
 
 Quick task: {{args}}
 

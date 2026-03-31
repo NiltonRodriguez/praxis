@@ -10,7 +10,7 @@ Create a risk-based test strategy defining the test pyramid, coverage targets, c
 ## Input
 - `_praxis-output/architecture/architecture.md`
 - `_praxis-output/planning/PRD.md`
-- `.gemini/guidelines/qa-guidelines.md`
+- `_praxis/guidelines/qa-guidelines.md`
 
 ## Output
 - `_praxis-output/reviews/test-strategy.md`
@@ -36,7 +36,7 @@ Using template: @_praxis/templates/test-strategy.md
 - **E2E tests** (10%): Critical user journeys only
 
 ### 4. Select ISTQB Test Design Techniques
-Per component risk level, assign techniques from @.gemini/guidelines/qa-guidelines.md:
+Per component risk level, assign techniques from @_praxis/guidelines/qa-guidelines.md:
 
 | Risk Level | Required Techniques |
 |------------|---------------------|

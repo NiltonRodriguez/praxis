@@ -16,7 +16,7 @@ This project uses PRAXIS for AI-driven development.
 
 ## Golden Rules
 
-@.gemini/governance/golden-rules.md
+@_praxis/governance/golden-rules.md
 
 ## Critical Rules
 
@@ -31,12 +31,12 @@ This project uses PRAXIS for AI-driven development.
 
 | Document | Path | Required By |
 |----------|------|-------------|
-| Dev Guidelines | `.gemini/guidelines/dev-guidelines.md` | Build phases |
-| QA Guidelines | `.gemini/guidelines/qa-guidelines.md` | Test phases |
-| Definition of Done | `.gemini/governance/definition-of-done.md` | Review phase (Level 2+) |
-| Definition of Ready | `.gemini/governance/definition-of-ready.md` | Validate phase (Level 2+) |
-| DoR Level 0-1 | `.gemini/governance/definition-of-ready-L0-L1.md` | `/build:quick`, `/build:spec` |
-| DoD Level 0-1 | `.gemini/governance/definition-of-done-L0-L1.md` | `/build:quick`, `/build:spec` |
+| Dev Guidelines | `_praxis/guidelines/dev-guidelines.md` | Build phases |
+| QA Guidelines | `_praxis/guidelines/qa-guidelines.md` | Test phases |
+| Definition of Done | `_praxis/governance/definition-of-done.md` | Review phase (Level 2+) |
+| Definition of Ready | `_praxis/governance/definition-of-ready.md` | Validate phase (Level 2+) |
+| DoR Level 0-1 | `_praxis/governance/definition-of-ready-L0-L1.md` | `/build:quick`, `/build:spec` |
+| DoD Level 0-1 | `_praxis/governance/definition-of-done-L0-L1.md` | `/build:quick`, `/build:spec` |
 
 ## Command Quick Reference
 

@@ -10,9 +10,9 @@ Read agent instructions:
 @{_praxis/agents/frontend-developer.md}
 Read the quick-spec workflow: @{_praxis/workflows/build/quick-spec.md}
 Read the story-lite template: @{_praxis/templates/story-lite.md}
-Read Level 1 DoR: @{.gemini/governance/definition-of-ready-L0-L1.md}
-Read Level 1 DoD: @{.gemini/governance/definition-of-done-L0-L1.md}
-Read dev guidelines: @{.gemini/guidelines/dev-guidelines.md}
+Read Level 1 DoR: @{_praxis/governance/definition-of-ready-L0-L1.md}
+Read Level 1 DoD: @{_praxis/governance/definition-of-done-L0-L1.md}
+Read dev guidelines: @{_praxis/guidelines/dev-guidelines.md}
 Read project context: @{_praxis-output/project-context.md}
 
 Task: {{args}}

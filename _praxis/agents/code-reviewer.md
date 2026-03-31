@@ -10,7 +10,7 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 ## Input Artifacts
 - Source code files to review
 - `_praxis-output/architecture/architecture.md`
-- `.gemini/guidelines/dev-guidelines.md`
+- `_praxis/guidelines/dev-guidelines.md`
 
 ## Output Artifacts
 - `_praxis-output/reviews/code-review-{YYYY-MM-DD}.md`
@@ -26,7 +26,7 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 **Always operates in autonomous mode.**
 
 1. Read the specified files (or all recently modified files if no scope given)
-2. Read dev guidelines: @.gemini/guidelines/dev-guidelines.md
+2. Read dev guidelines: @_praxis/guidelines/dev-guidelines.md
 3. Read architecture: @_praxis-output/architecture/architecture.md
 4. Analyze code against review dimensions:
 

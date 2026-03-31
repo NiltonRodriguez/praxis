@@ -274,7 +274,7 @@ Additional techniques applied contextually:
 - **Use Case Testing**: Complex user flows mapped from acceptance criteria
 - **Error Guessing**: Complement formal tests with known failure patterns
 
-See `.gemini/guidelines/qa-guidelines.md` for the full ISTQB technique reference.
+See `_praxis/guidelines/qa-guidelines.md` for the full ISTQB technique reference.
 
 ---
 
@@ -290,7 +290,7 @@ Every commit passes automated quality checks enforced via pre-commit hooks:
 | **Complexity** | Cyclomatic complexity ≤10 (Radon / ESLint) | Commit |
 | **Coverage** | Test adequacy ≥80% lines (pytest-cov / c8) | Merge |
 
-Tool recommendations cover Python, TypeScript, JavaScript, Go, Rust, and Java ecosystems. See `.gemini/guidelines/dev-guidelines.md` for the full matrix.
+Tool recommendations cover Python, TypeScript, JavaScript, Go, Rust, and Java ecosystems. See `_praxis/guidelines/dev-guidelines.md` for the full matrix.
 
 ---
 
@@ -334,6 +334,8 @@ project-root/
 │   ├── agents/                        ← 16 agent definitions
 │   ├── workflows/                     ← Workflow definitions (by phase)
 │   ├── templates/                     ← Document templates (story.md, story-lite.md, ...)
+│   ├── governance/                    ← Golden rules, DORA, DoR/DoD
+│   ├── guidelines/                    ← Development & QA standards
 │   ├── helpers.md                     ← Token-optimized shared instructions
 │   └── config.yaml                    ← Global configuration
 │
@@ -349,11 +351,9 @@ project-root/
 │   ├── reviews/                       ← Phase 9 outputs
 │   └── retro/                         ← Phase 10 outputs
 │
-├── .gemini/                           ← Gemini configuration & governance
+├── .gemini/                           ← Gemini CLI integration
 │   ├── settings.json                  ← Machine-enforced governance
-│   ├── governance/                    ← Golden rules, DORA, DoR/DoD
 │   ├── context/                       ← Project knowledge templates
-│   ├── guidelines/                    ← Development & QA standards
 │   ├── commands/                      ← 35 TOML custom commands (by phase)
 │   ├── scripts/                       ← Hook scripts (Python)
 │   └── specs/                         ← Lightweight specs (Level 0-1)
@@ -367,9 +367,9 @@ project-root/
 
 | Directory | Purpose | Modified by |
 |-----------|---------|-------------|
-| `_praxis/` | **How** work is done — methodology | Framework maintainers / Builder |
+| `_praxis/` | **How** work is done — methodology, governance, guidelines | Framework maintainers / Builder |
 | `_praxis-output/` | **What** was produced — artifacts | AI agents during workflows |
-| `.gemini/` | **Rules** governing the work — governance | Project leads |
+| `.gemini/` | **Integration** with Gemini CLI — commands, settings, hooks | Project leads |
 
 ---
 

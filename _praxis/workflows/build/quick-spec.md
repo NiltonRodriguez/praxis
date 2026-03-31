@@ -13,9 +13,9 @@ The Level 1 implementation workflow — the middle path between `/build:quick` (
 ## Inputs
 
 - `_praxis/templates/story-lite.md` — lightweight spec template
-- `.gemini/governance/definition-of-ready-L0-L1.md` — L1 readiness criteria
-- `.gemini/governance/definition-of-done-L0-L1.md` — L1 completion criteria
-- `.gemini/guidelines/dev-guidelines.md` — coding standards
+- `_praxis/governance/definition-of-ready-L0-L1.md` — L1 readiness criteria
+- `_praxis/governance/definition-of-done-L0-L1.md` — L1 completion criteria
+- `_praxis/guidelines/dev-guidelines.md` — coding standards
 - `_praxis-output/project-context.md` — project conventions
 
 ## Outputs

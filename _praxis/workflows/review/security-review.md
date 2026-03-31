@@ -11,7 +11,7 @@ Conduct a 3-domain security review covering OWASP Web, OWASP LLM/Agentic, and NI
 - Source code (specified scope or all modified files)
 - Test files
 - `_praxis-output/architecture/architecture.md`
-- `.gemini/governance/ai-governance-stance.md`
+- `_praxis/governance/ai-governance-stance.md`
 
 ## Output
 - `_praxis-output/reviews/security-review-{YYYY-MM-DD}.md`

@@ -6,10 +6,16 @@ Purpose: Restore project state from status.yaml, validate context health,
          and report the current project status to the agent.
 """
 
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 _ROOT_MARKER = "GEMINI.md"
+_PLACEHOLDER_PATTERN = re.compile(
+    r"\{(?:REQUIRED|REQUIRED_IF_FRONTEND"
+    r"|PROJECT_NAME|NOMBRE_DEL_PROYECTO"
+    r"|CAMPO_REQUERIDO)[^}]*\}"
+)
 
 
 def find_project_root():
@@ -43,7 +49,7 @@ def check_context_health(root: Path) -> list:
     critical_files = [
         (_ROOT_MARKER, "Root context file"),
         (".gemini/settings.json", "Governance configuration"),
-        (".gemini/governance/golden-rules.md", "Golden rules"),
+        ("_praxis/governance/golden-rules.md", "Golden rules"),
         ("_praxis/helpers.md", "Shared helper instructions"),
         ("_praxis/config.yaml", "Framework configuration"),
     ]
@@ -84,46 +90,96 @@ def check_output_directories(root: Path) -> dict:
     return phases
 
 
-def main():
-    root = find_project_root()
-    report = []
+def check_project_configuration(root: Path) -> list:
+    """Scan context files for unfilled placeholders.
 
-    report.append("=" * 60)
-    report.append("PRAXIS Session Restore")
-    report.append(f"Time: {datetime.now(timezone.utc).isoformat()}")
-    report.append(f"Root: {root}")
-    report.append("=" * 60)
+    Informational only — never blocks.
+    """
+    warnings = []
+    context_files = [
+        ".gemini/context/tech-stack.md",
+        ".gemini/context/business-domain.md",
+        ".gemini/context/project-architecture.md",
+        "_praxis-output/project-context.md",
+    ]
+    for rel_path in context_files:
+        full_path = root / rel_path
+        if not full_path.exists():
+            continue
+        try:
+            content = full_path.read_text(encoding="utf-8")
+            matches = _PLACEHOLDER_PATTERN.findall(content)
+            if matches:
+                warnings.append(
+                    f"{rel_path}: {len(matches)} unfilled placeholder(s)"
+                )
+        except Exception:
+            pass
+    return warnings
 
-    # 1. Context health check
+
+def _report_context_health(root: Path) -> list[str]:
+    """Build report lines for context health check."""
     issues = check_context_health(root)
-    if issues:
-        report.append("\n⚠ Context Health Issues:")
-        for issue in issues:
-            report.append(f"  - {issue}")
-    else:
-        report.append("\n✓ Context health: All critical files present")
+    if not issues:
+        return ["\n✓ Context health: All critical files present"]
+    lines = ["\n⚠ Context Health Issues:"]
+    lines.extend(f"  - {issue}" for issue in issues)
+    return lines
 
-    # 2. Status file
+
+def _report_status_file(root: Path) -> list[str]:
+    """Build report lines for status.yaml state."""
     status = load_status(root)
     if status.get("exists"):
-        report.append("\n✓ Status file: Found (_praxis-output/status.yaml)")
-    elif status.get("error"):
-        report.append(f"\n⚠ Status file error: {status['error']}")
-    else:
-        report.append("\n○ Status file: Not found (new project)")
+        return ["\n✓ Status file: Found (_praxis-output/status.yaml)"]
+    if status.get("error"):
+        return [f"\n⚠ Status file error: {status['error']}"]
+    return ["\n○ Status file: Not found (new project)"]
 
-    # 3. Phase progress
+
+def _report_phase_progress(root: Path) -> list[str]:
+    """Build report lines for phase artifact counts."""
     phases = check_output_directories(root)
-    if phases:
-        report.append("\nPhase Progress:")
-        for phase, count in phases.items():
-            marker = "✓" if count > 0 else "○"
-            report.append(f"  {marker} {phase}: {count} artifact(s)")
+    if not phases:
+        return []
+    lines = ["\nPhase Progress:"]
+    for phase, count in phases.items():
+        marker = "✓" if count > 0 else "○"
+        lines.append(f"  {marker} {phase}: {count} artifact(s)")
+    return lines
 
-    # 4. Recommendation
+
+def _report_configuration(root: Path) -> list[str]:
+    """Build report lines for project configuration completeness."""
+    warnings = check_project_configuration(root)
+    if not warnings:
+        return ["\n✓ Project configuration: All context templates filled"]
+    lines = ["\n⚠ Project configuration incomplete (run /project:setup):"]
+    lines.extend(f"  - {w}" for w in warnings)
+    return lines
+
+
+def main():
+    root = find_project_root()
+    separator = "=" * 60
+
+    report = [
+        separator,
+        "PRAXIS Session Restore",
+        f"Time: {datetime.now(timezone.utc).isoformat()}",
+        f"Root: {root}",
+        separator,
+    ]
+
+    report.extend(_report_context_health(root))
+    report.extend(_report_status_file(root))
+    report.extend(_report_phase_progress(root))
+    report.extend(_report_configuration(root))
+
     report.append("\nRun /status for detailed project state and next steps.")
     report.append("Run /help for command reference.")
-    report.append("=" * 60)
+    report.append(separator)
 
     print("\n".join(report))
 

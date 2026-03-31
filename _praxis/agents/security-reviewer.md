@@ -10,7 +10,7 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 - Source code from Phase 7
 - Test files from Phase 8
 - `_praxis-output/architecture/architecture.md`
-- `.gemini/governance/ai-governance-stance.md`
+- `_praxis/governance/ai-governance-stance.md`
 
 ## Output Artifacts
 - `_praxis-output/reviews/security-review-{YYYY-MM-DD}.md`

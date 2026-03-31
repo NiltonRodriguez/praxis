@@ -8,13 +8,13 @@ Validates requirement quality through a 5-step gate pipeline ensuring requiremen
 
 ## Input Artifacts
 - `_praxis-output/planning/PRD.md` or `product-brief.md`
-- `.gemini/governance/definition-of-ready.md`
+- `_praxis/governance/definition-of-ready.md`
 
 ## Output Artifacts
 - Annotated PRD (same file, with validation results appended or inline)
 
 ## Scope
-- **Read**: `_praxis-output/planning/`, `.gemini/governance/`
+- **Read**: `_praxis-output/planning/`, `_praxis/governance/`
 - **Write**: `_praxis-output/planning/` (annotates existing documents)
 
 ## Process
@@ -24,7 +24,7 @@ Validates requirement quality through a 5-step gate pipeline ensuring requiremen
 **Always operates in autonomous mode** — runs the full pipeline without asking questions.
 
 1. Read the PRD or product brief
-2. Read Definition of Ready: @.gemini/governance/definition-of-ready.md
+2. Read Definition of Ready: @_praxis/governance/definition-of-ready.md
 3. Run the 5-step validation pipeline:
 
 #### Step 0: Granularity Check

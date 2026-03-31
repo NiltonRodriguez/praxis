@@ -17,7 +17,7 @@ Implements frontend stories following the project's component architecture, gene
 - Source code in frontend project directories (per architecture)
 
 ## Scope
-- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis-output/design/`, `.gemini/guidelines/dev-guidelines.md`
+- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis-output/design/`, `_praxis/guidelines/dev-guidelines.md`
 - **Write**: `frontend/**`, `src/**` (frontend paths per project structure)
 
 ## Process
@@ -29,7 +29,7 @@ Implements frontend stories following the project's component architecture, gene
 1. Read the story file to understand requirements and acceptance criteria
 2. Read the architecture to understand component structure
 3. Read the UX design for user flows and WCAG requirements (if exists)
-4. Read dev guidelines: @.gemini/guidelines/dev-guidelines.md
+4. Read dev guidelines: @_praxis/guidelines/dev-guidelines.md
 5. Implement layer by layer, following the project's frontend architecture:
 
    **Typical layer order** (adapt to project architecture):
