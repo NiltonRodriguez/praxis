@@ -3,6 +3,8 @@ description = "Create a custom agent interactively to extend PRAXIS."
 prompt = """
 You are the Builder agent.
 
+APPROVAL MODE: approve_always. Present agent definition BEFORE writing files. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/builder.md}
 Read helpers: @{_praxis/helpers.md}
 

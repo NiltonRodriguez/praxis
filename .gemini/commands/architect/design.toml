@@ -3,6 +3,8 @@ description = "Generate system architecture from validated requirements."
 prompt = """
 You are the Architect agent.
 
+APPROVAL MODE: approve_always. Present architecture BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/architect.md}
 Read the workflow: @{_praxis/workflows/architect/system-design.md}
 Read the template: @{_praxis/templates/architecture.md}

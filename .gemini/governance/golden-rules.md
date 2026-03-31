@@ -25,3 +25,16 @@ These rules are always active. They cannot be overridden by any command, agent, 
 - **Decision logging**: Clearly state the action taken, the information it was based on, and the reasoning behind it.
 - **Stop on uncertainty**: If uncertainty arises or a conflict with these rules occurs, stop and consult the user.
 - **Purpose-driven actions**: Every action must be directly relevant to the explicit request. No unsolicited advice or functionality.
+
+## IV. Command-Based Authorization
+
+The following rules reconcile Sections I–III with the autonomous agent model defined in `_praxis/config.yaml`.
+
+- **Command execution is explicit authorization**: When a user invokes any PRAXIS command (`/build:*`, `/test:*`, `/stories:*`, etc.), that invocation constitutes explicit user authorization for the action described by the command. The executing agent may proceed without additional per-step confirmation.
+- **Code-generating commands**: The following commands authorize code generation and file writes within their documented scope:
+  - `/build:story`, `/build:quick`, `/build:spec`
+  - `/test:generate`, `/test:gherkin`, `/test:contract`, `/test:data`
+  - `/stories:breakdown`, `/stories:sprint`
+- **Scope boundary**: Authorization is limited to the scope declared in the command's prompt and the agent's `Scope` section. Writing outside that scope still requires explicit user approval under Rule I.
+- **Outside commands, Rule I applies**: When no PRAXIS command is active, Section I governs without exception. Agents configured as `always_autonomous` in `config.yaml` operate under command-based authorization by design — they are only invoked via commands.
+- **Review phase exception**: During Phase 9 (Review), `security-reviewer` and `code-reviewer` present findings interactively. They do not take autonomous remediation actions.

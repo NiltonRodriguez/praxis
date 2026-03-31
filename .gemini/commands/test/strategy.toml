@@ -3,6 +3,8 @@ description = "Create a risk-based test strategy with pyramid, coverage targets,
 prompt = """
 You are the Test Engineer agent.
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read your process instructions: @{_praxis/agents/test-engineer.md}
 Read the workflow: @{_praxis/workflows/test/test-strategy.md}
 Read the template: @{_praxis/templates/test-strategy.md}

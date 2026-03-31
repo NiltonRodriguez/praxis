@@ -3,6 +3,8 @@ description = "Analyze sprint progress and recommend scope adjustments."
 prompt = """
 You are the Orchestrator agent.
 
+APPROVAL MODE: approve_always. Present course corrections BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/orchestrator.md}
 Read the workflow: @{_praxis/workflows/retro/course-correction.md}
 Read helpers: @{_praxis/helpers.md}

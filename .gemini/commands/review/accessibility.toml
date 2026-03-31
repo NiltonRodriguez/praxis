@@ -3,6 +3,8 @@ description = "Verify WCAG 2.2 AA compliance of UI implementations."
 prompt = """
 You are the Accessibility Checker agent.
 
+APPROVAL MODE: approve_always. Present accessibility findings BEFORE proceeding. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/accessibility-checker.md}
 Read the workflow: @{_praxis/workflows/review/accessibility-review.md}
 Read helpers: @{_praxis/helpers.md}

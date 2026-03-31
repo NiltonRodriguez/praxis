@@ -1,0 +1,97 @@
+# Workflow: Quick Spec (Level 1)
+
+> **Phase**: Build
+> **Agent**: Backend Developer or Frontend Developer (auto-selected by task type)
+> **Command**: `/build:spec {description}`
+
+## Purpose
+
+The Level 1 implementation workflow — the middle path between `/build:quick` (Level 0, no spec) and `/build:story` (Level 2+, full spec). Generates a lightweight spec, validates it against Level 1 DoR, implements, and verifies against Level 1 DoD.
+
+---
+
+## Inputs
+
+- `_praxis/templates/story-lite.md` — lightweight spec template
+- `.gemini/governance/definition-of-ready-L0-L1.md` — L1 readiness criteria
+- `.gemini/governance/definition-of-done-L0-L1.md` — L1 completion criteria
+- `.gemini/guidelines/dev-guidelines.md` — coding standards
+- `_praxis-output/project-context.md` — project conventions
+
+## Outputs
+
+- `.gemini/specs/SPEC-{NNN}.md` — lightweight spec (archived)
+- Source code changes
+- Updated `_praxis-output/status.yaml`
+
+---
+
+## Steps
+
+### Step 1 — Determine Next Spec Number
+
+List files in `.gemini/specs/` to find the highest `SPEC-NNN` number.
+- Next = highest + 1 (zero-padded to 3 digits)
+- If no specs exist, start at `SPEC-001`
+
+### Step 2 — Generate Lightweight Spec
+
+Use the `story-lite.md` template to create the spec:
+- Fill: title, description, affected files, acceptance criteria, verification command
+- Set status to `draft`
+- Save to `.gemini/specs/SPEC-{NNN}.md`
+
+### Step 3 — DoR Level 1 Check
+
+Verify against `definition-of-ready-L0-L1.md` Level 1 criteria:
+- ≤ 3 files affected
+- Clear purpose in 1-2 sentences
+- No public contract change
+- Files identified
+- At least 1 verifiable AC
+
+**If DoR FAILS** → STOP. Report which criteria failed. Do NOT implement.
+**If scope exceeds Level 1** → STOP. Recommend: `/plan:brief` instead.
+
+### Step 4 — Implement
+
+- Update spec status to `in_progress`
+- Make the minimal changes needed following dev guidelines
+- Max 500 lines. If more needed, stop and inform the user
+- After each logical unit, recommend: `git commit -m "feat({scope}): SPEC-{NNN} — {description}"`
+
+### Step 5 — DoD Level 1 Check
+
+Verify against `definition-of-done-L0-L1.md` Level 1 criteria:
+- Code compiles
+- Formatter passes
+- Existing tests pass
+- No hardcoded secrets
+- At least 1 test covers the change
+- Linter clean
+
+**If DoD FAILS** → Report specific failures with remediation instructions.
+
+### Step 6 — Archive and Update Status
+
+- Update spec status to `completed`
+- Update `_praxis-output/status.yaml`:
+  ```yaml
+  specs:
+    - id: SPEC-{NNN}
+      title: "{title}"
+      status: completed
+      completed_at: "{ISO-8601}"
+  ```
+- Recommend: `/test:generate {scope}` if additional test coverage desired
+
+---
+
+## Escalation Check
+
+After Step 3, if any of these are true, STOP and escalate:
+- More than 3 files need modification
+- A public API contract or database schema must change
+- A new external dependency is required
+
+Escalation: Recommend `/plan:brief` with the accumulated context.

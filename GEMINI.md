@@ -33,20 +33,23 @@ This project uses PRAXIS for AI-driven development.
 |----------|------|-------------|
 | Dev Guidelines | `.gemini/guidelines/dev-guidelines.md` | Build phases |
 | QA Guidelines | `.gemini/guidelines/qa-guidelines.md` | Test phases |
-| Definition of Done | `.gemini/governance/definition-of-done.md` | Review phase |
-| Definition of Ready | `.gemini/governance/definition-of-ready.md` | Validate phase |
+| Definition of Done | `.gemini/governance/definition-of-done.md` | Review phase (Level 2+) |
+| Definition of Ready | `.gemini/governance/definition-of-ready.md` | Validate phase (Level 2+) |
+| DoR Level 0-1 | `.gemini/governance/definition-of-ready-L0-L1.md` | `/build:quick`, `/build:spec` |
+| DoD Level 0-1 | `.gemini/governance/definition-of-done-L0-L1.md` | `/build:quick`, `/build:spec` |
 
 ## Command Quick Reference
 
 | Phase | Commands |
 |-------|---------|
+| Project | `/project:setup`, `/project:verify`, `/task:classify` |
 | Discover | `/discover:brainstorm`, `/discover:research`, `/discover:domain` |
 | Plan | `/plan:brief`, `/plan:prd`, `/plan:prfaq` |
 | Validate | `/validate:requirements` |
 | Architect | `/architect:design`, `/architect:readiness` |
 | Design | `/design:ux` |
 | Stories | `/stories:breakdown`, `/stories:sprint` |
-| Build | `/build:story {id}`, `/build:review {files}`, `/build:quick {desc}` |
+| Build | `/build:story {id}`, `/build:review {files}`, `/build:quick {desc}`, `/build:spec {desc}` |
 | Test | `/test:strategy`, `/test:generate`, `/test:gherkin`, `/test:performance` |
 | Review | `/review:security`, `/review:accessibility`, `/review:docs` |
 | Retro | `/retro:run`, `/retro:course-correct` |

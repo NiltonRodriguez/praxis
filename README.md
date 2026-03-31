@@ -21,7 +21,7 @@ PRAXIS orchestrates the full product lifecycle — from ideation through deploym
 
 Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from the ground up to leverage Gemini CLI's native features as first-class primitives:
 
-- **Custom commands** (TOML) — 33 slash commands organized by development phase
+- **Custom commands** (TOML) — 35 slash commands organized by development phase
 - **Hooks** — automated security scanning, audit logging, and state restoration
 - **Sandboxing** — Docker/Seatbelt infrastructure isolation
 - **settings.json** — machine-enforced governance (approval modes, tool allowlists)
@@ -71,7 +71,7 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 │  NIST AI RMF, batch limits, Definition of Ready/Done.│
 ├─────────────────────────────────────────────────────┤
 │  LAYER 1: METHODOLOGY ENGINE                         │
-│  10 phases, 14 agents, 30 commands, artifact chain,  │
+│  10 phases, 16 agents, 35 commands, artifact chain,  │
 │  scale adaptation (Level 0-4), Builder, status YAML. │
 ├─────────────────────────────────────────────────────┤
 │  BRIDGE: GEMINI.md                                   │
@@ -113,7 +113,7 @@ Every phase has a quality gate. Passing a gate creates a Gemini checkpoint. Fail
 | 4 | **Architect** | Design technical architecture | Architect | `/architect:design`, `/architect:readiness` | Readiness score ≥ 90% |
 | 5 | **Design** | Define user experience | UX Designer | `/design:ux` | All flows covered, WCAG documented |
 | 6 | **Stories** | Break into implementable stories | Scrum Master | `/stories:breakdown`, `/stories:sprint` | All requirements traced, AI Implementation Specs complete |
-| 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick` | Code compiles, pre-commit passes (format+lint+type+complexity), ≤500 lines |
+| 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick`, `/build:spec` | Code compiles, pre-commit passes (format+lint+type+complexity), ≤500 lines |
 | 8 | **Test** | Generate and execute tests | Test Engineer | `/test:generate`, `/test:gherkin` | Tests pass, coverage ≥80%/70%, ISTQB techniques applied |
 | 9 | **Review** | Final quality & security gate | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | No Critical/High findings, docs complete |
 | 10 | **Retro** | Capture learnings | Orchestrator | `/retro:run` | Retrospective created, actions assigned |
@@ -132,7 +132,7 @@ Phase 3 runs a 5-step validation pipeline on requirements to ensure they are imp
 
 ---
 
-## 15 Agents
+## 16 Agents
 
 Agents are **functional, not persona-based**. They are defined by what they do, not who they pretend to be — eliminating 15-30% persona token overhead.
 
@@ -157,27 +157,29 @@ Each agent supports **dual-mode operation**:
 | 13 | Documentation Reviewer | Build, Review | `_praxis-output/reviews/` |
 | 14 | Orchestrator | All | All `_praxis-output/` |
 | 15 | Builder | Meta | `_praxis/` (extends core) |
+| 16 | Project Setup | Init | `.gemini/context/`, `_praxis-output/` |
 
 ---
 
-## 33 Commands — Hierarchical Namespace
+## 35 Commands — Hierarchical Namespace
 
 Commands map directly to phases using a `/phase:workflow` pattern:
 
 ```
-/discover:brainstorm     /discover:research      /discover:domain
-/plan:brief              /plan:prd               /plan:prfaq
+/project:setup           /project:verify          /task:classify {desc}
+/discover:brainstorm     /discover:research       /discover:domain
+/plan:brief              /plan:prd                /plan:prfaq
 /validate:requirements
 /architect:design        /architect:readiness
 /design:ux
 /stories:breakdown       /stories:sprint
-/build:story {id}        /build:review {files}   /build:quick {desc}
-/test:strategy           /test:generate {scope}  /test:gherkin {feature}
-/test:performance        /test:contract          /test:data
+/build:story {id}        /build:review {files}    /build:quick {desc}   /build:spec {desc}
+/test:strategy           /test:generate {scope}   /test:gherkin {feature}
+/test:performance        /test:contract           /test:data
 /review:security {scope} /review:accessibility {scope} /review:docs {scope}
 /retro:run               /retro:course-correct
 /status                  /help
-/builder:create-agent    /builder:create-workflow /builder:create-template
+/builder:create-agent    /builder:create-workflow  /builder:create-template
 ```
 
 ---
@@ -186,15 +188,15 @@ Commands map directly to phases using a `/phase:workflow` pattern:
 
 Not every project needs all 10 phases. The level determines which phases run:
 
-| Level | Scope | Stories | Phases Used | Commands |
-|-------|-------|---------|-------------|----------|
-| **0** Micro | 1 | Bug fix, hotfix | Build + Test | 2-3 |
-| **1** Small | 2-8 | Single feature | Plan + Build + Test + Review | 4-6 |
-| **2** Medium | 5-15 | Feature set | Plan → Validate → Architect → Stories → Build → Test → Review | 8-12 |
-| **3** Large | 12-40 | System increment | All 10 phases | 15-20 |
-| **4** Enterprise | 40+ | Full product | All 10 phases + sprint planning + perf testing | 20-30 |
+| Level | Scope | Stories | Phases Used | Entry Command |
+|-------|-------|---------|-------------|---------------|
+| **0** Micro | 1 file | Bug fix, hotfix | Build + Test | `/build:quick {desc}` |
+| **1** Small | ≤3 files | Single feature | Plan + Build + Test + Review | `/build:spec {desc}` |
+| **2** Medium | ≤10 files | Feature set | Plan → Validate → Architect → Stories → Build → Test → Review | `/plan:brief` |
+| **3** Large | ≤40 files | System increment | All 10 phases | `/discover:research` |
+| **4** Enterprise | >40 files | Full product | All 10 phases + sprint planning + perf testing | `/plan:prfaq` |
 
-The `/status` command auto-detects the project level based on which commands have been used.
+Use `/task:classify {description}` to determine the right level and entry command before starting work. The `/status` command auto-detects the project level based on which commands have been used.
 
 ---
 
@@ -329,9 +331,9 @@ project-root/
 ├── AGENTS.md                          ← Jules compatibility (~25 lines)
 │
 ├── _praxis/                           ← Methodology engine
-│   ├── agents/                        ← 15 agent definitions
-│   ├── workflows/                     ← 26 workflow definitions (by phase)
-│   ├── templates/                     ← 7 document templates
+│   ├── agents/                        ← 16 agent definitions
+│   ├── workflows/                     ← Workflow definitions (by phase)
+│   ├── templates/                     ← Document templates (story.md, story-lite.md, ...)
 │   ├── helpers.md                     ← Token-optimized shared instructions
 │   └── config.yaml                    ← Global configuration
 │
@@ -352,9 +354,9 @@ project-root/
 │   ├── governance/                    ← Golden rules, DORA, DoR/DoD
 │   ├── context/                       ← Project knowledge templates
 │   ├── guidelines/                    ← Development & QA standards
-│   ├── commands/                      ← 33 TOML custom commands (by phase)
-│   ├── scripts/                       ← 4 hook scripts (Python)
-│   └── specs/                         ← Generated specifications
+│   ├── commands/                      ← 35 TOML custom commands (by phase)
+│   ├── scripts/                       ← Hook scripts (Python)
+│   └── specs/                         ← Lightweight specs (Level 0-1)
 │
 ├── backend/GEMINI.md                  ← JIT backend rules
 ├── frontend/GEMINI.md                 ← JIT frontend rules
@@ -371,46 +373,63 @@ project-root/
 
 ---
 
+## Prerequisites
+
+| Requirement | Version | Purpose |
+|-------------|---------|---------|
+| **Gemini CLI** | Latest | Core runtime for PRAXIS commands, hooks, and governance |
+| **Python** | ≥ 3.9 | Hook scripts (session-restore, security-scan, gate-checkpoint, audit-log) |
+| **Git** | ≥ 2.30 | Version control, checkpointing, commit conventions |
+| Docker *(optional)* | ≥ 20.x | Sandbox isolation (`tools.sandbox: "docker"` in settings.json) |
+| Pre-commit *(optional)* | ≥ 3.x | Automated pre-commit quality gates |
+| MCP Servers *(optional)* | — | External integrations (GitHub, Jira, SonarQube) — see `.gemini/mcp-config-guide.md` |
+
+---
+
 ## Quick Start
 
 ### New Project
 
 ```bash
-# 1. Copy the praxis/ framework into your project root
-cp -r praxis/* my-project/
+# 1. Copy the PRAXIS framework into your project root
+cp -r PRAXIS_Framework/* my-project/
 
-# 2. Fill your project context templates
-#    .gemini/context/project-architecture.md
-#    .gemini/context/tech-stack.md
-#    .gemini/governance/ai-governance-stance.md
-
-# 3. Start a Gemini CLI session
+# 2. Start a Gemini CLI session
 cd my-project
 gemini --checkpointing
 
-# 4. Check status and get guidance
+# 3. Run interactive project setup (fills context templates)
+/project:setup
+
+# 4. Verify configuration
+/project:verify
+
+# 5. Check status and get guidance
 /status
 /help
 
-# 5. Begin development — scale determines which phases to use:
-#    Level 0 (bug fix):    /build:quick "fix login timeout"
-#    Level 1 (feature):    /plan:brief → /build:story → /test:generate
-#    Level 2+ (system):    /discover:research → /plan:prd → /validate:requirements → ...
+# 6. Begin development — use /task:classify to determine the right workflow:
+#    /task:classify "fix typo in login page"        → Level 0 → /build:quick
+#    /task:classify "add health check endpoint"      → Level 1 → /build:spec
+#    /task:classify "implement user management"      → Level 2 → /plan:brief → pipeline
+#    /task:classify "build authentication service"   → Level 3 → /discover:research → full pipeline
 ```
 
 ### Existing Project
 
 ```bash
 # 1. Copy framework files into your project
-cp -r praxis/_praxis my-project/
-cp -r praxis/_praxis-output my-project/
-cp -r praxis/.gemini my-project/
-cp praxis/GEMINI.md praxis/AGENTS.md my-project/
+cp -r PRAXIS_Framework/_praxis my-project/
+cp -r PRAXIS_Framework/_praxis-output my-project/
+cp -r PRAXIS_Framework/.gemini my-project/
+cp PRAXIS_Framework/GEMINI.md PRAXIS_Framework/AGENTS.md my-project/
 
-# 2. Fill context templates for your stack and architecture
-
-# 3. Start with /status — it detects existing code and recommends next steps
+# 2. Start Gemini CLI and run interactive setup
 gemini --checkpointing
+/project:setup
+/project:verify
+
+# 3. Check status — it detects existing code and recommends next steps
 /status
 ```
 

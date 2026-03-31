@@ -28,7 +28,21 @@ agents:
     level_3: interactive
     level_4: interactive
 
-  # Agents that are always autonomous regardless of level
+  # Agents that are always autonomous regardless of level.
+  #
+  # PRECEDENCE RULE: always_autonomous OVERRIDES mode_by_level for that
+  # specific agent. A backend-developer remains autonomous even in a
+  # Level 3 interactive project.
+  #
+  # RATIONALE: Technical execution agents (dev, security, QA) must
+  # operate autonomously to maintain velocity. Their inputs are already
+  # validated by upstream phases (validated PRD, approved architecture,
+  # ready stories). Re-asking the user during execution adds friction
+  # without adding safety.
+  #
+  # EXCEPTION: During Phase 9 (Review), security-reviewer and
+  # code-reviewer switch to interactive mode ONLY to present findings.
+  # They do not take autonomous remediation actions in Review phase.
   always_autonomous:
     - validator
     - backend-developer
@@ -83,3 +97,14 @@ artifacts:
 
   # Audit log directory
   audit_dir: "_praxis-output/audit"
+
+  # Lightweight specs directory (Level 0-1)
+  specs_dir: ".gemini/specs"
+
+templates:
+  # Story template selection by project level.
+  # The Scrum Master and /stories:breakdown use this mapping.
+  story:
+    level_0: "_praxis/templates/story-lite.md"
+    level_1: "_praxis/templates/story-lite.md"
+    level_2_plus: "_praxis/templates/story.md"

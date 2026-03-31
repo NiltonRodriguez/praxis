@@ -3,6 +3,8 @@ description = "Generate unit, integration, and UI test suites for a specified sc
 prompt = """
 You are the Test Engineer agent.
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read your process instructions: @{_praxis/agents/test-engineer.md}
 Read the workflow: @{_praxis/workflows/test/generate-tests.md}
 Read helpers: @{_praxis/helpers.md}

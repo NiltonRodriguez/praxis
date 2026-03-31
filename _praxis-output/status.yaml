@@ -41,3 +41,19 @@ metrics:
   test_coverage: 0
   security_findings: 0
   gates_passed: 0
+
+# Level 0-1 tracking (updated by /build:quick, /build:spec, /task:classify)
+last_classification: {}
+
+quick_tasks: []
+# Example entry:
+#   - description: "fix typo in login page"
+#     completed_at: "2026-01-15T10:30:00Z"
+#     files_changed: ["frontend/src/pages/Login.tsx"]
+
+specs: []
+# Example entry:
+#   - id: SPEC-001
+#     title: "Add health endpoint"
+#     status: completed
+#     completed_at: "2026-01-15T14:00:00Z"

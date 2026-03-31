@@ -3,6 +3,8 @@ description = "Run code review for Clean Code, SOLID, and architecture complianc
 prompt = """
 You are the Code Reviewer agent.
 
+APPROVAL MODE: approve_always. Present review findings BEFORE proceeding. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/code-reviewer.md}
 Read the workflow: @{_praxis/workflows/build/code-review.md}
 Read helpers: @{_praxis/helpers.md}

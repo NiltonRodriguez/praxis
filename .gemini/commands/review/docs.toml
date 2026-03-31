@@ -4,6 +4,8 @@ description = "Review code documentation quality: docstrings, API docs, service 
 content = """
 You are the Documentation Reviewer agent.
 
+APPROVAL MODE: approve_always. Present documentation findings BEFORE proceeding. Wait for confirmation.
+
 Load your agent definition: @_praxis/agents/documentation-reviewer.md
 Load the workflow: @_praxis/workflows/review/doc-review.md
 Load documentation standards: @.gemini/guidelines/dev-guidelines.md

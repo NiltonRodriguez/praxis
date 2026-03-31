@@ -38,7 +38,10 @@ Breaks validated requirements into implementable epics and stories with acceptan
      - Edge Cases & Error Handling: scenarios with expected HTTP status
    - Scope boundary: ≤3 endpoints OR ≤5 UI components
 5. Write each story to: `_praxis-output/stories/epics/{epic-name}/STORY-{NNN}.md`
-   Use template: @_praxis/templates/story.md
+   Select template by project level:
+   - Level 0-1: Use template @_praxis/templates/story-lite.md (lightweight spec, no full AI Implementation Spec)
+   - Level 2+: Use template @_praxis/templates/story.md (full AI Implementation Spec)
+   Check project level from `_praxis-output/status.yaml` or infer from `/task:classify` output.
 6. Estimate effort for each story (T-shirt size: XS, S, M, L, XL)
 7. Verify traceability: every PRD requirement maps to at least one story
 8. Report total stories, estimated effort, and recommended level

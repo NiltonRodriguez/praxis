@@ -1,55 +1,76 @@
 # Tech Stack
 
-> Fill this template with your project's technology choices.
 > Referenced by: All Build/Test agents, Architect agent
+> Run `/project:setup` to fill this interactively, or complete manually before first use.
 
 ---
 
 ## Core Stack
 
+<!-- List every technology used. Leave rows as {REQUIRED} if not yet decided. -->
+
 | Layer | Technology | Version |
 |-------|-----------|---------|
-| Language (Backend) | {e.g., Python, TypeScript, Go, Java} | {version} |
-| Framework (Backend) | {e.g., FastAPI, Express, Spring Boot} | {version} |
-| Language (Frontend) | {e.g., TypeScript, JavaScript} | {version} |
-| Framework (Frontend) | {e.g., React, Vue, Angular, Svelte} | {version} |
-| Database | {e.g., PostgreSQL, MongoDB, SQLite} | {version} |
-| ORM / Query Builder | {e.g., SQLAlchemy, Prisma, TypeORM} | {version} |
-| Cache | {e.g., Redis, Memcached, None} | {version} |
-| Message Queue | {e.g., RabbitMQ, Kafka, None} | {version} |
+| Language (Backend) | {REQUIRED} | {REQUIRED} |
+| Framework (Backend) | {REQUIRED} | {REQUIRED} |
+| Language (Frontend) | {REQUIRED_IF_FRONTEND} | {version} |
+| Framework (Frontend) | {REQUIRED_IF_FRONTEND} | {version} |
+| Database | {REQUIRED} | {REQUIRED} |
+| ORM / Query Builder | {REQUIRED} | {version} |
+| Cache | {OPTIONAL — None if not used} | {version} |
+| Message Queue | {OPTIONAL — None if not used} | {version} |
+
+<!-- example:
+| Language (Backend) | Python | 3.12 |
+| Framework (Backend) | FastAPI | 0.115 |
+| Database | PostgreSQL | 16 |
+-->
 
 ## Development Tools
 
 | Tool | Purpose | Version |
 |------|---------|---------|
-| Package Manager | {e.g., pip, npm, pnpm, yarn} | {version} |
-| Linter | {e.g., ruff, eslint, pylint} | {version} |
-| Formatter | {e.g., black, prettier} | {version} |
-| Test Runner | {e.g., pytest, vitest, jest} | {version} |
-| Build Tool | {e.g., vite, webpack, esbuild} | {version} |
+| Package Manager | {REQUIRED} | {version} |
+| Linter | {REQUIRED} | {version} |
+| Formatter | {REQUIRED} | {version} |
+| Test Runner | {REQUIRED} | {version} |
+| Build Tool | {OPTIONAL} | {version} |
+
+<!-- example:
+| Package Manager | pip + pip-tools | 24.x |
+| Linter | ruff | 0.8 |
+| Formatter | black + isort | 24.x |
+| Test Runner | pytest | 8.x |
+-->
 
 ## Infrastructure
 
 | Component | Technology |
 |-----------|-----------|
-| Container Runtime | {e.g., Docker, Podman} |
-| Orchestration | {e.g., Kubernetes, Docker Compose, None} |
-| CI/CD | {e.g., GitHub Actions, Cloud Build, Jenkins} |
-| Cloud Provider | {e.g., GCP, AWS, Azure, None} |
-| Hosting | {e.g., Cloud Run, ECS, Vercel, Railway} |
+| Container Runtime | {OPTIONAL — Docker, Podman, None} |
+| Orchestration | {OPTIONAL — Kubernetes, Docker Compose, None} |
+| CI/CD | {REQUIRED} |
+| Cloud Provider | {REQUIRED} |
+| Hosting | {REQUIRED} |
+
+<!-- example:
+| CI/CD | GitHub Actions |
+| Cloud Provider | GCP |
+| Hosting | Cloud Run |
+-->
 
 ## Concurrency Model
 
-{Describe the concurrency model:}
-- **Backend**: {sync / async (asyncio) / threaded / event-loop}
-- **Frontend**: {single-threaded event loop / web workers}
-- **Database**: {connection pooling config, max connections}
+- **Backend**: {REQUIRED — sync / async (asyncio) / threaded / event-loop}
+- **Frontend**: {REQUIRED_IF_FRONTEND — single-threaded event loop / web workers}
+- **Database**: {REQUIRED — connection pooling config, max connections}
 
 ## Constraints
 
-- {List any specific constraints, e.g., "Must use Python 3.11+ for async support"}
-- {e.g., "Frontend must work offline — use service workers"}
-- {e.g., "All API responses must be under 200ms at p95"}
+<!-- List hard constraints that agents must respect during implementation. -->
+
+- {OPTIONAL — e.g., "Must use Python 3.11+ for async support"}
+- {OPTIONAL — e.g., "No external HTTP calls from within DB transactions"}
 
 ## Approved AI Tools
 
@@ -58,3 +79,12 @@
 | Gemini CLI | Full workflow execution |
 | Code Assist | Inline completion, chat |
 | Jules | Async story implementation |
+
+## Completion Checklist
+
+- [ ] Core Stack filled (all REQUIRED rows)
+- [ ] Development Tools filled
+- [ ] Infrastructure filled
+- [ ] Concurrency Model documented
+- [ ] Constraints listed (or "None")
+- [ ] Approved AI Tools verified

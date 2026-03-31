@@ -1,18 +1,18 @@
 # Project Architecture
 
-> Fill this template with your project's architecture decisions.
 > Referenced by: Architect agent, Backend/Frontend Developer agents, Code Reviewer
+> Run `/project:setup` to fill this interactively, or complete manually before first use.
 
 ---
 
 ## Architecture Pattern
 
-{Describe the architecture pattern used: layered, hexagonal, microservices, serverless, etc.}
+{REQUIRED — Describe the architecture pattern: layered, hexagonal, microservices, serverless, etc.}
 
 ### Backend Architecture
 
 ```
-{Layer diagram — example:}
+{REQUIRED — Layer diagram. Example:}
 
 Router/Controller → Service → Repository → Model
        ↓                ↓           ↓          ↓
@@ -29,7 +29,7 @@ Router/Controller → Service → Repository → Model
 ### Frontend Architecture
 
 ```
-{Layer diagram — example:}
+{REQUIRED_IF_FRONTEND — Layer diagram. Example:}
 
 Pages → Components → Hooks → Services
   ↓         ↓          ↓        ↓
@@ -45,7 +45,7 @@ Pages → Components → Hooks → Services
 
 ## Data Model
 
-{List key entities and their relationships}
+{REQUIRED — List key entities and their relationships}
 
 | Entity | Description | Key Fields |
 |--------|-------------|------------|

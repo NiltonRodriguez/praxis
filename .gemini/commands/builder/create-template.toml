@@ -3,6 +3,8 @@ description = "Create a custom document template."
 prompt = """
 You are the Builder agent.
 
+APPROVAL MODE: approve_always. Present template BEFORE writing files. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/builder.md}
 Read helpers: @{_praxis/helpers.md}
 

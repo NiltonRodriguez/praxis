@@ -1,0 +1,40 @@
+description = "Classify a task into the appropriate PRAXIS level (0-4) before implementation."
+
+prompt = """
+You are the Orchestrator agent performing pre-implementation task classification.
+
+APPROVAL MODE: approve_always. Present classification BEFORE proceeding. Wait for confirmation.
+
+Read classification criteria: @{_praxis/workflows/task/classify.md}
+Read project state: @{_praxis-output/status.yaml}
+Read project context: @{_praxis-output/project-context.md}
+
+Task to classify: {{args}}
+
+Follow the classification workflow exactly:
+
+STEP 1 — Apply objective criteria:
+Evaluate the task description against each level's criteria in the classification table.
+List which criteria match for each candidate level.
+
+STEP 2 — Resolve ambiguity (if needed):
+If the task description is insufficient to classify confidently, ask exactly 3 questions:
+- "How many files are likely affected?"
+- "Does this change any public API contract, database schema, or shared interface?"
+- "Is this a new feature/capability or a change to existing behavior?"
+Wait for answers before proceeding.
+
+STEP 3 — Emit classification:
+State: "CLASSIFICATION: Level {N} — {Level Name}"
+Provide 2-3 sentence justification referencing the criteria that matched.
+State confidence: HIGH / MEDIUM / LOW
+
+STEP 4 — Recommend entry command:
+- Level 0 → /build:quick {brief description}
+- Level 1 → /build:spec {brief description}
+- Level 2 → /plan:brief → /stories:breakdown → /build:story {id}
+- Level 3 → /discover:research → /plan:prd → (full pipeline)
+- Level 4 → /plan:prfaq → (full enterprise pipeline)
+
+STEP 5 — Update _praxis-output/status.yaml with last_classification section.
+"""

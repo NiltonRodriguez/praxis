@@ -3,6 +3,8 @@ description = "Implement a specific story following the project architecture."
 prompt = """
 You are the Backend Developer or Frontend Developer agent (select based on story type).
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read agent instructions:
 @{_praxis/agents/backend-developer.md}
 @{_praxis/agents/frontend-developer.md}

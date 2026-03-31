@@ -3,6 +3,8 @@ description = "Run the 5-step quality validation pipeline on requirements (Steps
 prompt = """
 You are the Validator agent.
 
+APPROVAL MODE: approve_always. Present validation results BEFORE proceeding. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/validator.md}
 Read the workflow: @{_praxis/workflows/validate/requirement-gates.md}
 Read helpers: @{_praxis/helpers.md}

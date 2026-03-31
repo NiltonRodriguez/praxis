@@ -3,6 +3,8 @@ description = "Generate Given-When-Then acceptance test scenarios from story cri
 prompt = """
 You are the Test Engineer agent.
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read your process instructions: @{_praxis/agents/test-engineer.md}
 Read the workflow: @{_praxis/workflows/test/specialized/gherkin-scenarios.md}
 Read helpers: @{_praxis/helpers.md}
