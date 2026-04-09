@@ -45,18 +45,42 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 | A09 | Logging Failures | Security events logged, no sensitive data in logs |
 | A10 | SSRF | User-controlled URLs validated, allowlists |
 
-#### Domain 2: AI/Agentic Security (OWASP LLM + Agentic)
+#### Domain 2: AI Security (OWASP LLM Top 10:2025 + Agentic Top 10:2026)
+
+> If the project does not use AI/LLM features, mark LLM checks as N/A.
+> Agentic checks (ASI-*) apply to agentic/autonomous AI capabilities.
+
+##### OWASP LLM Top 10:2025
 
 | # | Risk | Check |
 |---|------|-------|
-| LLM01 | Prompt Injection | GEMINI.md isolation, input sanitization |
-| LLM02 | Sensitive Info Disclosure | No secrets in output, redaction enabled |
-| LLM06 | Excessive Agency | Agent scope restricted, tool allowlists |
-| AG01 | Over-Privileged Agents | Minimum permissions per agent |
-| AG02 | Uncontrolled Execution | Approval modes, YOLO disabled |
-| AG04 | Inadequate Sandboxing | Sandbox config verified |
-| AG06 | Insufficient Logging | Audit hooks active |
-| AG08 | No Error Recovery | Checkpointing enabled |
+| LLM01 | Prompt Injection | GEMINI.md isolation, input sanitization, system/user prompt separation |
+| LLM02 | Sensitive Info Disclosure | No secrets in output, redaction enabled, PII filtering |
+| LLM03 | Supply Chain | Model/plugin provenance verified, AI dependency scanning |
+| LLM04 | Data & Model Poisoning | Training/fine-tuning data validated, embedding source integrity |
+| LLM05 | Improper Output Handling | LLM outputs validated/sanitized before rendering or passing to downstream functions; no raw LLM output in SQL, shell, or HTML; treat LLM output as untrusted input |
+| LLM06 | Excessive Agency | Agent scope restricted, tool allowlists, human-in-the-loop for destructive ops |
+| LLM07 | System Prompt Leakage | System prompts not in API responses, error messages, or client code; not in user-accessible logs |
+| LLM08 | Vector & Embedding Weaknesses | Access controls on vector stores, embedding injection protections |
+| LLM09 | Misinformation | Output grounding with retrieval/citations, confidence indicators, factual validation for critical outputs |
+| LLM10 | Unbounded Consumption | Rate limiting on LLM calls, token/cost budgets, timeouts, queue depth caps |
+
+##### OWASP Top 10 for Agentic Applications 2026
+
+> Mark as N/A if the project has no agentic/autonomous AI capabilities.
+
+| # | Risk | Check |
+|---|------|-------|
+| ASI01 | Agent Goal Hijack | System prompt integrity, context isolation, injection-resistant prompt design |
+| ASI02 | Tool Misuse | Tool allowlists, tool input validation, destructive ops need approval |
+| ASI03 | Identity & Privilege Abuse | Least-privilege per agent, credential isolation |
+| ASI04 | Agentic Supply Chain | Plugin provenance, MCP server trust, AI dependency scanning |
+| ASI05 | Unexpected Code Execution | Sandboxed code execution, no user-controlled eval/exec |
+| ASI06 | Memory & Context Poisoning | Persistent memory validation, context sanitization |
+| ASI07 | Insecure Inter-Agent Comms | Agent-to-agent auth, message integrity verification |
+| ASI08 | Cascading Failures | Circuit breakers, failure isolation, blast radius limits |
+| ASI09 | Human-Agent Trust Exploitation | Critical actions need explicit approval, confidence indicators |
+| ASI10 | Rogue Agents | Behavior monitoring, kill-switch, anomaly detection |
 
 #### Domain 3: AI Governance (NIST AI RMF)
 

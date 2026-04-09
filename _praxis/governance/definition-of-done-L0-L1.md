@@ -8,21 +8,26 @@
 
 ## Level 0 — Micro
 
-A Level 0 task is done when ALL 4 criteria are met:
+A Level 0 task is done when ALL 6 criteria are met:
 
 - [ ] **Compiles**: Code compiles / interprets without errors
-- [ ] **Formatted**: Formatter passes (Black+isort / Prettier)
+- [ ] **Formatted**: Formatter passes
 - [ ] **Tests pass**: All existing tests still pass (no new tests required)
 - [ ] **No secrets**: No hardcoded secrets, tokens, or credentials
+- [ ] **Input safe**: User input is validated/sanitized — no eval/exec with user data
+- [ ] **No sensitive data in logs**: Error messages and logs do not expose secrets or PII
 
 ## Level 1 — Small
 
-A Level 1 task is done when ALL 7 criteria are met:
+A Level 1 task is done when ALL 10 criteria are met:
 
 - [ ] **Compiles**: Code compiles / interprets without errors
-- [ ] **Formatted**: Formatter passes (Black+isort / Prettier)
+- [ ] **Formatted**: Formatter passes
 - [ ] **Tests pass**: All existing tests still pass
 - [ ] **No secrets**: No hardcoded secrets, tokens, or credentials
 - [ ] **Test coverage**: At least 1 new or existing test covers the change
-- [ ] **Linter clean**: Linter passes with zero errors (Ruff / ESLint)
+- [ ] **Linter clean**: Linter passes with zero errors
+- [ ] **Input safe**: User input validated/sanitized — parameterized queries, no eval/exec with user data
+- [ ] **No sensitive data in logs**: Error messages and logs do not expose secrets or PII
+- [ ] **LLM output safe** *(if AI feature)*: LLM outputs validated/sanitized before rendering or downstream use
 - [ ] **Spec archived**: Spec file in `.gemini/specs/` updated with `status: completed`

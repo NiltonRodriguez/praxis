@@ -41,6 +41,9 @@ Feature description: `{{input}}`
    - [ ] At least 1 new test covers the change
    - [ ] Linter clean (no new warnings)
    - [ ] No secrets in code
+   - [ ] Input validated/sanitized — parameterized queries, no eval/exec with user data
+   - [ ] No sensitive data exposed in error messages or logs
+   - [ ] *(If AI feature)* LLM outputs validated before rendering or downstream use
    - [ ] Spec archived (status: completed)
 
 6. **Record** — Update spec status and `_praxis-output/status.yaml`.

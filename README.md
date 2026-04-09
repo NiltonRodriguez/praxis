@@ -227,7 +227,8 @@ RETRO    → retrospective (reads reviews + sprint status)
 | Domain | Coverage |
 |--------|----------|
 | **Application Security** | OWASP Top 10 Web 2021 (A01-A10) |
-| **AI/Agentic Security** | OWASP Top 10 LLM + Agentic (LLM01-10, AG01-10) |
+| **AI/LLM Security** | OWASP Top 10 LLM:2025 (LLM01-10) |
+| **Agentic Security** | OWASP Top 10 Agentic Applications:2026 (ASI01-10) |
 | **AI Governance** | NIST AI RMF 100-1 / 600-1 |
 
 ### Three Enforcement Layers

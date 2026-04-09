@@ -35,6 +35,10 @@
 - [ ] No secrets in code or configuration files
 - [ ] Authentication/authorization verified for all endpoints
 - [ ] Input sanitization at all entry points
+- [ ] *(If AI/LLM feature)* LLM outputs validated/sanitized before rendering or downstream use (LLM05)
+- [ ] *(If AI/LLM feature)* System prompts not exposed in API responses, errors, or client code (LLM07)
+- [ ] *(If AI/LLM feature)* Rate limiting and token budgets on LLM API calls (LLM10)
+- [ ] *(If AI/LLM feature)* AI-generated content marked with confidence indicators or disclaimers (LLM09)
 
 ## Accessibility
 

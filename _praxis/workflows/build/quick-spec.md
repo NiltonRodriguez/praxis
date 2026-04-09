@@ -69,6 +69,10 @@ Verify against `definition-of-done-L0-L1.md` Level 1 criteria:
 - No hardcoded secrets
 - At least 1 test covers the change
 - Linter clean
+- Input validated/sanitized — parameterized queries, no eval/exec with user data
+- No sensitive data in error messages or logs
+- *(If AI feature)* LLM outputs validated before rendering or downstream use
+- Spec archived (status: completed)
 
 **If DoD FAILS** → Report specific failures with remediation instructions.
 
