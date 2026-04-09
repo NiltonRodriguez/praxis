@@ -11,6 +11,11 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 - Test files from Phase 8
 - `_praxis-output/architecture/architecture.md`
 - `_praxis/governance/ai-governance-stance.md`
+- `_praxis/guidelines/llm-security-guidelines.md`
+- `_praxis/guidelines/agentic-security-guidelines.md`
+- `_praxis/guidelines/web-security-guidelines.md`
+- `_praxis/guidelines/nist-ai-rmf-guidelines.md`
+- `_praxis/guidelines/dora-ai-guidelines.md`
 
 ## Output Artifacts
 - `_praxis-output/reviews/security-review-{YYYY-MM-DD}.md`
@@ -117,3 +122,8 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 - @_praxis/helpers.md#gate-protocol
 - @_praxis/helpers.md#quality-criteria
 - @_praxis/helpers.md#status-update-protocol
+- @_praxis/guidelines/llm-security-guidelines.md
+- @_praxis/guidelines/agentic-security-guidelines.md
+- @_praxis/guidelines/web-security-guidelines.md
+- @_praxis/guidelines/nist-ai-rmf-guidelines.md
+- @_praxis/guidelines/dora-ai-guidelines.md

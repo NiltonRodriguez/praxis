@@ -16,7 +16,7 @@ Implements backend stories following the project's layered architecture, generat
 - Source code in backend project directories (per architecture)
 
 ## Scope
-- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis/guidelines/dev-guidelines.md`
+- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis/guidelines/dev-guidelines.md`, `_praxis/guidelines/backend-architecture.md`, `_praxis/guidelines/knowledge-base.md`
 - **Write**: `backend/**`, `app/**`, `src/**` (backend paths per project structure)
 
 ## Process
@@ -28,7 +28,9 @@ Implements backend stories following the project's layered architecture, generat
 1. Read the story file to understand requirements and acceptance criteria
 2. Read the architecture to understand component structure and patterns
 3. Read dev guidelines: @_praxis/guidelines/dev-guidelines.md
-4. Implement layer by layer, following the project's architecture:
+4. Read architecture patterns: @_praxis/guidelines/backend-architecture.md
+5. Consult knowledge base for relevant patterns when encountering architectural decisions: @_praxis/guidelines/knowledge-base.md (JIT — follow references to design-patterns.md, integration-patterns.md, or principles.md as needed)
+5. Implement layer by layer, following the project's architecture:
 
    **Typical layer order** (adapt to project architecture):
    ```

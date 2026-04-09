@@ -17,7 +17,7 @@ Implements frontend stories following the project's component architecture, gene
 - Source code in frontend project directories (per architecture)
 
 ## Scope
-- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis-output/design/`, `_praxis/guidelines/dev-guidelines.md`
+- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis-output/design/`, `_praxis/guidelines/dev-guidelines.md`, `_praxis/guidelines/frontend-architecture.md`, `_praxis/guidelines/knowledge-base.md`
 - **Write**: `frontend/**`, `src/**` (frontend paths per project structure)
 
 ## Process
@@ -30,7 +30,9 @@ Implements frontend stories following the project's component architecture, gene
 2. Read the architecture to understand component structure
 3. Read the UX design for user flows and WCAG requirements (if exists)
 4. Read dev guidelines: @_praxis/guidelines/dev-guidelines.md
-5. Implement layer by layer, following the project's frontend architecture:
+5. Read architecture patterns: @_praxis/guidelines/frontend-architecture.md
+6. Consult knowledge base for relevant patterns when encountering architectural decisions: @_praxis/guidelines/knowledge-base.md (JIT — follow references to design-patterns.md, architecture-styles-frontend.md, or principles.md as needed)
+6. Implement layer by layer, following the project's frontend architecture:
 
    **Typical layer order** (adapt to project architecture):
    ```

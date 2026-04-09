@@ -32,6 +32,20 @@ This project uses PRAXIS for AI-driven development.
 | Document | Path | Required By |
 |----------|------|-------------|
 | Dev Guidelines | `_praxis/guidelines/dev-guidelines.md` | Build phases |
+| Backend Architecture | `_praxis/guidelines/backend-architecture.md` | Architect, Build, Review |
+| Frontend Architecture | `_praxis/guidelines/frontend-architecture.md` | Architect, Build, Review |
+| LLM Security | `_praxis/guidelines/llm-security-guidelines.md` | Review phase |
+| Web Security | `_praxis/guidelines/web-security-guidelines.md` | Review phase |
+| Agentic Security | `_praxis/guidelines/agentic-security-guidelines.md` | Review phase |
+| NIST AI RMF | `_praxis/guidelines/nist-ai-rmf-guidelines.md` | Review phase |
+| DORA AI | `_praxis/guidelines/dora-ai-guidelines.md` | Review phase |
+| Knowledge Base (Router) | `_praxis/guidelines/knowledge-base.md` | Architect, Build, Review |
+| Principles | `_praxis/guidelines/principles.md` | Build, Review (JIT via knowledge-base) |
+| Backend Architecture Styles | `_praxis/guidelines/architecture-styles-backend.md` | Architect (JIT via knowledge-base) |
+| Frontend Architecture Styles | `_praxis/guidelines/architecture-styles-frontend.md` | Architect (JIT via knowledge-base) |
+| Design Patterns | `_praxis/guidelines/design-patterns.md` | Architect, Build, Review (JIT via knowledge-base) |
+| Integration Patterns | `_praxis/guidelines/integration-patterns.md` | Architect (JIT via knowledge-base) |
+| Agentic Architecture | `_praxis/guidelines/agentic-architecture.md` | Architect (JIT — AI/agent systems only) |
 | QA Guidelines | `_praxis/guidelines/qa-guidelines.md` | Test phases |
 | Definition of Done | `_praxis/governance/definition-of-done.md` | Review phase (Level 2+) |
 | Definition of Ready | `_praxis/governance/definition-of-ready.md` | Validate phase (Level 2+) |

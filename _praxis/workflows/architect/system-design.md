@@ -11,6 +11,14 @@ Generate a comprehensive system architecture from validated requirements, coveri
 - `_praxis-output/planning/PRD.md` (validated)
 - `.gemini/context/project-architecture.md`
 - `.gemini/context/tech-stack.md`
+- `_praxis/guidelines/backend-architecture.md`
+- `_praxis/guidelines/frontend-architecture.md`
+- `_praxis/guidelines/knowledge-base.md` (router — always loaded)
+- `_praxis/guidelines/architecture-styles-backend.md` (JIT via knowledge-base)
+- `_praxis/guidelines/architecture-styles-frontend.md` (JIT via knowledge-base)
+- `_praxis/guidelines/design-patterns.md` (JIT via knowledge-base)
+- `_praxis/guidelines/integration-patterns.md` (JIT via knowledge-base)
+- `_praxis/guidelines/agentic-architecture.md` (JIT — only for AI/agent systems)
 
 ## Output
 - `_praxis-output/architecture/architecture.md`
@@ -22,6 +30,8 @@ Generate a comprehensive system architecture from validated requirements, coveri
 - Read validated PRD for functional and non-functional requirements
 - Read project architecture patterns
 - Read tech stack constraints
+- Load knowledge base router: @_praxis/guidelines/knowledge-base.md
+- Use the Architecture Style Decision Tree to select appropriate backend and frontend architecture styles
 
 ### 2. System Overview
 - High-level architecture diagram (ASCII or Mermaid)

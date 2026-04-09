@@ -11,6 +11,11 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 - Source code files to review
 - `_praxis-output/architecture/architecture.md`
 - `_praxis/guidelines/dev-guidelines.md`
+- `_praxis/guidelines/backend-architecture.md`
+- `_praxis/guidelines/frontend-architecture.md`
+- `_praxis/guidelines/knowledge-base.md`
+- `_praxis/guidelines/principles.md`
+- `_praxis/guidelines/design-patterns.md`
 
 ## Output Artifacts
 - `_praxis-output/reviews/code-review-{YYYY-MM-DD}.md`
@@ -98,3 +103,5 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 ## Helpers
 - @_praxis/helpers.md#quality-criteria
 - @_praxis/helpers.md#commit-convention
+- @_praxis/guidelines/knowledge-base.md
+- @_praxis/guidelines/principles.md
