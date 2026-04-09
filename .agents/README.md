@@ -36,7 +36,7 @@ The `.agents/` directory is the Antigravity-specific integration layer. The meth
 | Plan Brief | `/plan-brief {feature}` | L2 | Product brief with requirements |
 | Project Setup | `/project-setup` | Init | Interactive project configuration |
 | Status | `/status` | Any | Project state and next actions |
-| Review Security | `/review-security {scope}` | L2+ | 3-domain security review |
+| Review Security | `/review-security {scope}` | L2+ | 4-domain security review |
 
 > **Naming**: Antigravity uses hyphens (`/build-quick`) vs Gemini CLI colons (`/build:quick`). Same underlying workflow logic.
 
@@ -47,7 +47,7 @@ The `.agents/` directory is the Antigravity-specific integration layer. The meth
 | Skill | Purpose |
 |-------|---------|
 | Code Reviewer | Structured code review (SOLID, clean code, security) |
-| Security Reviewer | 3-domain OWASP + NIST security assessment |
+| Security Reviewer | 4-domain security assessment (OWASP Web + LLM + Agentic + NIST AI RMF) |
 | Test Engineer | ISTQB-based test generation with coverage targets |
 | Orchestrator | Project status, phase routing, progress tracking |
 | Architect | System design, ADRs, readiness assessment |
@@ -106,7 +106,7 @@ This ensures the methodology stays in `_praxis/` (shared) while the Antigravity-
 _praxis/              ← Tool-independent methodology core (SHARED)
   agents/             ← Agent definitions
   governance/         ← Rules, DoR/DoD, golden rules
-  guidelines/         ← Dev & QA standards
+  guidelines/         ← Standards, security, architecture knowledge base
   templates/          ← Document templates
   workflows/          ← Workflow logic
   config.yaml         ← Scale levels, template mapping

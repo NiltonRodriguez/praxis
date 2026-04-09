@@ -24,7 +24,7 @@ Implement a specific story by generating production code layer by layer, followi
 
 ### 2. Read Architecture
 - Identify the components affected by this story
-- Understand the layered architecture to follow
+- Understand the project's architecture to follow (from `_praxis-output/architecture/architecture.md`)
 - Note any patterns or conventions specific to the affected area
 
 ### 3. Select Agent
@@ -32,9 +32,13 @@ Implement a specific story by generating production code layer by layer, followi
 - Frontend story → Frontend Developer agent process
 - Full-stack → Backend first, then Frontend
 
-### 4. Implement Layer by Layer
+### 4. Implement Component by Component
 
-**Backend order**:
+Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`. Start from the innermost/core components and work outward.
+
+**Common implementation orders by architecture style**:
+
+**Layered** (default for simple projects):
 ```
 Layer 1: Model/Entity        → Data structure
 Layer 2: Repository/DAO      → Data access
@@ -42,7 +46,15 @@ Layer 3: Service             → Business logic
 Layer 4: Router/Controller   → API endpoint + validation
 ```
 
-**Frontend order**:
+**Hexagonal / Clean Architecture**:
+```
+Layer 1: Domain Model        → Entities, Value Objects, Aggregates
+Layer 2: Ports (interfaces)  → Input/output contracts
+Layer 3: Use Cases           → Application logic
+Layer 4: Adapters            → REST controllers, DB repositories, external services
+```
+
+**Frontend** (adapt to project’s frontend architecture):
 ```
 Layer 1: Service             → API communication
 Layer 2: Hook                → State + side effects

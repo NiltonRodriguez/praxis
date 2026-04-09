@@ -67,7 +67,8 @@ Before marking any task complete, verify:
 - Functions do one thing — max 20 lines preferred, 40 hard limit
 - Meaningful names — no abbreviations, no magic numbers
 - No dead code — remove unused functions and imports
-- Layered architecture: Router → Service → Repository → Model
+- Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`
+- Dependencies flow per the chosen architecture style (no boundary violations)
 - Input validation at entry layer (Pydantic, Zod, Joi)
 - Parameterized queries only — NEVER string concatenation for SQL
 - Structured error responses with appropriate HTTP status codes
@@ -125,7 +126,7 @@ See `JULES.md` for detailed prompt templates and setup instructions.
 - `_praxis-output/` — Generated artifacts (PRD, architecture, stories, reviews)
 - `_praxis/governance/` — Golden rules, DORA alignment, DoR/DoD
 - `.gemini/context/` — Project architecture, tech stack, domain knowledge
-- `_praxis/guidelines/` — Development, QA, and documentation standards
+- `_praxis/guidelines/` — Standards, security (4 domains), architecture knowledge base (16 files)
 - `.gemini/specs/` — Lightweight specifications (Level 0-1)
 - `.gemini/commands/` — TOML command definitions (Gemini CLI only)
 - `.agents/` — Antigravity IDE integration (rules, workflows, skills)

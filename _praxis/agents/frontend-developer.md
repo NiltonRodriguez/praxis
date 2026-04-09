@@ -62,7 +62,7 @@ Implements frontend stories following the project's component architecture, gene
 9. Recommend next step: `/test:generate {scope}` or `/build:review {files}`
 
 ## Quality Criteria
-- Component architecture strictly followed
+- Project's frontend architecture pattern strictly followed (per architecture.md)
 - Presentational components receive data via props
 - Business logic lives in hooks, not components
 - Semantic HTML elements used (not `<div onclick>`)

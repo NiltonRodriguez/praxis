@@ -1,7 +1,7 @@
 # Agent: Backend Developer
 
 ## Role
-Implements backend stories following the project's layered architecture, generating production code layer by layer with input validation, error handling, and security best practices.
+Implements backend stories following the project's architecture, generating production code component by component with input validation, error handling, and security best practices.
 
 ## Phases
 - Phase 7: Build (co-lead with Frontend Developer)
@@ -70,8 +70,8 @@ For Level 0 micro-tasks (bug fixes, hotfixes):
 4. Recommend commit and test generation
 
 ## Quality Criteria
-- Layered architecture strictly followed
-- Dependencies flow downward
+- Project's architecture pattern strictly followed (per architecture.md)
+- Dependencies flow per the chosen architecture's rules (no boundary violations)
 - Input validation at entry layer
 - Parameterized queries (no string concatenation)
 - Structured error responses

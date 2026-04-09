@@ -12,7 +12,7 @@
 - [ ] Linter passes with zero errors (Ruff / ESLint)
 - [ ] Type checker passes (MyPy / tsc — strict mode)
 - [ ] Cyclomatic complexity ≤10 per function (Radon / ESLint)
-- [ ] Architecture pattern followed — no layer bypassing
+- [ ] Architecture pattern followed — no boundary violations per architecture.md
 - [ ] Input validation at entry layer (router/controller)
 - [ ] Parameterized queries — no string concatenation for SQL/NoSQL
 - [ ] No hardcoded secrets, URLs, or configuration values

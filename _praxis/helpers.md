@@ -78,7 +78,7 @@ Output artifacts follow consistent naming:
 - Linter passes with zero errors (Ruff / ESLint)
 - Type checker passes (MyPy / tsc — strict mode)
 - Cyclomatic complexity ≤10 per function
-- Architecture pattern followed (layered, no bypassing)
+- Architecture pattern followed (per architecture.md, no boundary violations)
 - Input validation at entry layer (router/controller)
 - Parameterized queries — never string concatenation for SQL/NoSQL
 - No hardcoded secrets, URLs, or configuration values

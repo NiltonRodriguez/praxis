@@ -67,8 +67,8 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 │  secret redaction, Conseca LLM security checker.     │
 ├─────────────────────────────────────────────────────┤
 │  LAYER 2: GOVERNANCE OVERLAY                         │
-│  DORA 2025 alignment, golden rules, 3-domain OWASP,  │
-│  NIST AI RMF, batch limits, Definition of Ready/Done.│
+│  DORA 2025 alignment, golden rules, 4-domain security │
+│  (OWASP Web+LLM+Agentic, NIST AI RMF), DoR/DoD.     │
 ├─────────────────────────────────────────────────────┤
 │  LAYER 1: METHODOLOGY ENGINE                         │
 │  10 phases, 16 agents, 35 commands, artifact chain,  │
@@ -220,26 +220,51 @@ RETRO    → retrospective (reads reviews + sprint status)
 
 ---
 
-## Security Architecture — 3-Domain + 3-Layer
+## Architecture Knowledge Base — JIT-Loaded Reference System
 
-### Three Security Domains
+Agents need domain knowledge to make correct architecture decisions without hallucinating patterns or inventing trade-offs. PRAXIS solves this with a **router + tiered catalog** system:
+
+```
+┌──────────────────────────────────────────────────────────┐
+│  ALWAYS LOADED (~250 lines)                              │
+│  knowledge-base.md — router with decision trees,         │
+│  pattern index, and role→file mapping                    │
+├──────────────────────────────────────────────────────────┤
+│  JIT-LOADED (on demand, per decision point)              │
+│  principles.md          — SOLID, DRY, KISS expanded      │
+│  arch-styles-backend.md — 16 backend architecture styles │
+│  arch-styles-frontend.md— 9 frontend architecture styles │
+│  design-patterns.md     — GoF + DDD + architectural      │
+│  integration-patterns.md— API Gateway, BFF, Messaging    │
+│  agentic-architecture.md— Agent patterns, MCP, A2A       │
+└──────────────────────────────────────────────────────────┘
+```
+
+**How it works:** The router file is always loaded by build and review agents. When an agent encounters an architecture decision (e.g., "which pattern for this service?"), it follows `@` references in the router to load only the relevant catalog section. No file exceeds ~1,200 lines. Total knowledge base: ~4,700 lines across 7 files.
+
+This is a **file-based RAG without RAG infrastructure** — the framework stays tool-independent while preventing the hallucinated patterns and trade-offs that plague ungrounded AI agents.
+
+---
+
+## Security Architecture — 4-Domain + 4-Layer
+
+### Four Security Domains
 
 | Domain | Coverage |
 |--------|----------|
 | **Application Security** | OWASP Top 10 Web 2021 (A01-A10) |
 | **AI/LLM Security** | OWASP Top 10 LLM:2025 (LLM01-10) |
 | **Agentic Security** | OWASP Top 10 Agentic Applications:2026 (ASI01-10) |
-| **AI Governance** | NIST AI RMF 100-1 / 600-1 |
+| **AI Governance** | NIST AI RMF 100-1 / 600-1 + DORA 2025 AI Capabilities |
 
-### Three Enforcement Layers
+### Four Enforcement Layers
 
 | Layer | Mechanism | Bypass Risk |
 |-------|-----------|-------------|
 | **Behavioral** | Markdown rules in GEMINI.md, agent docs | Medium |
 | **Programmatic** | `settings.json` — approval modes, tool allowlists, YOLO disabled | Low |
 | **Infrastructure** | Docker/Seatbelt sandboxing, folder trust | Very Low |
-
-PRAXIS adds **Layer 4 (Phase-Contextual)**: tool access and approval modes change based on the current phase — unique to this framework.
+| **Phase-Contextual** | Tool access and approval modes change per development phase | Very Low |
 
 ---
 
@@ -254,7 +279,7 @@ PRAXIS aligns with all 7 DORA 2025 AI capabilities:
 | 3 | Healthy Data | 9/10 | SessionStart hook + MCP + artifact chain |
 | 4 | User-Centric | 9/10 | INVEST validation + WCAG + user acceptance criteria |
 | 5 | AI-Accessible Data | 9/10 | GEMINI.md hierarchy + @import + JIT + MCP |
-| 6 | Quality Platforms | 9/10 | 33 commands + 10 gates + hooks + Builder + pre-commit |
+| 6 | Quality Platforms | 9/10 | 35 commands + 10 gates + hooks + Builder + pre-commit |
 | 7 | Version Control | 9/10 | Checkpoint-as-gate + commit-per-layer + audit hooks |
 
 ---
@@ -336,7 +361,7 @@ project-root/
 │   ├── workflows/                     ← Workflow definitions (by phase)
 │   ├── templates/                     ← Document templates (story.md, story-lite.md, ...)
 │   ├── governance/                    ← Golden rules, DORA, DoR/DoD
-│   ├── guidelines/                    ← Development & QA standards
+│   ├── guidelines/                    ← Standards, security (4 domains), architecture knowledge base
 │   ├── helpers.md                     ← Token-optimized shared instructions
 │   └── config.yaml                    ← Global configuration
 │
@@ -516,6 +541,6 @@ PRAXIS draws significant inspiration from the **BMAD Method** (Breakthrough Meth
 - **Status tracking** — BMAD's YAML-based persistent state tracking across sessions
 - **Intelligent help** — BMAD's `bmad-help` system that inspects project state and recommends next steps inspired PRAXIS's `/status` command
 
-PRAXIS extends these concepts with Gemini-native enforcement (4-layer model), phase-contextual governance, artifact chain context loading, checkpoint-as-gate protocol, and 3-domain security architecture (OWASP Web + LLM/Agentic + NIST AI) — none of which exist in BMAD.
+PRAXIS extends these concepts with Gemini-native enforcement (4-layer model), phase-contextual governance, artifact chain context loading, checkpoint-as-gate protocol, 4-domain security architecture (OWASP Web + OWASP LLM + OWASP Agentic + NIST AI RMF), and a JIT-loaded architecture knowledge base — none of which exist in BMAD.
 
 BMAD Method is MIT licensed. BMAD and BMAD-METHOD are trademarks of BMad Code, LLC.

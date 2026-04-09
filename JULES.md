@@ -50,9 +50,9 @@ Implement the story in `_praxis-output/stories/epics/{EPIC}/{STORY}.md`
 
 ## Constraints
 - Max 500 lines of new code
-- Commit after each logical layer (model → repository → service → router)
+- Commit after each logical boundary (per the architecture in architecture.md)
 - Use conventional commits (feat:, fix:, test:)
-- Follow layered architecture: Router → Service → Repository → Model
+- Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`
 - Input validation at entry layer
 - Parameterized queries only
 
@@ -137,7 +137,7 @@ Generate tests for: {module or feature}
 ## Task
 Security review of: {scope — e.g., backend/services/}
 
-## Checklist (OWASP Top 10 Web 2021)
+## Checklist — Domain 1: OWASP Top 10 Web 2021
 For each file in scope, check:
 - [ ] A01: Access control on every endpoint
 - [ ] A02: No plaintext secrets, proper hashing
@@ -145,6 +145,26 @@ For each file in scope, check:
 - [ ] A05: No default credentials, proper error handling
 - [ ] A07: Session management, authentication checks
 - [ ] A09: Logging for security events
+
+## Checklist — Domain 2: OWASP Top 10 LLM:2025 (if AI/LLM features present)
+- [ ] LLM01: No unvalidated user input in prompts (prompt injection)
+- [ ] LLM02: No sensitive data in LLM prompts without redaction
+- [ ] LLM05: No unvalidated agent output used in downstream actions
+- [ ] LLM07: System prompts not exposed to users
+- [ ] LLM09: Agent dependencies audited, no unvetted plugins
+- [ ] LLM10: No unvalidated LLM output rendered in UI (XSS via LLM)
+
+## Checklist — Domain 3: OWASP Agentic Top 10:2026 (if agent features present)
+- [ ] ASI01: Agent actions bounded by least-privilege permissions
+- [ ] ASI02: Tool access restricted to declared scope
+- [ ] ASI03: Agent-to-agent trust boundaries enforced
+- [ ] ASI06: Agent decisions logged for audit trail
+- [ ] ASI09: Human approval required for destructive operations
+
+## Checklist — Domain 4: NIST AI RMF (if AI governance required)
+- [ ] Bias and fairness evaluation documented
+- [ ] AI decision traceability maintained
+- [ ] Model risk assessed and categorized
 
 ## Output
 Create a security findings report with:

@@ -25,7 +25,7 @@
 
 <!-- Keep it brief. Just enough for the implementing agent to make correct decisions. -->
 
-- **Architecture pattern**: {e.g., layered MVC, router → service → repository}
+- **Architecture pattern**: {e.g., layered (router → service → repository), hexagonal (adapter → port → use case → domain), clean architecture, DDD}
 - **Key constraints**: {e.g., must use existing UserService, response format is JSON:API, auth required}
 - **Related code**: {e.g., similar pattern exists in `path/to/similar.ext`}
 

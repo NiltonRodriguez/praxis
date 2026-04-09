@@ -3,12 +3,11 @@
 > This file is auto-loaded by Gemini when working inside the `frontend/` directory.
 > It provides layer-specific rules for frontend development.
 
-## Architecture Layers
+## Architecture
 
-1. **Service** — API calls, data transformation
-2. **Hook** — State management, side effects, business logic bridge
-3. **Component** — Reusable UI elements, presentation logic
-4. **Page** — Route-level composition, layout
+Follow the project's frontend architecture as defined in `_praxis-output/architecture/architecture.md`.
+
+The architecture document defines the component structure, boundary rules, and rendering strategy for this project.
 
 ## Rules
 

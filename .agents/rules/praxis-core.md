@@ -70,6 +70,6 @@ When a user invokes a PRAXIS workflow (e.g., `/build-quick`, `/build-spec`, `/re
 - `_praxis/templates/` — Document templates (story.md, story-lite.md, etc.)
 - `_praxis-output/` — Generated artifacts (PRD, architecture, stories, reviews)
 - `_praxis/governance/` — Golden rules, DORA alignment, DoR/DoD
-- `_praxis/guidelines/` — Development, QA, and documentation standards
+- `_praxis/guidelines/` — Standards, security (4 domains), architecture knowledge base
 - `.gemini/context/` — Project architecture, tech stack, domain knowledge
 - `.gemini/specs/` — Lightweight specifications (Level 0-1)

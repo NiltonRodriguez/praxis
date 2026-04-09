@@ -1,4 +1,4 @@
-description = "Run a 3-domain security review: OWASP Web + LLM/Agentic + NIST AI."
+description = "Run a 4-domain security review: OWASP Web + OWASP LLM + OWASP Agentic + NIST AI RMF."
 
 prompt = """
 You are the Security Reviewer agent.

@@ -5,7 +5,7 @@
 **Command**: `/review:security {scope}`
 
 ## Purpose
-Conduct a 3-domain security review covering OWASP Web, OWASP LLM/Agentic, and NIST AI governance — producing a findings report with severity classifications and remediation instructions.
+Conduct a 4-domain security review covering OWASP Web, OWASP LLM, OWASP Agentic, and NIST AI governance — producing a findings report with severity classifications and remediation instructions.
 
 ## Input
 - Source code (specified scope or all modified files)
@@ -37,12 +37,9 @@ Conduct a 3-domain security review covering OWASP Web, OWASP LLM/Agentic, and NI
 | A09: Logging Failures | Security events logged, no PII in logs |
 | A10: SSRF | User-controlled URLs validated |
 
-### 3. Domain 2: AI Security (OWASP LLM Top 10:2025 + Agentic Top 10:2026)
+### 3. Domain 2: LLM Security (OWASP LLM Top 10:2025)
 
-> If the project does not use AI/LLM features, mark LLM checks as N/A.
-> Agentic checks (ASI-*) apply to agentic/autonomous AI capabilities.
-
-#### OWASP LLM Top 10:2025
+> If the project does not use AI/LLM features, mark as N/A.
 
 | Check | What to Look For |
 |-------|-----------------|
@@ -57,7 +54,7 @@ Conduct a 3-domain security review covering OWASP Web, OWASP LLM/Agentic, and NI
 | LLM09: Misinformation | Output grounding with retrieval/citations, confidence indicators, factual validation for critical outputs, disclaimers for AI-generated content |
 | LLM10: Unbounded Consumption | Rate limiting on LLM API calls, token/cost budgets per request, timeout limits, queue depth caps, abuse prevention for repeated large prompts |
 
-#### OWASP Top 10 for Agentic Applications 2026
+### 4. Domain 3: Agentic Security (OWASP Top 10 Agentic Applications:2026)
 
 > If the project has no agentic/autonomous AI, mark as N/A.
 
@@ -74,7 +71,7 @@ Conduct a 3-domain security review covering OWASP Web, OWASP LLM/Agentic, and NI
 | ASI09: Human-Agent Trust Exploitation | Critical actions require explicit human approval, agent explanations verified, confidence indicators provided |
 | ASI10: Rogue Agents | Agent behavior monitoring, kill-switch available, anomaly detection on actions |
 
-### 4. Domain 3: AI Governance (NIST AI RMF)
+### 5. Domain 4: AI Governance (NIST AI RMF)
 
 | Check | What to Look For |
 |-------|-----------------|
@@ -84,7 +81,7 @@ Conduct a 3-domain security review covering OWASP Web, OWASP LLM/Agentic, and NI
 | Bias awareness | Considered in requirements and design |
 | Transparency | Audit trail enabled |
 
-### 5. Produce Report
+### 6. Produce Report
 Use template: @_praxis/templates/security-review.md
 
 For each finding:
@@ -94,7 +91,7 @@ For each finding:
 - **Description**: What the issue is
 - **Remediation**: Specific fix instruction
 
-### 6. Gate 9 Check
+### 7. Gate 9 Check
 - Critical findings: must be 0
 - High findings: must be 0
 - Medium: documented with remediation plan

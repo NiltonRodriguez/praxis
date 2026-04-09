@@ -18,9 +18,9 @@ Read the architecture: @{_praxis-output/architecture/architecture.md}
 Read project conventions: @{_praxis-output/project-context.md}
 Read dev guidelines: @{_praxis/guidelines/dev-guidelines.md}
 
-Follow the layered architecture strictly:
-- Backend: Router → Service → Repository → Model
-- Frontend: Page → Components → Hooks → Services
+Follow the project's architecture as defined in _praxis-output/architecture/architecture.md.
+Read the architecture file to determine component structure, boundary rules, and implementation order.
+Implement from innermost/core components outward.
 
 Implementation rules:
 - Max 500 lines per invocation. If more is needed, stop and tell the user.

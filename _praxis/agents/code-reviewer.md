@@ -61,9 +61,9 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 
 | Check | Criteria |
 |-------|----------|
-| Layer order | Dependencies flow downward (router → service → repository → model) |
-| No shortcuts | No cross-layer bypasses (e.g., router calling repository) |
-| Injection | Dependencies injected at entry layer |
+| Boundary order | Dependencies flow per the project's architecture (see architecture.md) |
+| No boundary violations | No cross-boundary bypasses (e.g., entry point calling data access directly) |
+| Injection | Dependencies injected at the appropriate layer per architecture |
 | Scope | Files are in correct directories per architecture |
 
 #### Complexity Analysis

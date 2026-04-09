@@ -38,9 +38,9 @@ Review code for Clean Code compliance, SOLID principles, architecture adherence,
 - DIP: Are dependencies on abstractions?
 
 ### 4. Architecture Compliance
-- Layer order respected (no cross-layer calls)
-- Dependencies flow downward
-- Files in correct directories
+- Architectural boundaries respected per `_praxis-output/architecture/architecture.md`
+- Dependencies flow per the project's architecture rules (no boundary violations)
+- Files in correct directories per architecture
 - Input validation at entry layer
 - Parameterized queries (no string concatenation)
 

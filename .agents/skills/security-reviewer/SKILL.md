@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Performs 3-domain security reviews covering OWASP Top 10 Web, OWASP Top 10 LLM/Agentic, and NIST AI RMF. Classifies findings by severity and provides pass/fail gate decisions.
+description: Performs 4-domain security reviews covering OWASP Top 10 Web, OWASP Top 10 LLM, OWASP Top 10 Agentic, and NIST AI RMF. Classifies findings by severity and provides pass/fail gate decisions.
 ---
 
 # PRAXIS Security Reviewer

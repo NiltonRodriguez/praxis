@@ -32,9 +32,9 @@ Follow @_praxis/agents/code-reviewer.md for the complete review process.
 - Dependency Inversion: depend on abstractions
 
 ### Architecture Compliance
-- Layered architecture respected: Router → Service → Repository → Model
-- No cross-layer shortcuts
-- Dependencies flow downward
+- Architecture boundaries respected per `_praxis-output/architecture/architecture.md`
+- No architectural boundary violations (e.g., entry point calling data access directly)
+- Dependencies flow per the chosen architecture's rules
 
 ### Security (OWASP Top 10)
 - Input validation at entry layer
