@@ -75,3 +75,36 @@ This project uses PRAXIS for AI-driven development.
 - Commit after each completed layer
 - Flag changesets > 250 lines for splitting
 - A single story covers ≤ 3 endpoints OR ≤ 5 UI components
+
+## Quality Gates — Build & Test Phases
+
+### Gate 7 (Build)
+
+Before code leaves the Build phase, the developer agent MUST verify:
+
+**Backend (9 checks):** compiles, formatter, type checker, CC ≤10, ≤500 lines, architecture followed, input validation, no secrets, **full project test suite passes**.
+
+**Frontend (11 checks):** all backend checks + semantic HTML, loading/error states handled.
+
+> **"Full project test suite passes"** means every test in the project — not just tests for the changed scope. This is a **blocking** gate: if any test fails, the code does not proceed.
+
+### Gate 8 (Test)
+
+After test generation, the Test Engineer agent verifies:
+- Full project test suite passes (existing + new)
+- Line coverage ≥80% (L2+), ≥70% (L0-L1)
+- Branch coverage ≥70% (L2+)
+- Acceptance criteria covered
+
+### Baseline Requirement
+
+Before any implementation begins, run the **full project test suite** to establish a green baseline. If any test fails before your change: **STOP** — do not proceed until the baseline is green.
+
+## Green by Design
+
+Efficiency is enforced as a quality dimension, not an afterthought. The `green_enforcement` setting in `_praxis/config.yaml` controls severity:
+
+- `enforce` — efficiency findings are **High severity (blocking)** — for greenfield / early projects
+- `advise` — efficiency findings are **Medium severity (advisory)** — for mature / brownfield projects
+
+This affects both the Code Reviewer (Efficiency & Resource dimension) and the Architect Readiness Check (Resource Efficiency score).

@@ -949,19 +949,22 @@ graph TD
     Plan --> DoR{"DoR L1 Check<br/>✓ ≤3 files?<br/>✓ Clear purpose?<br/>✓ No contract changes?<br/>✓ Files identified?<br/>✓ ≥1 verifiable AC?"}
 
     DoR -->|FAIL| Escalate2["⬆️ Escalate to Tier 2+<br/>or refine spec"]
-    DoR -->|PASS| Build["STEP 2: BUILD<br/>👤 Backend or Frontend Dev<br/>━━━━━━━━━━━━━━━━<br/>• Implement per spec<br/>• Follow architecture<br/>• ≤500 lines<br/>• Per-layer commits"]
+    DoR -->|PASS| Baseline["STEP 2: TEST BASELINE<br/>Run full project test suite<br/>━━━━━━━━━━━━━━━━<br/>• Record passing count<br/>• FAIL → STOP"]
 
-    Build --> Gate7{"GATE 7 Check<br/>✓ Compiles, formatted?<br/>✓ Linter clean?<br/>✓ Input safe?<br/>✓ No secrets?<br/>✓ ≤500 lines?"}
+    Baseline -->|FAIL| StopBaseline["🛑 STOP<br/>Fix pre-existing failures"]
+    Baseline -->|PASS| Build["STEP 3: BUILD<br/>👤 Backend or Frontend Dev<br/>━━━━━━━━━━━━━━━━<br/>• Implement per spec<br/>• Follow architecture<br/>• ≤500 lines<br/>• Per-layer commits"]
+
+    Build --> Gate7{"GATE 7 Check<br/>✓ Compiles, formatted?<br/>✓ Linter clean?<br/>✓ Input safe?<br/>✓ No secrets?<br/>✓ Full test suite passes?<br/>✓ ≤500 lines?"}
 
     Gate7 -->|FAIL| FixBuild["Fix Issues → Retry"]
     FixBuild --> Build
-    Gate7 -->|PASS| Test["STEP 3: TEST<br/>👤 Test Engineer<br/>━━━━━━━━━━━━━━━━<br/>• Run existing tests<br/>• Add ≥1 new test<br/>• Verify coverage"]
+    Gate7 -->|PASS| Test["STEP 4: TEST<br/>👤 Test Engineer<br/>━━━━━━━━━━━━━━━━<br/>• Run full project tests<br/>• Add ≥1 new test<br/>• Verify coverage"]
 
-    Test --> Gate8{"GATE 8<br/>✓ All tests pass?<br/>✓ ≥1 test covers change?<br/>✓ No regressions?"}
+    Test --> Gate8{"GATE 8<br/>✓ Full project test suite passes?<br/>✓ ≥1 test covers change?<br/>✓ No regressions?"}
 
     Gate8 -->|FAIL| FixTest["Fix → Retry"]
     FixTest --> Build
-    Gate8 -->|PASS| Review["STEP 4: REVIEW (Lite)<br/>👤 Code Reviewer<br/>━━━━━━━━━━━━━━━━<br/>• Clean Code check<br/>• SOLID principles<br/>• Architecture compliance<br/>• Complexity check"]
+    Gate8 -->|PASS| Review["STEP 5: REVIEW (Lite)<br/>👤 Code Reviewer<br/>━━━━━━━━━━━━━━━━<br/>• Clean Code check<br/>• SOLID principles<br/>• Architecture compliance<br/>• Complexity check"]
 
     Review --> Gate9{"GATE 9 Lite<br/>✓ No High findings?<br/>✓ Architecture followed?"}
 
@@ -1010,7 +1013,15 @@ graph TD
                  PASS │
                       ▼
     ┌─────────────────────────────────────┐
-    │  STEP 2: BUILD                      │
+    │  STEP 2: TEST BASELINE              │
+    │  Run full project test suite        │
+    │  Record count (e.g., 142 passed)    │
+    │  FAIL → STOP (do not proceed)       │
+    └─────────────────┬───────────────────┘
+                 PASS │
+                      ▼
+    ┌─────────────────────────────────────┐
+    │  STEP 3: BUILD                      │
     │  Agent: Backend/Frontend Dev        │
     │  • Implement per spec               │
     │  • Follow project architecture      │
@@ -1024,9 +1035,9 @@ graph TD
                  PASS │
                       ▼
     ┌─────────────────────────────────────┐
-    │  STEP 3: TEST                       │
+    │  STEP 4: TEST                       │
     │  Agent: Test Engineer               │
-    │  • Run existing tests               │
+    │  • Run full project tests           │
     │  • Add ≥1 new test for change       │
     │  • Verify coverage                  │
     │  Output: Test files + results       │
@@ -1038,7 +1049,7 @@ graph TD
                  PASS │
                       ▼
     ┌─────────────────────────────────────┐
-    │  STEP 4: REVIEW (Lite)              │
+    │  STEP 5: REVIEW (Lite)              │
     │  Agent: Code Reviewer               │
     │  • Clean Code check                 │
     │  • SOLID principles                 │
@@ -1084,7 +1095,16 @@ graph TD
 | **DoR L1 Criteria** | (1) ≤3 files affected, (2) clear 1–2 sentence purpose, (3) no contract changes, (4) files identified beforehand, (5) ≥1 verifiable acceptance criterion |
 | **Escalation triggers** | >3 files needed, public API/schema change, new dependency required, new architecture component needed |
 
-##### Step 2: BUILD (Implementation)
+##### Step 2: RUN FULL TEST SUITE BASELINE
+
+| Aspect | Detail |
+|--------|--------|
+| **Purpose** | Establish a green baseline before writing any code |
+| **Process** | Run the **full project test suite**. Record the count (e.g., "142 tests passed"). |
+| **On PASS** | Proceed to Step 3 (Build) |
+| **On FAIL** | **STOP — do not proceed.** Report pre-existing failures to the user. The baseline must be green before implementation begins. |
+
+##### Step 3: BUILD (Implementation)
 
 | Aspect | Detail |
 |--------|--------|
@@ -1109,7 +1129,7 @@ graph TD
 | Logging | No sensitive data in logs |
 | **Full test suite** | **Full project test suite passes (existing + new)** |
 
-##### Step 3: TEST
+##### Step 4: TEST
 
 | Aspect | Detail |
 |--------|--------|
@@ -1127,7 +1147,7 @@ graph TD
 | New test | ≥1 test covers the change |
 | No regressions | No test that was passing now fails |
 
-##### Step 4: REVIEW (Lite)
+##### Step 5: REVIEW (Lite)
 
 | Aspect | Detail |
 |--------|--------|
@@ -1189,10 +1209,11 @@ All 11 criteria from the Level 1 Definition of Done must be satisfied:
 |------|-------------|----------|
 | Spec creation | Agent creates `SPEC-{NNN}.md` with ACs, files, edge cases | 1–3 min |
 | DoR L1 | Agent validates 5 criteria. May ask for clarification. | Seconds |
+| Test baseline | Run full project test suite — must be green before coding | Seconds–min |
 | Implementation | Agent writes code layer-by-layer, commits per layer | 5–15 min |
-| Gate 7 | Automated checks (compile, lint, format, secrets) | Seconds–1 min |
-| Testing | Agent runs existing tests + writes ≥1 new test | 3–5 min |
-| Gate 8 | Verifies test results | Seconds |
+| Gate 7 | Automated checks (compile, lint, format, secrets, full test suite) | Seconds–1 min |
+| Testing | Agent runs full project tests + writes ≥1 new test | 3–5 min |
+| Gate 8 | Verifies full project test suite passes | Seconds |
 | Code Review | Code Reviewer agent checks quality, outputs report | 2–5 min |
 | Gate 9 | Report reviewed for High-severity findings | Seconds |
 | DoD L1 | Final 11-criteria checklist verified | Seconds |

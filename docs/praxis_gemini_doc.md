@@ -1337,19 +1337,22 @@ graph TD
     Plan --> DoR{"DoR L1 Check<br/>✓ ≤3 files?<br/>✓ Clear purpose?<br/>✓ No contract changes?<br/>✓ Files identified?<br/>✓ ≥1 verifiable AC?"}
 
     DoR -->|FAIL| Escalate2["⬆️ Escalate to Tier 2+<br/>or refine spec"]
-    DoR -->|PASS| Build["STEP 2: BUILD<br/>👤 Backend or Frontend Dev<br/>━━━━━━━━━━━━━━━━<br/>• Implement per spec<br/>• Follow architecture<br/>• ≤500 lines<br/>• Per-layer commits<br/>• backend/ or frontend/ GEMINI.md"]
+    DoR -->|PASS| Baseline["STEP 2: TEST BASELINE<br/>Run full project test suite<br/>━━━━━━━━━━━━━━━━<br/>• Record passing count<br/>• FAIL → STOP"]
 
-    Build --> Gate7{"GATE 7 Check<br/>✓ Compiles, formatted?<br/>✓ Linter clean?<br/>✓ Input safe?<br/>✓ No secrets?<br/>✓ ≤500 lines?"}
+    Baseline -->|FAIL| StopBaseline["🛑 STOP<br/>Fix pre-existing failures"]
+    Baseline -->|PASS| Build["STEP 3: BUILD<br/>👤 Backend or Frontend Dev<br/>━━━━━━━━━━━━━━━━<br/>• Implement per spec<br/>• Follow architecture<br/>• ≤500 lines<br/>• Per-layer commits<br/>• backend/ or frontend/ GEMINI.md"]
+
+    Build --> Gate7{"GATE 7 Check<br/>✓ Compiles, formatted?<br/>✓ Linter clean?<br/>✓ Input safe?<br/>✓ No secrets?<br/>✓ Full test suite passes?<br/>✓ ≤500 lines?"}
 
     Gate7 -->|FAIL| FixBuild["Fix Issues → Retry"]
     FixBuild --> Build
-    Gate7 -->|PASS| Test["STEP 3: TEST<br/>👤 Test Engineer<br/>━━━━━━━━━━━━━━━━<br/>• Run existing tests<br/>• Add ≥1 new test<br/>• Verify coverage"]
+    Gate7 -->|PASS| Test["STEP 4: TEST<br/>👤 Test Engineer<br/>━━━━━━━━━━━━━━━━<br/>• Run full project tests<br/>• Add ≥1 new test<br/>• Verify coverage"]
 
-    Test --> Gate8{"GATE 8<br/>✓ All tests pass?<br/>✓ ≥1 test covers change?<br/>✓ No regressions?"}
+    Test --> Gate8{"GATE 8<br/>✓ Full project test suite passes?<br/>✓ ≥1 test covers change?<br/>✓ No regressions?"}
 
     Gate8 -->|FAIL| FixTest["Fix → Retry"]
     FixTest --> Build
-    Gate8 -->|PASS| Review["STEP 4: REVIEW (Lite)<br/>👤 Code Reviewer<br/>━━━━━━━━━━━━━━━━<br/>• /build:review {files}<br/>• Clean Code check<br/>• SOLID principles<br/>• Architecture compliance"]
+    Gate8 -->|PASS| Review["STEP 5: REVIEW (Lite)<br/>👤 Code Reviewer<br/>━━━━━━━━━━━━━━━━<br/>• /build:review {files}<br/>• Clean Code check<br/>• SOLID principles<br/>• Architecture compliance"]
 
     Review --> Gate9{"GATE 9 Lite<br/>✓ No High findings?<br/>✓ Architecture followed?"}
 
@@ -1399,7 +1402,15 @@ graph TD
                  PASS │
                       ▼
     ┌─────────────────────────────────────┐
-    │  STEP 2: BUILD                      │
+    │  STEP 2: TEST BASELINE              │
+    │  Run full project test suite        │
+    │  Record count (e.g., 142 passed)    │
+    │  FAIL → STOP (do not proceed)       │
+    └─────────────────┬───────────────────┘
+                 PASS │
+                      ▼
+    ┌─────────────────────────────────────┐
+    │  STEP 3: BUILD                      │
     │  Agent: Backend/Frontend Dev        │
     │  Context: GEMINI.md + layer GEMINI  │
     │  • Implement per spec               │
@@ -1413,7 +1424,7 @@ graph TD
                  PASS │
                       ▼
     ┌─────────────────────────────────────┐
-    │  STEP 3: TEST                       │
+    │  STEP 4: TEST                       │
     │  Agent: Test Engineer               │
     │  Context: tests/GEMINI.md           │
     │  • Run existing + add ≥1 new test   │
@@ -1426,7 +1437,7 @@ graph TD
                  PASS │
                       ▼
     ┌─────────────────────────────────────┐
-    │  STEP 4: REVIEW (Lite)              │
+    │  STEP 5: REVIEW (Lite)              │
     │  Agent: Code Reviewer               │
     │  Command: /build:review {files}     │
     │  Output: code-review-{date}.md      │
@@ -1473,7 +1484,16 @@ graph TD
 | **Template** | `_praxis/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected files, acceptance criteria, edge cases, security check, verification command, DoD checklist, escalation triggers |
 | **DoR L1 Criteria** | (1) ≤3 files affected, (2) clear 1–2 sentence purpose, (3) no contract changes, (4) files identified beforehand, (5) ≥1 verifiable acceptance criterion |
 
-##### Step 2: BUILD (Implementation)
+##### Step 2: RUN FULL TEST SUITE BASELINE
+
+| Aspect | Detail |
+|--------|--------|
+| **Purpose** | Establish a green baseline before writing any code |
+| **Process** | Run the **full project test suite**. Record the count (e.g., "142 tests passed"). |
+| **On PASS** | Proceed to Step 3 (Build) |
+| **On FAIL** | **STOP — do not proceed.** Report pre-existing failures to the user. The baseline must be green before implementation begins. |
+
+##### Step 3: BUILD (Implementation)
 
 | Aspect | Detail |
 |--------|--------|
@@ -1496,7 +1516,7 @@ graph TD
 | Logging | No sensitive data in logs |
 | **Full test suite** | **Full project test suite passes (existing + new)** |
 
-##### Step 3: TEST
+##### Step 4: TEST
 
 | Aspect | Detail |
 |--------|--------|
@@ -1514,7 +1534,7 @@ graph TD
 | New test | ≥1 test covers the change |
 | No regressions | No test that was passing now fails |
 
-##### Step 4: REVIEW (Lite)
+##### Step 5: REVIEW (Lite)
 
 | Aspect | Detail |
 |--------|--------|
@@ -1558,13 +1578,14 @@ Gemini CLI will:
 1. Load `GEMINI.md` + governance files
 2. Create `SPEC-{NNN}.md` from story-lite template
 3. Validate DoR L1 (5 criteria)
-4. Implement code layer by layer
-5. Run Gate 7 checks
-6. Execute tests + create new test
-7. Run Code Review via `/build:review`
-8. Verify DoD L1 (11 criteria)
-9. Mark spec as completed
-10. Create checkpoint
+4. Run full project test suite baseline (STOP if any fail)
+5. Implement code layer by layer
+6. Run Gate 7 checks (including full test suite)
+7. Execute tests + create new test
+8. Run Code Review via `/build:review`
+9. Verify DoD L1 (11 criteria)
+10. Mark spec as completed
+11. Create checkpoint
 
 ##### What to Expect Step-by-Step
 
@@ -1574,10 +1595,11 @@ Gemini CLI will:
 | Classification | Agent confirms Tier 1 scope | "Level 1 confirmed" or escalation | Seconds |
 | Spec creation | story-lite template filled | Spec file shown for review | 1–3 min |
 | DoR L1 | 5 criteria checked | Checklist output | Seconds |
+| Test baseline | Full project test suite run | "142 tests passed" or STOP on failure | Seconds–min |
 | Build | Layer-by-layer implementation | Code diffs (auto-approved via `auto_edit`) | 5–15 min |
-| Gate 7 | Compile + lint + format checks | PASS/FAIL per criterion | Seconds–1 min |
-| Test | Existing tests + new test | Test results | 3–5 min |
-| Gate 8 | Test validation | "All tests passed" | Seconds |
+| Gate 7 | Compile + lint + format + full test suite | PASS/FAIL per criterion | Seconds–1 min |
+| Test | Full project tests + new test | Test results | 3–5 min |
+| Gate 8 | Full project test suite validation | "All tests passed" | Seconds |
 | Code Review | Clean Code + SOLID + architecture | Review report generated | 2–5 min |
 | Gate 9 | Review findings checked | "No High findings" | Seconds |
 | DoD L1 | 11-criteria checklist | Completion summary | Seconds |

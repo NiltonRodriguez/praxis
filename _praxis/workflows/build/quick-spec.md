@@ -53,14 +53,23 @@ Verify against `definition-of-ready-L0-L1.md` Level 1 criteria:
 **If DoR FAILS** → STOP. Report which criteria failed. Do NOT implement.
 **If scope exceeds Level 1** → STOP. Recommend: `/plan:brief` instead.
 
-### Step 4 — Implement
+### Step 4 — Run Full Test Suite Baseline
+
+Run the **full project test suite** before writing any code.
+
+- If all tests pass → record the count (e.g., "142 tests passed") and proceed
+- If any tests fail → **STOP. Do NOT proceed.** Report the pre-existing failures to the user. The baseline must be green before implementation begins.
+
+This step prevents building on a broken foundation and ensures any newly-failing test after implementation is a real regression caused by the change.
+
+### Step 5 — Implement
 
 - Update spec status to `in_progress`
 - Make the minimal changes needed following dev guidelines
 - Max 500 lines. If more needed, stop and inform the user
 - After each logical unit, recommend: `git commit -m "feat({scope}): SPEC-{NNN} — {description}"`
 
-### Step 5 — DoD Level 1 Check
+### Step 6 — DoD Level 1 Check
 
 Verify against `definition-of-done-L0-L1.md` Level 1 criteria:
 - Code compiles
@@ -77,7 +86,7 @@ Verify against `definition-of-done-L0-L1.md` Level 1 criteria:
 
 **If DoD FAILS** → Report specific failures with remediation instructions.
 
-### Step 6 — Archive and Update Status
+### Step 7 — Archive and Update Status
 
 - Update spec status to `completed`
 - Update `_praxis-output/status.yaml`:

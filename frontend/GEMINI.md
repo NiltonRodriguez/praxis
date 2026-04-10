@@ -30,3 +30,20 @@ The architecture document defines the component structure, boundary rules, and r
 feat(frontend): short description
 fix(frontend): short description
 ```
+
+## Quality Gate (Gate 7 — Frontend)
+
+Before completing any build task, verify all of these:
+1. Code compiles without errors
+2. Formatter passes
+3. Type checker passes (strict mode)
+4. Cyclomatic complexity ≤10 per function
+5. ≤500 lines changed
+6. Architecture pattern followed (no boundary violations)
+7. Input validation at entry layer
+8. No hardcoded secrets
+9. Semantic HTML used (proper heading hierarchy, landmarks, form labels)
+10. Loading and error states handled for all async operations
+11. **Full project test suite passes** — run ALL project tests, not just frontend tests
+
+> If any test fails after your change, it is a regression. Fix it before proceeding.

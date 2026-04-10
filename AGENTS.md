@@ -16,7 +16,7 @@ Every feature follows: DISCOVER → PLAN → VALIDATE → ARCHITECT → DESIGN �
 5. Follow golden rules in `_praxis/governance/golden-rules.md`
 6. Max 500 lines per task. Commit after each logical layer.
 7. Never modify `.gemini/`, `_praxis/`, or `_praxis-output/` governance files
-8. Run tests after implementation. All tests must pass.
+8. Run the **full project test suite** after implementation. ALL project tests must pass — not just tests for the affected scope.
 9. For new projects, run `/project:setup` before starting development
 10. Use `/task:classify` to determine the right workflow for ambiguous tasks
 
@@ -46,14 +46,27 @@ These rules are always active and cannot be overridden.
 
 ## Build Phase Quality Gate (DoD — Inline for Jules)
 
-Before marking any task complete, verify:
+Before marking any task complete, verify **all criteria for the task's level**:
+
+### Level 0 — Micro (7 criteria)
 - [ ] Code compiles / parses without errors
 - [ ] Formatter applied (Black/Prettier/rustfmt per stack)
-- [ ] Linter clean — no new warnings
-- [ ] All existing tests pass
-- [ ] New tests cover the change (≥1 test per feature, ≥80% coverage for medium+ risk)
+- [ ] **Full project test suite passes** (all existing tests, not just affected scope)
 - [ ] No secrets or credentials in code
-- [ ] Commit uses conventional format: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`
+- [ ] Input validated/sanitized at entry points
+- [ ] No sensitive data in log statements
+- [ ] No unbounded queries (all data access uses LIMIT or pagination)
+
+### Level 1 — Small (11 criteria)
+All Level 0 criteria, plus:
+- [ ] ≥1 new test covers the change
+- [ ] Linter clean — zero errors
+- [ ] [if AI] LLM outputs validated before rendering or downstream use
+- [ ] Efficient patterns (no polling where events available; caching for repeated reads)
+- [ ] Spec file status set to `completed`
+
+### Level 2+ — Full
+All Level 1 criteria, plus full DoD from `_praxis/governance/definition-of-done.md` (8 categories: Code Quality, Testing, Security, Accessibility, Documentation, Version Control, Efficiency & Sustainability, Traceability).
 
 ## Batch Limits
 

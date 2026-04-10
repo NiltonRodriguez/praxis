@@ -57,7 +57,7 @@ Implement the story in `_praxis-output/stories/epics/{EPIC}/{STORY}.md`
 - Parameterized queries only
 
 ## Verification
-- Run all existing tests — they must pass
+- Run the **full project test suite** — ALL tests must pass, not just tests for changed files
 - Add tests for new functionality (≥1 test per acceptance criterion)
 - Apply formatter before committing
 - Ensure linter reports zero new warnings
@@ -80,9 +80,10 @@ Implement the spec in `.gemini/specs/{SPEC}.md`
 - Commit with conventional format
 
 ## Verification
-- All existing tests pass
+- **Full project test suite passes** — ALL project tests, not just affected scope
 - At least 1 new test covers the change
 - Formatter and linter clean
+- Efficient patterns used (no polling where events available; caching for repeated reads)
 ```
 
 ### Build Phase — Bug Fix (Level 0)
@@ -104,8 +105,9 @@ Fix: {describe the bug}
 
 ## Verification
 - Bug is fixed (describe how to verify)
-- All existing tests pass
+- **Full project test suite passes** — ALL project tests, not just affected scope
 - Add a regression test for the fix
+- No unbounded queries (all data access uses LIMIT or pagination)
 ```
 
 ### Test Phase — Test Generation
