@@ -84,8 +84,21 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 | Type checker (MyPy / tsc) | PASS/FAIL |
 | Complexity violations (CC > 10) | 0 / {count} |
 
+#### Efficiency & Resource Review
+
+| Criterion | Check |
+|-----------|-------|
+| Unbounded queries | All data access uses pagination or explicit limits — no `SELECT *` without `LIMIT` |
+| Caching | Repeated reads use a caching strategy (in-memory, CDN, HTTP cache headers) |
+| Polling vs Events | No polling loops where webhooks, SSE, or pub/sub are available |
+| Algorithm complexity | No O(n²+) on user-scaled data without documented justification |
+| Async preference | Work that doesn't need an immediate response is processed asynchronously |
+| Idle resources | No open connections, threads, or containers kept alive without active use |
+
+> **Enforcement:** For early/not-mature projects this dimension is **blocking** (treat findings as High). For mature/brownfield projects it is **advisory** (treat findings as Medium). See `config.yaml → green_enforcement`.
+
 5. For each finding, document:
-   - **Category**: Clean Code / SOLID / Architecture / Complexity
+   - **Category**: Clean Code / SOLID / Architecture / Complexity / Efficiency
    - **Severity**: High / Medium / Low
    - **File**: Path and line number
    - **Finding**: What the issue is
@@ -95,9 +108,10 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 7. Summary: total findings by severity, pass/fail recommendation
 
 ## Quality Criteria
-- All review dimensions are covered
+- All review dimensions are covered (including Efficiency & Resource)
 - Every finding has file, line, and actionable suggestion
 - High findings block merge; Medium/Low are advisory
+- Efficiency findings follow `green_enforcement` setting: `enforce` → High severity; `advise` → Medium severity
 - Review is constructive — suggestions, not just criticism
 
 ## Helpers

@@ -58,6 +58,15 @@ Load both documents to cross-reference.
 - Error tracking defined: YES (100) / NO (0)
 - Score: average
 
+#### Resource Efficiency (Advisory — not weighted into gate score)
+- Caching strategy documented for read-heavy paths: YES / NO
+- Async processing strategy for non-blocking work: YES / NO
+- Data pagination strategy for list endpoints: YES / NO
+- Infrastructure right-sizing rationale: YES / NO
+- Score: average (reported separately; does not affect the 90% gate)
+
+> **Note:** For early/not-mature projects this dimension is **blocking** — a score below 50% triggers a warning. For mature/brownfield projects it is **advisory only**. See `config.yaml → green_enforcement`.
+
 ### 3. Calculate Weighted Score
 ```
 Total = (Component × 0.20) + (DataModel × 0.20) + (API × 0.20) +

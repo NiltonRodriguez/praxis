@@ -44,7 +44,9 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 
 3. **Right-size everything.** Project scale determines which phases run, how many agents activate, what approval mode applies, and how many artifacts are generated.
 
-4. **Checkpoint at every gate.** Quality gates create Gemini checkpoints. Failed phases roll back to the checkpoint — no manual undo needed.
+4. **Green by design.** Computational waste is prevented structurally at design time through batch limits, JIT loading, artifact chains, phase skipping, and algorithm complexity constraints — rather than measured after the fact. Efficiency is a built-in quality attribute, not an afterthought.
+
+5. **Checkpoint at every gate.** Quality gates create Gemini checkpoints. Failed phases roll back to the checkpoint — no manual undo needed.
 
 5. **One artifact in, one artifact out.** Every phase consumes a defined input and produces a defined output, creating a traceable chain from idea to deployment.
 
@@ -115,7 +117,7 @@ Every phase has a quality gate. Passing a gate creates a Gemini checkpoint. Fail
 | 6 | **Stories** | Break into implementable stories | Scrum Master | `/stories:breakdown`, `/stories:sprint` | All requirements traced, AI Implementation Specs complete |
 | 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick`, `/build:spec` | Code compiles, pre-commit passes (format+lint+type+complexity), ≤500 lines |
 | 8 | **Test** | Generate and execute tests | Test Engineer | `/test:generate`, `/test:gherkin` | Tests pass, coverage ≥80%/70%, ISTQB techniques applied |
-| 9 | **Review** | Final quality & security gate | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | No Critical/High findings, docs complete |
+| 9 | **Review** | Final quality & security gate | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | No Critical/High findings, docs complete, **efficiency review passed** |
 | 10 | **Retro** | Capture learnings | Orchestrator | `/retro:run` | Retrospective created, actions assigned |
 
 ### Phase 3: Validate — Requirement Quality Gates
@@ -152,7 +154,7 @@ Each agent supports **dual-mode operation**:
 | 8 | Frontend Developer | Build | `frontend/**`, `src/**` |
 | 9 | Test Engineer | Test | `**/tests/**`, `**/__tests__/**` |
 | 10 | Security Reviewer | Review | `_praxis-output/reviews/` |
-| 11 | Code Reviewer | Build, Review | `_praxis-output/reviews/` |
+| 11 | Code Reviewer | Build, Review | `_praxis-output/reviews/` | 6-dimensional review: Clean Code + SOLID + Architecture + Complexity + **Efficiency & Resource** + Pre-Commit |
 | 12 | Accessibility Checker | Review | `_praxis-output/reviews/` |
 | 13 | Documentation Reviewer | Build, Review | `_praxis-output/reviews/` |
 | 14 | Orchestrator | All | All `_praxis-output/` |
@@ -217,6 +219,8 @@ RETRO    → retrospective (reads reviews + sprint status)
 ```
 
 **Maximum context per phase: ~500 lines** — a 50%+ reduction over flat-loading approaches.
+
+> **Green by Design:** This artifact chain design prevents computational waste *structurally*. By limiting each phase's input to its predecessor's output only, we eliminate redundant context loading, duplicate processing, and unnecessary data transfer across the pipeline. This 500-line limit per phase is enforced in code generation (batch limits in `config.yaml`) and in tests (coverage via ISTQB technique selection). See `_praxis/guidelines/principles.md` § 8.4 for the full Green Software / Green by Design principle.
 
 ---
 
@@ -335,6 +339,57 @@ This eliminates hallucinated field names, invented API paths, and inconsistent e
 
 ---
 
+## Sustainability & Efficiency Standards — Green by Design
+
+PRAXIS embeds sustainability as a **mandatory quality dimension**, not an optional nicety. Computational waste is prevented at design time through structural enforcement:
+
+### Built-In Green Mechanisms
+
+| Mechanism | Prevents | Enforced In |
+|-----------|----------|-------------|
+| **Batch limits (≤500 lines)** | Runaway code generation cycles | `config.yaml`, Code Reviewer, Builder |
+| **JIT knowledge loading** | Loading entire KB when only one section is needed | Knowledge Base router, per-phase context |
+| **Artifact chain** | Redundant context loading across phases | Phase workflow definitions |
+| **Phase skipping** | Unnecessary phases for small tasks | Level 0 skips 8/10 phases |
+| **Cyclomatic complexity ≤10** | Wasteful branching and control flow | Pre-commit gates, Code Reviewer |
+| **Event-driven preference** | Polling loops consuming resources | Architecture styles, design patterns |
+| **Caching patterns** | Redundant computation and data fetching | Design patterns, Code Reviewer |
+| **Async processing** | Blocking callers when background work suffices | Code Reviewer, dev guidelines |
+
+### Green Code Review Dimension
+
+The Code Reviewer agent's **6th dimension** (added in Phase 7/9) audits for efficiency:
+
+| Check | Red Flag | Fix |
+|-------|----------|-----|
+| **Unbounded queries** | `SELECT *` without `LIMIT` or pagination | Add pagination or `LIMIT {reasonable-count}` |
+| **Missing caches** | Repeated identical reads | Define caching strategy (in-memory, CDN, HTTP headers) |
+| **Polling vs events** | `while True: poll_api()` loops | Switch to webhooks, Server-Sent Events, or pub/sub |
+| **Algorithm complexity** | O(n²+) on user-scaled data | Use indexed lookups, parallel processing, or accept trade-off with doc |
+| **Async omission** | Blocking I/O when background work is acceptable | Move work to async queue / background job |
+| **Idle resources** | Connections, threads, or containers kept alive | Release when complete; only allocate on demand |
+
+### Tiered Enforcement
+
+Efficiency findings follow the project maturity setting in `config.yaml`:
+
+```yaml
+# Green by Design — sustainability enforcement mode
+# enforce: Findings are High severity (blocking) — for greenfield / early projects
+# advise:  Findings are Medium severity (advisory) — for mature / brownfield projects
+green_enforcement: enforce  # or: advise
+```
+
+### Definition of Done — Green Criteria
+
+| Level | Efficiency Requirement |
+|-------|------------------------|
+| L0 (Micro) | No unbounded queries — all data access uses `LIMIT` or pagination |
+| L1 (Small) | + Efficient patterns used (no polling where events exist; caching if repeated) |
+| L2+ (Full) | + 6 DoD criteria: pagination, caching strategy, no polling, no O(n²+), async preference, no idle resources |
+
+---
+
 ## Documentation Standards
 
 PRAXIS enforces documentation quality through the Documentation Reviewer agent (`/review:docs`):
@@ -346,6 +401,7 @@ PRAXIS enforces documentation quality through the Documentation Reviewer agent (
 | **API documentation** | OpenAPI / Swagger | All REST endpoints |
 | **Service contracts** | Typed interfaces + DTOs | All inter-service methods |
 | **Project docs** | README + .env.example | Setup steps current |
+| **Efficiency standards** | Green code review findings in PR template (linked) | Dev guidelines + code-reviewer.md |
 
 ---
 

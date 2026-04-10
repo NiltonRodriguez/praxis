@@ -66,6 +66,15 @@
 - [ ] No merge conflicts with target branch
 - [ ] Checkpoint created at phase gate completion
 
+## Efficiency & Sustainability
+
+- [ ] No unbounded queries — all data access uses pagination or explicit limits
+- [ ] Caching strategy defined for repeated reads (in-memory, CDN, or HTTP cache headers)
+- [ ] No polling where event-driven alternatives exist (webhooks, SSE, pub/sub)
+- [ ] No O(n²+) algorithms on user-scaled data without documented justification
+- [ ] Async processing preferred where the caller does not need an immediate response
+- [ ] No idle resource retention — connections, threads, and containers released when unused
+
 ## Traceability
 
 - [ ] Story links to source requirement (FR-NNN or NFR-NNN)

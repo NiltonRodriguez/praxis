@@ -100,7 +100,7 @@ Is this a personal/small project with a single deployment target?
 | Ethical Design | §8.4 | Bias, fairness, transparency as design constraints |
 | Event-Driven Thinking | §8.3 | Reason in events, not synchronous calls |
 | Fail Fast | §8.2 | Detect errors early in the flow, don't hide them |
-| Green Software | §8.4 | Energy efficiency, carbon awareness in architecture |
+| Green Software / Green by Design | §8.4 | Energy efficiency, resource sustainability, computational waste prevention — PRAXIS "Green by Design" principle |
 | High Cohesion / Low Coupling | §8.2 | Fundamental balance of modular design |
 | Hollywood Principle | §8.2 | Don't call us, we'll call you — IoC as concept |
 | Idempotence | §8.3 | Operations repeatable without side effects |

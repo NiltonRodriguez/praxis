@@ -79,6 +79,11 @@ batch_limits:
   # Maximum lines of generated code per invocation
   max_lines_per_invocation: 500
 
+# Green by Design — sustainability enforcement mode
+# enforce: Efficiency findings are High severity (blocking) — recommended for greenfield / early projects
+# advise:  Efficiency findings are Medium severity (advisory) — recommended for mature / brownfield projects
+green_enforcement: enforce
+
   # Threshold for flagging changesets as "consider splitting"
   split_warning_threshold: 250
 

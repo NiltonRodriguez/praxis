@@ -474,9 +474,11 @@
 
 ---
 
-### Green Software / Sustainable Architecture
+### Green Software / Sustainable Architecture — *Green by Design*
 
-**What It Is:** Designing software with awareness of its energy consumption, carbon footprint, and computational waste. Efficiency is not just performance — it's environmental responsibility.
+**What It Is:** Designing software with awareness of its energy consumption, computational waste, and long-term resource efficiency. Efficiency is not just performance — it is environmental responsibility. PRAXIS treats sustainability as a *built-in quality attribute*, not an afterthought.
+
+**Why It Matters:** Every unnecessary computation, redundant query, and unbounded data transfer consumes energy across the full stack — from client devices to cloud data centers. Software that wastes resources at scale contributes meaningfully to carbon emissions. By enforcing efficient patterns at design time, we eliminate the vast majority of waste *before it reaches production*.
 
 **How to Apply:**
 - Right-size infrastructure: don't run 4 replicas when 1 handles the load
@@ -484,6 +486,20 @@
 - Use caching effectively to avoid redundant computation
 - Choose serverless for sporadic workloads — pay (and consume energy) only for what you use
 - Minimize data transfer: compress API responses, paginate results, avoid fetching unnecessary fields
+- Prefer event-driven and reactive patterns over polling loops
+- Enforce batch limits (≤500 lines) to prevent runaway generation and review cycles
+- Use lazy / JIT loading — load knowledge, assets, and data only when needed
+- Avoid O(n²+) algorithms on user-scaled data without documented justification
+- Process work asynchronously when the caller does not need an immediate response
+
+**Anti-Patterns (Red Flags):**
+- Polling an API every N seconds when webhooks / Server-Sent Events are available
+- Fetching all records (`SELECT *` without pagination) when only a subset is needed
+- Running full model inference when a rules-based check would suffice
+- Keeping idle connections, threads, or containers alive "just in case"
+- Duplicating computation across services instead of caching shared results
+
+> **PRAXIS alignment:** Batch limits (§2.2), JIT knowledge loading (§3.1), artifact-chain (§4.1), phase skipping (Tier 0/1), and CC ≤ 10 already enforce green patterns structurally. This section codifies the *intent* behind those mechanisms.
 
 ---
 
