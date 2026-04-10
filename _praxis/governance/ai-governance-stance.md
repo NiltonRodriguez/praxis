@@ -13,9 +13,9 @@ This project uses AI agents governed by the PRAXIS framework to accelerate softw
 | Tool | Usage | Governance Level |
 |------|-------|-----------------|
 | Gemini CLI | Full workflow execution (commands, hooks, sandboxing) | Full PRAXIS enforcement (4 layers) |
+| Antigravity IDE | IDE-native agentic development (rules, workflows, skills) | Full PRAXIS enforcement (4 layers) |
 | Google Code Assist | Inline completion, quick chat, code suggestions | Layers 1-3 (no phase context) |
-| Jules | Async story implementation | Layer 1 (behavioral — AGENTS.md) |
-| Antigravity | Cloud-native development | Layers 1-3 |
+| Jules | Async story implementation, scheduled maintenance | Layer 1 (behavioral — AGENTS.md) + Scheduled Tasks |
 
 ### AI Decision Authority
 

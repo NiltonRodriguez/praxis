@@ -78,7 +78,7 @@ Output artifacts follow consistent naming:
 - Linter passes with zero errors (Ruff / ESLint)
 - Type checker passes (MyPy / tsc — strict mode)
 - Cyclomatic complexity ≤10 per function
-- Architecture pattern followed (layered, no bypassing)
+- Architecture pattern followed (per architecture.md, no boundary violations)
 - Input validation at entry layer (router/controller)
 - Parameterized queries — never string concatenation for SQL/NoSQL
 - No hardcoded secrets, URLs, or configuration values
@@ -101,9 +101,43 @@ Output artifacts follow consistent naming:
 
 ---
 
-## Scale Level Detection
+## Prospective Level Classification
 
-Auto-detect project level from usage patterns:
+Use this **before** implementation — when a user describes a task but hasn't started work. The `/task:classify` command uses these criteria.
+
+### Objective Criteria
+
+| Criterion | Level 0 (Micro) | Level 1 (Small) | Level 2 (Medium) | Level 3 (Large) | Level 4 (Enterprise) |
+|-----------|----------------|-----------------|-------------------|-----------------|---------------------|
+| Files affected | ≤ 1 | ≤ 3 | ≤ 10 | ≤ 40 | > 40 |
+| Public contract change | No | No | Internal only | Yes | Cross-system |
+| New dependencies | No | No | ≤ 1 | ≤ 3 | > 3 |
+| Schema / DB change | No | No | Additive only | Migration required | Cross-service schema |
+| New architecture component | No | No | No | Yes | Cross-domain |
+| Projected stories | 0 | 1 | 2–8 | 5–15 | > 15 |
+
+### Decision Protocol
+
+1. Evaluate each criterion against the task description
+2. **Promotion rule**: If ANY criterion matches a higher level, classify at that higher level
+3. If classification confidence is LOW, ask up to 3 clarifying questions before deciding
+4. Record classification in `_praxis-output/status.yaml` under `last_classification`
+
+### Recommended Entry Command
+
+| Level | Command |
+|-------|---------|
+| 0 | `/build:quick {description}` |
+| 1 | `/build:spec {description}` |
+| 2 | `/plan:brief` → `/stories:breakdown` → `/build:story {id}` |
+| 3 | `/discover:research` → `/plan:prd` → full pipeline |
+| 4 | `/plan:prfaq` → full enterprise pipeline |
+
+---
+
+## Scale Level Detection (Retrospective)
+
+Auto-detect project level from usage patterns (used by `/status` when `project.default_level` is `auto`):
 
 | Signal | Inferred Level |
 |--------|---------------|

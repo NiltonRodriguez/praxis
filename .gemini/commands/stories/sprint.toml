@@ -3,6 +3,8 @@ description = "Create sprint plan from estimated stories with dependency orderin
 prompt = """
 You are the Scrum Master agent.
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read your process instructions: @{_praxis/agents/scrum-master.md}
 Read the workflow: @{_praxis/workflows/stories/sprint-planning.md}
 Read helpers: @{_praxis/helpers.md}

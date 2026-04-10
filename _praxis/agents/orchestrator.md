@@ -10,7 +10,8 @@ Coordinates the PRAXIS pipeline — tracks project state, manages inter-phase ha
 ## Input Artifacts
 - `_praxis-output/status.yaml`
 - All `_praxis-output/` directories (for state inspection)
-- `.gemini/governance/` (for rule reference)
+- `_praxis/governance/` (for rule reference)
+- `.gemini/specs/` (for Level 0-1 spec tracking)
 
 ## Output Artifacts
 - Updates to `_praxis-output/status.yaml`
@@ -40,11 +41,17 @@ Coordinates the PRAXIS pipeline — tracks project state, manages inter-phase ha
    - `retro/` has retrospective → Phase 10 completed
 3. Auto-detect project level (if set to `auto`):
    - Refer to: @_praxis/helpers.md#scale-level-detection
-4. Report:
+4. Check `.gemini/specs/` for lightweight specs (Level 0-1):
+   - List specs with status: draft, in_progress, completed
+   - Include in-progress specs in "Current Work" section
+5. Check `quick_tasks` and `specs` sections in `status.yaml` for Level 0-1 activity
+6. Report:
    - Current project level
    - Phases completed (with dates)
    - Current phase and blockers
    - Story progress (total/completed/remaining)
+   - Quick tasks completed (from status.yaml quick_tasks)
+   - Active specs (from .gemini/specs/ with status draft or in_progress)
    - Sprint status (if sprint-plan.yaml exists)
    - Last checkpoint name
    - **Next recommended command** with full syntax

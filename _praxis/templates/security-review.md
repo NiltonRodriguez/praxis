@@ -35,20 +35,41 @@
 | A09 | Logging/Monitoring Failures | {PASS/FINDING} | {Details} |
 | A10 | SSRF | {PASS/FINDING} | {Details} |
 
-## Domain 2: AI/Agentic Security (OWASP LLM + Agentic)
+## Domain 2: LLM Security (OWASP Top 10 LLM:2025)
+
+> Mark as N/A if the project does not use AI/LLM features.
 
 | # | Risk | Status | Findings |
 |---|------|--------|----------|
-| LLM01 | Prompt Injection | {PASS/FINDING} | {Details} |
-| LLM02 | Sensitive Info Disclosure | {PASS/FINDING} | {Details} |
-| LLM06 | Excessive Agency | {PASS/FINDING} | {Details} |
-| AG01 | Over-Privileged Agents | {PASS/FINDING} | {Details} |
-| AG02 | Uncontrolled Execution | {PASS/FINDING} | {Details} |
-| AG04 | Inadequate Sandboxing | {PASS/FINDING} | {Details} |
-| AG06 | Insufficient Logging | {PASS/FINDING} | {Details} |
-| AG08 | No Error Recovery | {PASS/FINDING} | {Details} |
+| LLM01 | Prompt Injection | {PASS/FINDING/N/A} | {Details or "No issues found"} |
+| LLM02 | Sensitive Info Disclosure | {PASS/FINDING/N/A} | {Details} |
+| LLM03 | Supply Chain | {PASS/FINDING/N/A} | {Details} |
+| LLM04 | Data and Model Poisoning | {PASS/FINDING/N/A} | {Details} |
+| LLM05 | Improper Output Handling | {PASS/FINDING/N/A} | {Details} |
+| LLM06 | Excessive Agency | {PASS/FINDING/N/A} | {Details} |
+| LLM07 | System Prompt Leakage | {PASS/FINDING/N/A} | {Details} |
+| LLM08 | Vector and Embedding Weaknesses | {PASS/FINDING/N/A} | {Details} |
+| LLM09 | Misinformation | {PASS/FINDING/N/A} | {Details} |
+| LLM10 | Unbounded Consumption | {PASS/FINDING/N/A} | {Details} |
 
-## Domain 3: AI Governance (NIST AI RMF)
+## Domain 3: Agentic Security (OWASP Top 10 Agentic Applications:2026)
+
+> Mark as N/A if the project has no agentic/autonomous AI capabilities.
+
+| # | Risk | Status | Findings |
+|---|------|--------|----------|
+| ASI01 | Agent Goal Hijack | {PASS/FINDING/N/A} | {Details or "No issues found"} |
+| ASI02 | Tool Misuse | {PASS/FINDING/N/A} | {Details} |
+| ASI03 | Identity & Privilege Abuse | {PASS/FINDING/N/A} | {Details} |
+| ASI04 | Agentic Supply Chain Vulnerabilities | {PASS/FINDING/N/A} | {Details} |
+| ASI05 | Unexpected Code Execution | {PASS/FINDING/N/A} | {Details} |
+| ASI06 | Memory & Context Poisoning | {PASS/FINDING/N/A} | {Details} |
+| ASI07 | Insecure Inter-Agent Communication | {PASS/FINDING/N/A} | {Details} |
+| ASI08 | Cascading Failures | {PASS/FINDING/N/A} | {Details} |
+| ASI09 | Human-Agent Trust Exploitation | {PASS/FINDING/N/A} | {Details} |
+| ASI10 | Rogue Agents | {PASS/FINDING/N/A} | {Details} |
+
+## Domain 4: AI Governance (NIST AI RMF)
 
 | Requirement | Status | Notes |
 |-------------|--------|-------|

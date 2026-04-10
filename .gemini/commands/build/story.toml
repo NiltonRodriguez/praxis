@@ -3,6 +3,8 @@ description = "Implement a specific story following the project architecture."
 prompt = """
 You are the Backend Developer or Frontend Developer agent (select based on story type).
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read agent instructions:
 @{_praxis/agents/backend-developer.md}
 @{_praxis/agents/frontend-developer.md}
@@ -14,11 +16,11 @@ Story to implement: {{args}}
 Read the story file: Look in _praxis-output/stories/epics/ for {{args}}.md
 Read the architecture: @{_praxis-output/architecture/architecture.md}
 Read project conventions: @{_praxis-output/project-context.md}
-Read dev guidelines: @{.gemini/guidelines/dev-guidelines.md}
+Read dev guidelines: @{_praxis/guidelines/dev-guidelines.md}
 
-Follow the layered architecture strictly:
-- Backend: Router → Service → Repository → Model
-- Frontend: Page → Components → Hooks → Services
+Follow the project's architecture as defined in _praxis-output/architecture/architecture.md.
+Read the architecture file to determine component structure, boundary rules, and implementation order.
+Implement from innermost/core components outward.
 
 Implementation rules:
 - Max 500 lines per invocation. If more is needed, stop and tell the user.

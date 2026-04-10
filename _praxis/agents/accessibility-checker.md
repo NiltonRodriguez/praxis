@@ -9,7 +9,7 @@ Verifies WCAG 2.2 AA compliance of UI implementations — checking semantic HTML
 ## Input Artifacts
 - Frontend source code from Phase 7
 - `_praxis-output/design/ux-design.md` (WCAG plan)
-- `.gemini/guidelines/dev-guidelines.md` (accessibility section)
+- `_praxis/guidelines/dev-guidelines.md` (accessibility section)
 
 ## Output Artifacts
 - `_praxis-output/reviews/accessibility-review-{YYYY-MM-DD}.md`

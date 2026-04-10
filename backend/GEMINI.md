@@ -3,22 +3,21 @@
 > This file is auto-loaded by Gemini when working inside the `backend/` directory.
 > It provides layer-specific rules for backend development.
 
-## Architecture Layers
+## Architecture
 
-1. **Router / Controller** — HTTP entry, validation, dependency injection
-2. **Service** — Business logic, orchestration, no I/O
-3. **Repository** — Data access, queries, transactions
-4. **Model / Schema** — Data structures, validation schemas
+Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`.
+
+The architecture document defines the component structure, boundary rules, and dependency direction for this project.
 
 ## Rules
 
-- Never bypass layers: Router → Service → Repository → Model
-- Dependency injection flows downward: Router injects Service, Service injects Repository
-- Services must not import Router or HTTP-specific objects
-- Repositories must not contain business logic
+- Never bypass architectural boundaries (e.g., entry point calling data access directly)
+- Dependencies flow per the chosen architecture style (layered: downward, hexagonal/clean: inward)
+- Business logic belongs in the service/use-case layer — not in entry points or data access
+- Data access logic belongs in the repository/adapter layer — not in business logic
 - All I/O follows the project concurrency model (see `_praxis-output/project-context.md`)
-- Input validation happens at the Router layer
-- Business validation happens at the Service layer
+- Input validation happens at the entry layer (router/controller/adapter)
+- Business validation happens at the service/use-case layer
 - Error responses use a consistent format across all endpoints
 
 ## Batch Limits
@@ -32,3 +31,25 @@
 feat(backend): short description
 fix(backend): short description
 ```
+
+## Quality Gate (Gate 7 — Backend)
+
+Before completing any build task, verify all of these:
+1. Code compiles without errors
+2. Formatter passes
+3. Type checker passes (strict mode)
+4. Cyclomatic complexity ≤10 per function
+5. ≤500 lines changed
+6. Architecture pattern followed (no boundary violations)
+7. Input validation at entry layer
+8. No hardcoded secrets
+9. **Full project test suite passes** — run ALL project tests, not just backend tests
+
+> If any test fails after your change, it is a regression. Fix it before proceeding.
+
+## Blast Radius Awareness
+
+When modifying a service, repository, or model:
+- Identify all files that import or depend on the changed module
+- Changes that affect shared interfaces (DTOs, repository contracts, service signatures) may impact frontend consumers
+- The full project test suite validates cross-boundary regressions, but be explicit about what could break

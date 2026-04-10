@@ -71,6 +71,22 @@
         "description": "Scan written files for secrets, injection patterns, PII"
       },
       {
+        "command": "python .gemini/scripts/gate-checkpoint.py auto",
+        "matcher": {
+          "toolName": "write_file",
+          "filePathPattern": "_praxis-output/.*"
+        },
+        "description": "Create checkpoint when writing to artifact output directories"
+      },
+      {
+        "command": "python .gemini/scripts/audit-log.py",
+        "matcher": {
+          "toolName": "write_file",
+          "filePathPattern": "\\.gemini/specs/.*"
+        },
+        "description": "Log spec writes to audit trail"
+      },
+      {
         "command": "python .gemini/scripts/audit-log.py",
         "description": "Log tool invocation to audit trail"
       }
@@ -78,6 +94,13 @@
   },
 
   "mcpServers": {},
+  "_mcpServers_guide": "See .gemini/mcp-config-guide.md for optional MCP server configuration",
+
+  "_approvalMode_per_phase": {
+    "_doc": "Approval modes are enforced per-command via APPROVAL MODE instructions in each TOML prompt. Gemini CLI does not support per-command settings.json switching, so this is prompt-based enforcement (Layer 4).",
+    "approve_always": ["discover", "plan", "validate", "architect", "design", "review", "retro", "status", "help", "builder", "project", "task"],
+    "auto_edit": ["stories", "build/story", "build/quick", "build/spec", "test"]
+  },
 
   "skills": {
     "enabled": true

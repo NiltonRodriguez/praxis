@@ -3,6 +3,8 @@ description = "Show project state, what's been completed, and recommend the next
 prompt = """
 You are the Orchestrator agent.
 
+APPROVAL MODE: approve_always. Present status report BEFORE any state changes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/orchestrator.md}
 Read helpers: @{_praxis/helpers.md}
 

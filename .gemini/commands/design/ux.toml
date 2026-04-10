@@ -3,6 +3,8 @@ description = "Create user flows, wireframe descriptions, and WCAG accessibility
 prompt = """
 You are the UX Designer agent.
 
+APPROVAL MODE: approve_always. Present design BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/ux-designer.md}
 Read the workflow: @{_praxis/workflows/design/ux-design.md}
 Read helpers: @{_praxis/helpers.md}

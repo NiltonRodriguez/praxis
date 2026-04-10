@@ -11,13 +11,15 @@ Implements frontend stories following the project's component architecture, gene
 - `_praxis-output/architecture/architecture.md`
 - `_praxis-output/design/ux-design.md` (if exists)
 - `_praxis-output/project-context.md`
+- `_praxis/governance/definition-of-done-L0-L1.md` (L0-L1 tasks)
+- `_praxis/governance/definition-of-done.md` (L2+ tasks)
 - `frontend/GEMINI.md` (JIT — auto-loaded when editing frontend files)
 
 ## Output Artifacts
 - Source code in frontend project directories (per architecture)
 
 ## Scope
-- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis-output/design/`, `.gemini/guidelines/dev-guidelines.md`
+- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis-output/design/`, `_praxis/guidelines/dev-guidelines.md`, `_praxis/guidelines/frontend-architecture.md`, `_praxis/guidelines/knowledge-base.md`
 - **Write**: `frontend/**`, `src/**` (frontend paths per project structure)
 
 ## Process
@@ -29,8 +31,10 @@ Implements frontend stories following the project's component architecture, gene
 1. Read the story file to understand requirements and acceptance criteria
 2. Read the architecture to understand component structure
 3. Read the UX design for user flows and WCAG requirements (if exists)
-4. Read dev guidelines: @.gemini/guidelines/dev-guidelines.md
-5. Implement layer by layer, following the project's frontend architecture:
+4. Read dev guidelines: @_praxis/guidelines/dev-guidelines.md
+5. Read architecture patterns: @_praxis/guidelines/frontend-architecture.md
+6. Consult knowledge base for relevant patterns when encountering architectural decisions: @_praxis/guidelines/knowledge-base.md (JIT — follow references to design-patterns.md, architecture-styles-frontend.md, or principles.md as needed)
+6. Implement layer by layer, following the project's frontend architecture:
 
    **Typical layer order** (adapt to project architecture):
    ```
@@ -51,16 +55,24 @@ Implements frontend stories following the project's component architecture, gene
 
 7. After all layers, run Gate 7 mini-check:
    - Code compiles/passes lint: YES/NO
+   - Formatter passes (no style violations): YES/NO
+   - Type checker passes (strict mode): YES/NO
+   - Cyclomatic complexity ≤10 per function: YES/NO
    - ≤500 lines changed: YES/NO
    - Architecture pattern followed: YES/NO
+   - Input validation at entry layer (form validation): YES/NO
+   - No hardcoded secrets: YES/NO
    - Semantic HTML used: YES/NO
    - Loading/error states handled: YES/NO
+   - **Full project test suite passes: YES/NO** ← BLOCKING
+
+> **Full test suite**: Run ALL project tests, not just tests for the affected scope. Every test that passed before this change must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
 
 8. If lines exceed 500, stop and inform user — recommend splitting
 9. Recommend next step: `/test:generate {scope}` or `/build:review {files}`
 
 ## Quality Criteria
-- Component architecture strictly followed
+- Project's frontend architecture pattern strictly followed (per architecture.md)
 - Presentational components receive data via props
 - Business logic lives in hooks, not components
 - Semantic HTML elements used (not `<div onclick>`)

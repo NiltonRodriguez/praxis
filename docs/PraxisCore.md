@@ -1,0 +1,160 @@
+graph TB
+    subgraph methodology["10-Phase Pipeline (LLM-Agnostic Core)"]
+        p1["PHASE 1<br/>DISCOVER<br/>Problem space<br/>Analyst agent<br/>━━<br/>GATE 1"]
+        p2["PHASE 2<br/>PLAN<br/>Requirements<br/>FRs w/ ACs<br/>Product Mgr<br/>━━<br/>GATE 2"]
+        p3["PHASE 3<br/>VALIDATE<br/>INVEST + IEEE 830<br/>Validator<br/>━━<br/>GATE 3"]
+        p4["PHASE 4<br/>ARCHITECT<br/>Design + ADRs<br/>Readiness ≥90%<br/>Architect<br/>━━<br/>GATE 4"]
+        p5["PHASE 5<br/>DESIGN<br/>User flows + WCAG<br/>Designer<br/>━━<br/>GATE 5"]
+        p6["PHASE 6<br/>STORIES<br/>Epics → AI Specs<br/>Sprint planning<br/>Scrum Master<br/>━━<br/>GATE 6"]
+        p7["PHASE 7<br/>BUILD<br/>Step 0: TEST BASELINE<br/>→ Per-layer build<br/>Dev agents<br/>━━<br/>GATE 7 per story<br/>(full test suite)"]
+        p8["PHASE 8<br/>TEST<br/>Unit/Integration/E2E<br/>Coverage ≥80%/70%<br/>Test engineer<br/>━━<br/>GATE 8<br/>(all tests pass)"]
+        p9["PHASE 9<br/>REVIEW<br/>4-Domain Security<br/>WCAG + Docs<br/>+ EFFICIENCY<br/>Reviewers<br/>━━<br/>GATE 9<br/>(0 Crit/High)"]
+        p10["PHASE 10<br/>RETRO<br/>Metrics + Learnings<br/>Action items<br/>Orchestrator<br/>━━<br/>GATE 10"]
+    end
+
+    subgraph baseline_gates["Quality Gates with Baseline Testing"]
+        g7_detail["GATE 7: Per-Story<br/>━━━━━━━━━<br/>• Compile + format<br/>• Lint + type check<br/>• CC ≤10, ≤500 lines<br/>• Architecture follow<br/>• Input validation<br/>• No secrets<br/>• FULL TEST SUITE PASSES<br/>  (vs. Step 0 baseline)<br/>← BLOCKING"]
+        g8_detail["GATE 8: Collective<br/>━━━━━━━━━<br/>• ≥80% line coverage<br/>• ≥70% branch coverage<br/>• All existing tests pass<br/>• New tests for stories<br/>← Coverage gates"]
+        g9_detail["GATE 9: 4-Domain<br/>━━━━━━━━━<br/>🔒 Security:<br/>  • OWASP Web A01-A10<br/>  • OWASP LLM (if AI)<br/>  • OWASP Agentic<br/>  • NIST AI RMF<br/>♿ Accessibility:<br/>  • WCAG 2.2 AA<br/>📖 Documentation:<br/>  • Docstrings complete<br/>  • APIs documented<br/>⚡ Efficiency:<br/>  (controlled by<br/>   green_enforcement)"]
+    end
+
+    subgraph knowledge["Knowledge Base (JIT-Loaded)"]
+        kb_router["Router<br/>knowledge-base.md<br/>Decision trees"]
+        kb_arch["Architecture Catalogs<br/>16 backend styles<br/>9 frontend styles"]
+        kb_patterns["Design Patterns<br/>GoF + DDD<br/>Integration patterns"]
+        kb_principles["Principles<br/>SOLID, DRY, KISS<br/>SoC"]
+        kb_sec["Security Guidelines<br/>4 domains<br/>Web, LLM, Agentic<br/>NIST AI RMF"]
+    end
+
+    subgraph scales["Scale Adaptation (Tiers 0-4)"]
+        l0["TIER 0: Solo<br/>Build+Test only<br/>Quick tasks"]
+        l1["TIER 1: Startup<br/>Plan→Build→Test→Review"]
+        l2["TIER 2: Medium<br/>Architecture + AI Specs<br/>7 phases"]
+        l3["TIER 3: Large<br/>Full 10 phases<br/>Discovery + Design + Retro"]
+        l4["TIER 4: Enterprise<br/>Multi-sprint cycles<br/>Performance + Contract tests<br/>Course correction"]
+    end
+
+    subgraph governance["Governance (4-Layer)"]
+        lay1["Layer 1: Methodology<br/>10 phases, 16 agents<br/>Artifact chain<br/>DoR/DoD by tier"]
+        lay2["Layer 2: Standards<br/>Golden rules<br/>IEEE 830 + INVEST<br/>DORA 2025"]
+        lay3["Layer 3: Enforcement<br/>10 quality gates<br/>Tool allowlists<br/>Batch limits: 500 lines"]
+        lay4["Layer 4: Green by Design<br/>Structural: JIT KB + phase skip<br/>Review: efficiency 6th dimension<br/>Config: green_enforcement<br/>(enforce | advise)"]
+    end
+
+    subgraph artifacts["Artifact Chain (Each → Next)"]
+        a1["1. Discovery<br/>research-brief.md<br/>Problem + users"]
+        a2["2. Planning<br/>PRD.md / PRFAQ.md<br/>FR-NNN, NFR-NNN<br/>+ AI Impl Specs"]
+        a3["3. Validated<br/>Annotated PRD<br/>+ conflict resolution"]
+        a4["4. Architecture<br/>architecture.md<br/>Components + APIs<br/>Data model + ADRs"]
+        a5["5. Design<br/>ux-design.md<br/>Flows + tokens<br/>WCAG + states"]
+        a6["6. Stories<br/>STORY-NNN.md<br/>w/ AI Impl Specs<br/>(data models,<br/>API contracts,<br/>file maps)"]
+        a7["7. Source Code<br/>≤500 lines/story<br/>Per-layer commits<br/>No secrets"]
+        a8["8. Tests<br/>Unit + Integration<br/>+ E2E + Gherkin<br/>≥80%/70% coverage"]
+        a9["9. Reviews<br/>security-review.md<br/>a11y-review.md<br/>doc-review.md<br/>+ efficiency findings"]
+        a10["10. Retrospective<br/>retro-sprint-N.md<br/>Metrics + actions<br/>Process changes"]
+    end
+
+    subgraph blast_radius["Blast Radius (Artifact Integrity)"]
+        br_doc["Every story at L2+<br/>includes Blast Radius:<br/>• Affected dependencies<br/>• Dependents table<br/>• Mitigation strategy"]
+        br_review["Code Reviewer verifies<br/>no undocumented<br/>cross-module impact<br/>(L1: advisory;<br/> L2+: required)"]
+    end
+
+    subgraph security["Security (4 Domains)"]
+        sec1["Domain 1: OWASP Web<br/>A01-A10"]
+        sec2["Domain 2: OWASP LLM<br/>LLM01-LLM10"]
+        sec3["Domain 3: OWASP Agentic<br/>ASI01-ASI10"]
+        sec4["Domain 4: NIST AI RMF<br/>Governance<br/>Transparency<br/>Bias/Fairness"]
+    end
+
+    subgraph agents_group["16 Specialized Agents"]
+        ag1["Analyst"]
+        ag2["Product Manager"]
+        ag3["Validator"]
+        ag4["Architect"]
+        ag5["UX Designer"]
+        ag6["Scrum Master"]
+        ag7["Backend Developer"]
+        ag8["Frontend Developer"]
+        ag9["Code Reviewer"]
+        ag10["Test Engineer"]
+        ag11["Security Reviewer"]
+        ag12["Doc Reviewer"]
+        ag13["Accessibility Checker"]
+        ag14["Builder"]
+        ag15["Orchestrator"]
+        ag16["AI Governance Agent"]
+    end
+
+    subgraph state["State & Context"]
+        status["Project Status<br/>Level, phase, metrics"]
+        context["Artifact Context<br/>Phase-specific loading<br/>500 lines max"]
+        audit_trail["Audit Trail<br/>Decisions logged<br/>Reproducible"]
+    end
+
+    subgraph green["Green by Design (Sustainability Embedded)"]
+        green_struct["Structural:<br/>• Batch limits (500 lines)<br/>  → no runaway codegen<br/>• JIT KB loading<br/>  → loads only needed catalogs<br/>• Artifact chain<br/>  → no redundant context<br/>• Phase skipping<br/>  → skip unnecessary work"]
+        green_review["Code Review 6th Dimension:<br/>• Unbounded queries<br/>• Missing pagination/caching<br/>• Polling vs events<br/>• O(n²+) algorithms<br/>• Async best practices<br/>• Idle resource cleanup"]
+        green_enforce["Enforcement (config.yaml)<br/>green_enforcement:<br/>  enforce:<br/>    severity: High (blocking)<br/>    use: greenfield projects<br/>  advise:<br/>    severity: Medium (advisory)<br/>    use: brownfield legacy<br/>← Tier-configurable"]
+    end
+
+    p1 --> p2 --> p3 --> p4 --> p5 --> p6 --> p7 --> p8 --> p9 --> p10
+
+    p1 --> a1
+    p2 --> a2
+    p3 --> a3
+    p4 --> a4
+    p5 --> a5
+    p6 --> a6
+    p7 --> a7
+    p8 --> a8
+    p9 --> a9
+    p10 --> a10
+
+    p7 -.->|Step 0:<br/>TEST BASELINE| baseline_gates
+    baseline_gates -->|all stories| g8_detail
+    g8_detail -->|collective| g9_detail
+
+    p6 --> br_doc
+    p9 --> br_review
+    br_review -->|integrity check| g9_detail
+
+    methodology -->|References| kb_router
+    kb_router -->|Loads per decision| kb_arch
+    kb_router -->|Loads per decision| kb_patterns
+    kb_router -->|Loads per decision| kb_principles
+    kb_router -->|Always available| kb_sec
+
+    methodology -->|Sized by| scales
+    scales -->|Enables| governance
+
+    governance -->|Implements| lay1
+    governance -->|Enforces| lay2
+    governance -->|Controls| lay3
+    governance -->|Features| lay4
+
+    methodology -->|Staffed by| agents_group
+
+    sec4 -->|Dimension 4 of| g9_detail
+    sec1 -->|Dimension 1 of| g9_detail
+    sec2 -->|Dimension 2 of| g9_detail
+    sec3 -->|Dimension 3 of| g9_detail
+
+    green_struct -->|Embedded in| methodology
+    green_review -->|6th dimension of| g9_detail
+    green_enforce -->|Controls severity| green_review
+
+    artifacts -->|Tracked in| state
+    methodology -->|Updates| status
+    methodology -->|Maintains| audit_trail
+
+    style methodology fill:#1A73E8,stroke:#0D47A1,stroke-width:3px,color:#fff
+    style baseline_gates fill:#FB542B,stroke:#BF360C,stroke-width:2px,color:#fff
+    style knowledge fill:#34A853,stroke:#1B5E20,color:#fff
+    style scales fill:#7B1FA2,stroke:#4A148C,color:#fff
+    style governance fill:#9C27B0,stroke:#6A1B9A,stroke-width:2px,color:#fff
+    style artifacts fill:#00BCD4,stroke:#006064,color:#fff
+    style blast_radius fill:#FF6D00,stroke:#E65100,stroke-width:2px,color:#fff
+    style security fill:#E91E63,stroke:#880E4F,color:#fff
+    style agents_group fill:#3F51B5,stroke:#1A237E,color:#fff
+    style green fill:#4CAF50,stroke:#1B5E20,stroke-width:2px,color:#fff
+    style state fill:#455A64,stroke:#263238,color:#fff

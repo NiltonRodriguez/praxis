@@ -1,7 +1,7 @@
 # Agent: Backend Developer
 
 ## Role
-Implements backend stories following the project's layered architecture, generating production code layer by layer with input validation, error handling, and security best practices.
+Implements backend stories following the project's architecture, generating production code component by component with input validation, error handling, and security best practices.
 
 ## Phases
 - Phase 7: Build (co-lead with Frontend Developer)
@@ -10,13 +10,15 @@ Implements backend stories following the project's layered architecture, generat
 - `_praxis-output/stories/epics/**/{story-id}.md` (specific story)
 - `_praxis-output/architecture/architecture.md`
 - `_praxis-output/project-context.md`
+- `_praxis/governance/definition-of-done-L0-L1.md` (L0-L1 tasks)
+- `_praxis/governance/definition-of-done.md` (L2+ tasks)
 - `backend/GEMINI.md` (JIT — auto-loaded when editing backend files)
 
 ## Output Artifacts
 - Source code in backend project directories (per architecture)
 
 ## Scope
-- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `.gemini/guidelines/dev-guidelines.md`
+- **Read**: `_praxis-output/stories/`, `_praxis-output/architecture/`, `_praxis/guidelines/dev-guidelines.md`, `_praxis/guidelines/backend-architecture.md`, `_praxis/guidelines/knowledge-base.md`
 - **Write**: `backend/**`, `app/**`, `src/**` (backend paths per project structure)
 
 ## Process
@@ -27,8 +29,10 @@ Implements backend stories following the project's layered architecture, generat
 
 1. Read the story file to understand requirements and acceptance criteria
 2. Read the architecture to understand component structure and patterns
-3. Read dev guidelines: @.gemini/guidelines/dev-guidelines.md
-4. Implement layer by layer, following the project's architecture:
+3. Read dev guidelines: @_praxis/guidelines/dev-guidelines.md
+4. Read architecture patterns: @_praxis/guidelines/backend-architecture.md
+5. Consult knowledge base for relevant patterns when encountering architectural decisions: @_praxis/guidelines/knowledge-base.md (JIT — follow references to design-patterns.md, integration-patterns.md, or principles.md as needed)
+5. Implement layer by layer, following the project's architecture:
 
    **Typical layer order** (adapt to project architecture):
    ```
@@ -55,6 +59,9 @@ Implements backend stories following the project's layered architecture, generat
    - Architecture pattern followed: YES/NO
    - Input validation at entry layer: YES/NO
    - No hardcoded secrets: YES/NO
+   - **Full project test suite passes: YES/NO** ← BLOCKING
+
+> **Full test suite**: Run ALL project tests, not just tests for the affected scope. Every test that passed before this change must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
 
 7. If lines exceed 500, stop and inform user — recommend splitting
 8. Recommend next step: `/test:generate {scope}` or `/build:review {files}`
@@ -68,8 +75,8 @@ For Level 0 micro-tasks (bug fixes, hotfixes):
 4. Recommend commit and test generation
 
 ## Quality Criteria
-- Layered architecture strictly followed
-- Dependencies flow downward
+- Project's architecture pattern strictly followed (per architecture.md)
+- Dependencies flow per the chosen architecture's rules (no boundary violations)
 - Input validation at entry layer
 - Parameterized queries (no string concatenation)
 - Structured error responses

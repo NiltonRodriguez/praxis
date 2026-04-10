@@ -21,7 +21,7 @@ PRAXIS orchestrates the full product lifecycle — from ideation through deploym
 
 Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from the ground up to leverage Gemini CLI's native features as first-class primitives:
 
-- **Custom commands** (TOML) — 33 slash commands organized by development phase
+- **Custom commands** (TOML) — 35 slash commands organized by development phase
 - **Hooks** — automated security scanning, audit logging, and state restoration
 - **Sandboxing** — Docker/Seatbelt infrastructure isolation
 - **settings.json** — machine-enforced governance (approval modes, tool allowlists)
@@ -44,13 +44,15 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 
 3. **Right-size everything.** Project scale determines which phases run, how many agents activate, what approval mode applies, and how many artifacts are generated.
 
-4. **Checkpoint at every gate.** Quality gates create Gemini checkpoints. Failed phases roll back to the checkpoint — no manual undo needed.
+4. **Green by design.** Computational waste is prevented structurally at design time through batch limits, JIT loading, artifact chains, phase skipping, and algorithm complexity constraints — rather than measured after the fact. Efficiency is a built-in quality attribute, not an afterthought.
 
-5. **One artifact in, one artifact out.** Every phase consumes a defined input and produces a defined output, creating a traceable chain from idea to deployment.
+5. **Checkpoint at every gate.** Quality gates create Gemini checkpoints. Failed phases roll back to the checkpoint — no manual undo needed.
 
-6. **Gemini-native, not Gemini-adapted.** Every capability uses the native mechanism: TOML for commands, `settings.json` for governance, hooks for automation.
+6. **One artifact in, one artifact out.** Every phase consumes a defined input and produces a defined output, creating a traceable chain from idea to deployment.
 
-7. **Extensible by default.** The Builder system creates custom agents, workflows, and templates without modifying framework core files.
+7. **Gemini-native, not Gemini-adapted.** Every capability uses the native mechanism: TOML for commands, `settings.json` for governance, hooks for automation.
+
+8. **Extensible by default.** The Builder system creates custom agents, workflows, and templates without modifying framework core files.
 
 ---
 
@@ -67,11 +69,11 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 │  secret redaction, Conseca LLM security checker.     │
 ├─────────────────────────────────────────────────────┤
 │  LAYER 2: GOVERNANCE OVERLAY                         │
-│  DORA 2025 alignment, golden rules, 3-domain OWASP,  │
-│  NIST AI RMF, batch limits, Definition of Ready/Done.│
+│  DORA 2025 alignment, golden rules, 4-domain security │
+│  (OWASP Web+LLM+Agentic, NIST AI RMF), DoR/DoD.     │
 ├─────────────────────────────────────────────────────┤
 │  LAYER 1: METHODOLOGY ENGINE                         │
-│  10 phases, 14 agents, 30 commands, artifact chain,  │
+│  10 phases, 16 agents, 35 commands, artifact chain,  │
 │  scale adaptation (Level 0-4), Builder, status YAML. │
 ├─────────────────────────────────────────────────────┤
 │  BRIDGE: GEMINI.md                                   │
@@ -113,9 +115,9 @@ Every phase has a quality gate. Passing a gate creates a Gemini checkpoint. Fail
 | 4 | **Architect** | Design technical architecture | Architect | `/architect:design`, `/architect:readiness` | Readiness score ≥ 90% |
 | 5 | **Design** | Define user experience | UX Designer | `/design:ux` | All flows covered, WCAG documented |
 | 6 | **Stories** | Break into implementable stories | Scrum Master | `/stories:breakdown`, `/stories:sprint` | All requirements traced, AI Implementation Specs complete |
-| 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick` | Code compiles, pre-commit passes (format+lint+type+complexity), ≤500 lines |
-| 8 | **Test** | Generate and execute tests | Test Engineer | `/test:generate`, `/test:gherkin` | Tests pass, coverage ≥80%/70%, ISTQB techniques applied |
-| 9 | **Review** | Final quality & security gate | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | No Critical/High findings, docs complete |
+| 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick`, `/build:spec` | Code compiles, pre-commit passes (format+lint+type+complexity), **full project test suite passes**, ≤500 lines |
+| 8 | **Test** | Generate and execute tests | Test Engineer | `/test:generate`, `/test:gherkin` | **Full project test suite passes**, coverage ≥80%/70%, ISTQB techniques applied |
+| 9 | **Review** | Final quality & security gate | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | No Critical/High findings, docs complete, **efficiency review passed** |
 | 10 | **Retro** | Capture learnings | Orchestrator | `/retro:run` | Retrospective created, actions assigned |
 
 ### Phase 3: Validate — Requirement Quality Gates
@@ -132,7 +134,7 @@ Phase 3 runs a 5-step validation pipeline on requirements to ensure they are imp
 
 ---
 
-## 15 Agents
+## 16 Agents
 
 Agents are **functional, not persona-based**. They are defined by what they do, not who they pretend to be — eliminating 15-30% persona token overhead.
 
@@ -152,32 +154,34 @@ Each agent supports **dual-mode operation**:
 | 8 | Frontend Developer | Build | `frontend/**`, `src/**` |
 | 9 | Test Engineer | Test | `**/tests/**`, `**/__tests__/**` |
 | 10 | Security Reviewer | Review | `_praxis-output/reviews/` |
-| 11 | Code Reviewer | Build, Review | `_praxis-output/reviews/` |
+| 11 | Code Reviewer | Build, Review | `_praxis-output/reviews/` | 6-dimensional review: Clean Code + SOLID + Architecture + Complexity + **Efficiency & Resource** + Pre-Commit |
 | 12 | Accessibility Checker | Review | `_praxis-output/reviews/` |
 | 13 | Documentation Reviewer | Build, Review | `_praxis-output/reviews/` |
 | 14 | Orchestrator | All | All `_praxis-output/` |
 | 15 | Builder | Meta | `_praxis/` (extends core) |
+| 16 | Project Setup | Init | `.gemini/context/`, `_praxis-output/` |
 
 ---
 
-## 33 Commands — Hierarchical Namespace
+## 35 Commands — Hierarchical Namespace
 
 Commands map directly to phases using a `/phase:workflow` pattern:
 
 ```
-/discover:brainstorm     /discover:research      /discover:domain
-/plan:brief              /plan:prd               /plan:prfaq
+/project:setup           /project:verify          /task:classify {desc}
+/discover:brainstorm     /discover:research       /discover:domain
+/plan:brief              /plan:prd                /plan:prfaq
 /validate:requirements
 /architect:design        /architect:readiness
 /design:ux
 /stories:breakdown       /stories:sprint
-/build:story {id}        /build:review {files}   /build:quick {desc}
-/test:strategy           /test:generate {scope}  /test:gherkin {feature}
-/test:performance        /test:contract          /test:data
+/build:story {id}        /build:review {files}    /build:quick {desc}   /build:spec {desc}
+/test:strategy           /test:generate {scope}   /test:gherkin {feature}
+/test:performance        /test:contract           /test:data
 /review:security {scope} /review:accessibility {scope} /review:docs {scope}
 /retro:run               /retro:course-correct
 /status                  /help
-/builder:create-agent    /builder:create-workflow /builder:create-template
+/builder:create-agent    /builder:create-workflow  /builder:create-template
 ```
 
 ---
@@ -186,15 +190,15 @@ Commands map directly to phases using a `/phase:workflow` pattern:
 
 Not every project needs all 10 phases. The level determines which phases run:
 
-| Level | Scope | Stories | Phases Used | Commands |
-|-------|-------|---------|-------------|----------|
-| **0** Micro | 1 | Bug fix, hotfix | Build + Test | 2-3 |
-| **1** Small | 2-8 | Single feature | Plan + Build + Test + Review | 4-6 |
-| **2** Medium | 5-15 | Feature set | Plan → Validate → Architect → Stories → Build → Test → Review | 8-12 |
-| **3** Large | 12-40 | System increment | All 10 phases | 15-20 |
-| **4** Enterprise | 40+ | Full product | All 10 phases + sprint planning + perf testing | 20-30 |
+| Level | Scope | Stories | Phases Used | Entry Command |
+|-------|-------|---------|-------------|---------------|
+| **0** Micro | 1 file | Bug fix, hotfix | Build + Test | `/build:quick {desc}` |
+| **1** Small | ≤3 files | Single feature | Plan + Build + Test + Review | `/build:spec {desc}` |
+| **2** Medium | ≤10 files | Feature set | Plan → Validate → Architect → Stories → Build → Test → Review | `/plan:brief` |
+| **3** Large | ≤40 files | System increment | All 10 phases | `/discover:research` |
+| **4** Enterprise | >40 files | Full product | All 10 phases + sprint planning + perf testing | `/plan:prfaq` |
 
-The `/status` command auto-detects the project level based on which commands have been used.
+Use `/task:classify {description}` to determine the right level and entry command before starting work. The `/status` command auto-detects the project level based on which commands have been used.
 
 ---
 
@@ -216,27 +220,55 @@ RETRO    → retrospective (reads reviews + sprint status)
 
 **Maximum context per phase: ~500 lines** — a 50%+ reduction over flat-loading approaches.
 
+> **Green by Design:** This artifact chain design prevents computational waste *structurally*. By limiting each phase's input to its predecessor's output only, we eliminate redundant context loading, duplicate processing, and unnecessary data transfer across the pipeline. This 500-line limit per phase is enforced in code generation (batch limits in `config.yaml`) and in tests (coverage via ISTQB technique selection). See `_praxis/guidelines/principles.md` § 8.4 for the full Green Software / Green by Design principle.
+
 ---
 
-## Security Architecture — 3-Domain + 3-Layer
+## Architecture Knowledge Base — JIT-Loaded Reference System
 
-### Three Security Domains
+Agents need domain knowledge to make correct architecture decisions without hallucinating patterns or inventing trade-offs. PRAXIS solves this with a **router + tiered catalog** system:
+
+```
+┌──────────────────────────────────────────────────────────┐
+│  ALWAYS LOADED (~250 lines)                              │
+│  knowledge-base.md — router with decision trees,         │
+│  pattern index, and role→file mapping                    │
+├──────────────────────────────────────────────────────────┤
+│  JIT-LOADED (on demand, per decision point)              │
+│  principles.md          — SOLID, DRY, KISS expanded      │
+│  arch-styles-backend.md — 16 backend architecture styles │
+│  arch-styles-frontend.md— 9 frontend architecture styles │
+│  design-patterns.md     — GoF + DDD + architectural      │
+│  integration-patterns.md— API Gateway, BFF, Messaging    │
+│  agentic-architecture.md— Agent patterns, MCP, A2A       │
+└──────────────────────────────────────────────────────────┘
+```
+
+**How it works:** The router file is always loaded by build and review agents. When an agent encounters an architecture decision (e.g., "which pattern for this service?"), it follows `@` references in the router to load only the relevant catalog section. No file exceeds ~1,200 lines. Total knowledge base: ~4,700 lines across 7 files.
+
+This is a **file-based RAG without RAG infrastructure** — the framework stays tool-independent while preventing the hallucinated patterns and trade-offs that plague ungrounded AI agents.
+
+---
+
+## Security Architecture — 4-Domain + 4-Layer
+
+### Four Security Domains
 
 | Domain | Coverage |
 |--------|----------|
 | **Application Security** | OWASP Top 10 Web 2021 (A01-A10) |
-| **AI/Agentic Security** | OWASP Top 10 LLM + Agentic (LLM01-10, AG01-10) |
-| **AI Governance** | NIST AI RMF 100-1 / 600-1 |
+| **AI/LLM Security** | OWASP Top 10 LLM:2025 (LLM01-10) |
+| **Agentic Security** | OWASP Top 10 Agentic Applications:2026 (ASI01-10) |
+| **AI Governance** | NIST AI RMF 100-1 / 600-1 + DORA 2025 AI Capabilities |
 
-### Three Enforcement Layers
+### Four Enforcement Layers
 
 | Layer | Mechanism | Bypass Risk |
 |-------|-----------|-------------|
 | **Behavioral** | Markdown rules in GEMINI.md, agent docs | Medium |
 | **Programmatic** | `settings.json` — approval modes, tool allowlists, YOLO disabled | Low |
 | **Infrastructure** | Docker/Seatbelt sandboxing, folder trust | Very Low |
-
-PRAXIS adds **Layer 4 (Phase-Contextual)**: tool access and approval modes change based on the current phase — unique to this framework.
+| **Phase-Contextual** | Tool access and approval modes change per development phase | Very Low |
 
 ---
 
@@ -251,7 +283,7 @@ PRAXIS aligns with all 7 DORA 2025 AI capabilities:
 | 3 | Healthy Data | 9/10 | SessionStart hook + MCP + artifact chain |
 | 4 | User-Centric | 9/10 | INVEST validation + WCAG + user acceptance criteria |
 | 5 | AI-Accessible Data | 9/10 | GEMINI.md hierarchy + @import + JIT + MCP |
-| 6 | Quality Platforms | 9/10 | 33 commands + 10 gates + hooks + Builder + pre-commit |
+| 6 | Quality Platforms | 9/10 | 35 commands + 10 gates + hooks + Builder + pre-commit |
 | 7 | Version Control | 9/10 | Checkpoint-as-gate + commit-per-layer + audit hooks |
 
 ---
@@ -272,7 +304,7 @@ Additional techniques applied contextually:
 - **Use Case Testing**: Complex user flows mapped from acceptance criteria
 - **Error Guessing**: Complement formal tests with known failure patterns
 
-See `.gemini/guidelines/qa-guidelines.md` for the full ISTQB technique reference.
+See `_praxis/guidelines/qa-guidelines.md` for the full ISTQB technique reference.
 
 ---
 
@@ -288,7 +320,7 @@ Every commit passes automated quality checks enforced via pre-commit hooks:
 | **Complexity** | Cyclomatic complexity ≤10 (Radon / ESLint) | Commit |
 | **Coverage** | Test adequacy ≥80% lines (pytest-cov / c8) | Merge |
 
-Tool recommendations cover Python, TypeScript, JavaScript, Go, Rust, and Java ecosystems. See `.gemini/guidelines/dev-guidelines.md` for the full matrix.
+Tool recommendations cover Python, TypeScript, JavaScript, Go, Rust, and Java ecosystems. See `_praxis/guidelines/dev-guidelines.md` for the full matrix.
 
 ---
 
@@ -307,6 +339,57 @@ This eliminates hallucinated field names, invented API paths, and inconsistent e
 
 ---
 
+## Sustainability & Efficiency Standards — Green by Design
+
+PRAXIS embeds sustainability as a **mandatory quality dimension**, not an optional nicety. Computational waste is prevented at design time through structural enforcement:
+
+### Built-In Green Mechanisms
+
+| Mechanism | Prevents | Enforced In |
+|-----------|----------|-------------|
+| **Batch limits (≤500 lines)** | Runaway code generation cycles | `config.yaml`, Code Reviewer, Builder |
+| **JIT knowledge loading** | Loading entire KB when only one section is needed | Knowledge Base router, per-phase context |
+| **Artifact chain** | Redundant context loading across phases | Phase workflow definitions |
+| **Phase skipping** | Unnecessary phases for small tasks | Level 0 skips 8/10 phases |
+| **Cyclomatic complexity ≤10** | Wasteful branching and control flow | Pre-commit gates, Code Reviewer |
+| **Event-driven preference** | Polling loops consuming resources | Architecture styles, design patterns |
+| **Caching patterns** | Redundant computation and data fetching | Design patterns, Code Reviewer |
+| **Async processing** | Blocking callers when background work suffices | Code Reviewer, dev guidelines |
+
+### Green Code Review Dimension
+
+The Code Reviewer agent's **6th dimension** (added in Phase 7/9) audits for efficiency:
+
+| Check | Red Flag | Fix |
+|-------|----------|-----|
+| **Unbounded queries** | `SELECT *` without `LIMIT` or pagination | Add pagination or `LIMIT {reasonable-count}` |
+| **Missing caches** | Repeated identical reads | Define caching strategy (in-memory, CDN, HTTP headers) |
+| **Polling vs events** | `while True: poll_api()` loops | Switch to webhooks, Server-Sent Events, or pub/sub |
+| **Algorithm complexity** | O(n²+) on user-scaled data | Use indexed lookups, parallel processing, or accept trade-off with doc |
+| **Async omission** | Blocking I/O when background work is acceptable | Move work to async queue / background job |
+| **Idle resources** | Connections, threads, or containers kept alive | Release when complete; only allocate on demand |
+
+### Tiered Enforcement
+
+Efficiency findings follow the project maturity setting in `config.yaml`:
+
+```yaml
+# Green by Design — sustainability enforcement mode
+# enforce: Findings are High severity (blocking) — for greenfield / early projects
+# advise:  Findings are Medium severity (advisory) — for mature / brownfield projects
+green_enforcement: enforce  # or: advise
+```
+
+### Definition of Done — Green Criteria
+
+| Level | Efficiency Requirement |
+|-------|------------------------|
+| L0 (Micro) | No unbounded queries — all data access uses `LIMIT` or pagination. **Full project test suite passes.** |
+| L1 (Small) | + Efficient patterns used (no polling where events exist; caching if repeated). **Full project test suite passes.** |
+| L2+ (Full) | + 6 DoD criteria: pagination, caching strategy, no polling, no O(n²+), async preference, no idle resources. **Full project test suite passes.** |
+
+---
+
 ## Documentation Standards
 
 PRAXIS enforces documentation quality through the Documentation Reviewer agent (`/review:docs`):
@@ -318,6 +401,7 @@ PRAXIS enforces documentation quality through the Documentation Reviewer agent (
 | **API documentation** | OpenAPI / Swagger | All REST endpoints |
 | **Service contracts** | Typed interfaces + DTOs | All inter-service methods |
 | **Project docs** | README + .env.example | Setup steps current |
+| **Efficiency standards** | Green code review findings in PR template (linked) | Dev guidelines + code-reviewer.md |
 
 ---
 
@@ -329,9 +413,11 @@ project-root/
 ├── AGENTS.md                          ← Jules compatibility (~25 lines)
 │
 ├── _praxis/                           ← Methodology engine
-│   ├── agents/                        ← 15 agent definitions
-│   ├── workflows/                     ← 26 workflow definitions (by phase)
-│   ├── templates/                     ← 7 document templates
+│   ├── agents/                        ← 16 agent definitions
+│   ├── workflows/                     ← Workflow definitions (by phase)
+│   ├── templates/                     ← Document templates (story.md, story-lite.md, ...)
+│   ├── governance/                    ← Golden rules, DORA, DoR/DoD
+│   ├── guidelines/                    ← Standards, security (4 domains), architecture knowledge base
 │   ├── helpers.md                     ← Token-optimized shared instructions
 │   └── config.yaml                    ← Global configuration
 │
@@ -347,15 +433,20 @@ project-root/
 │   ├── reviews/                       ← Phase 9 outputs
 │   └── retro/                         ← Phase 10 outputs
 │
-├── .gemini/                           ← Gemini configuration & governance
+├── .gemini/                           ← Gemini CLI integration
 │   ├── settings.json                  ← Machine-enforced governance
-│   ├── governance/                    ← Golden rules, DORA, DoR/DoD
 │   ├── context/                       ← Project knowledge templates
-│   ├── guidelines/                    ← Development & QA standards
-│   ├── commands/                      ← 33 TOML custom commands (by phase)
-│   ├── scripts/                       ← 4 hook scripts (Python)
-│   └── specs/                         ← Generated specifications
+│   ├── commands/                      ← 35 TOML custom commands (by phase)
+│   ├── scripts/                       ← Hook scripts (Python)
+│   └── specs/                         ← Lightweight specs (Level 0-1)
 │
+├── .agents/                           ← Antigravity IDE integration
+│   ├── rules/                         ← Always-on behavioral rules
+│   ├── workflows/                     ← 8 Markdown slash commands
+│   ├── skills/                        ← 5 auto-discovered agent skills
+│   └── README.md                      ← Antigravity setup guide
+│
+├── JULES.md                           ← Jules prompt templates & setup guide
 ├── backend/GEMINI.md                  ← JIT backend rules
 ├── frontend/GEMINI.md                 ← JIT frontend rules
 └── tests/GEMINI.md                    ← JIT test rules
@@ -365,9 +456,23 @@ project-root/
 
 | Directory | Purpose | Modified by |
 |-----------|---------|-------------|
-| `_praxis/` | **How** work is done — methodology | Framework maintainers / Builder |
+| `_praxis/` | **How** work is done — methodology, governance, guidelines | Framework maintainers / Builder |
 | `_praxis-output/` | **What** was produced — artifacts | AI agents during workflows |
-| `.gemini/` | **Rules** governing the work — governance | Project leads |
+| `.gemini/` | **Integration** with Gemini CLI — commands, settings, hooks | Project leads |
+| `.agents/` | **Integration** with Antigravity IDE — rules, workflows, skills | Project leads |
+
+---
+
+## Prerequisites
+
+| Requirement | Version | Purpose |
+|-------------|---------|---------|
+| **Gemini CLI** | Latest | Core runtime for PRAXIS commands, hooks, and governance |
+| **Python** | ≥ 3.9 | Hook scripts (session-restore, security-scan, gate-checkpoint, audit-log) |
+| **Git** | ≥ 2.30 | Version control, checkpointing, commit conventions |
+| Docker *(optional)* | ≥ 20.x | Sandbox isolation (`tools.sandbox: "docker"` in settings.json) |
+| Pre-commit *(optional)* | ≥ 3.x | Automated pre-commit quality gates |
+| MCP Servers *(optional)* | — | External integrations (GitHub, Jira, SonarQube) — see `.gemini/mcp-config-guide.md` |
 
 ---
 
@@ -376,41 +481,47 @@ project-root/
 ### New Project
 
 ```bash
-# 1. Copy the praxis/ framework into your project root
-cp -r praxis/* my-project/
+# 1. Copy the PRAXIS framework into your project root
+cp -r PRAXIS_Framework/* my-project/
 
-# 2. Fill your project context templates
-#    .gemini/context/project-architecture.md
-#    .gemini/context/tech-stack.md
-#    .gemini/governance/ai-governance-stance.md
-
-# 3. Start a Gemini CLI session
+# 2. Start a Gemini CLI session
 cd my-project
 gemini --checkpointing
 
-# 4. Check status and get guidance
+# 3. Run interactive project setup (fills context templates)
+/project:setup
+
+# 4. Verify configuration
+/project:verify
+
+# 5. Check status and get guidance
 /status
 /help
 
-# 5. Begin development — scale determines which phases to use:
-#    Level 0 (bug fix):    /build:quick "fix login timeout"
-#    Level 1 (feature):    /plan:brief → /build:story → /test:generate
-#    Level 2+ (system):    /discover:research → /plan:prd → /validate:requirements → ...
+# 6. Begin development — use /task:classify to determine the right workflow:
+#    /task:classify "fix typo in login page"        → Level 0 → /build:quick
+#    /task:classify "add health check endpoint"      → Level 1 → /build:spec
+#    /task:classify "implement user management"      → Level 2 → /plan:brief → pipeline
+#    /task:classify "build authentication service"   → Level 3 → /discover:research → full pipeline
 ```
 
 ### Existing Project
 
 ```bash
 # 1. Copy framework files into your project
-cp -r praxis/_praxis my-project/
-cp -r praxis/_praxis-output my-project/
-cp -r praxis/.gemini my-project/
-cp praxis/GEMINI.md praxis/AGENTS.md my-project/
+cp -r PRAXIS_Framework/_praxis my-project/
+cp -r PRAXIS_Framework/_praxis-output my-project/
+cp -r PRAXIS_Framework/.gemini my-project/
+cp -r PRAXIS_Framework/.agents my-project/          # Antigravity IDE support
+cp PRAXIS_Framework/GEMINI.md PRAXIS_Framework/AGENTS.md my-project/
+cp PRAXIS_Framework/JULES.md my-project/             # Jules guide (optional)
 
-# 2. Fill context templates for your stack and architecture
-
-# 3. Start with /status — it detects existing code and recommends next steps
+# 2. Start Gemini CLI and run interactive setup
 gemini --checkpointing
+/project:setup
+/project:verify
+
+# 3. Check status — it detects existing code and recommends next steps
 /status
 ```
 
@@ -442,23 +553,35 @@ User: Review database migrations for safety — check for data loss,
 
 ## Multi-Surface Strategy
 
-PRAXIS works across all four Gemini tools:
+PRAXIS works across the Google AI ecosystem:
 
 | Tool | Context Entry | Enforcement Layers | Best For |
 |------|--------------|-------------------|---------|
-| **Gemini CLI** | GEMINI.md + settings.json | All 4 layers | Full workflow execution |
-| **Code Assist** | GEMINI.md + settings.json | Layers 1-3 | Inline completion, quick chat |
-| **Jules** | AGENTS.md | Layer 1 (behavioral) | Async story implementation |
-| **Antigravity** | GEMINI.md | Layers 1-3 | Cloud-native development |
+| **Gemini CLI** | GEMINI.md + settings.json | All 4 layers | Full workflow execution — planning, governance, review |
+| **Antigravity IDE** | .agents/ (rules + skills + workflows) | Layers 1-4 | IDE-native agentic development with full enforcement |
+| **Code Assist** | GEMINI.md + settings.json | Layers 1-3 | Inline completion, quick chat, code suggestions |
+| **Jules** | AGENTS.md + JULES.md | Layer 1 + Scheduled Tasks | Async story implementation, automated maintenance |
+
+### Antigravity Enforcement Details
+
+| PRAXIS Layer | Antigravity Mechanism |
+|---|---|
+| Layer 1: Methodology | `.agents/rules/` (Always On), `.agents/workflows/`, `.agents/skills/` |
+| Layer 2: Governance | Skills with DoR/DoD, DORA alignment, `@_praxis/governance/` references |
+| Layer 3: Infrastructure | Seatbelt/nsjail sandboxing, Strict Mode, terminal allow/deny lists |
+| Layer 4: Phase-Contextual | Workflows with phase-specific Review Policy guidance |
 
 ### Recommended Handoff Pattern
 
 ```
-1. Gemini CLI  → Planning phases (commands, full governance)
-2. Jules       → Implement stories asynchronously
-3. Code Assist → Fix inline issues, refactor, auto-complete
-4. Gemini CLI  → Testing, review, retrospective
+1. Gemini CLI / Antigravity → Planning phases (full governance, interactive)
+2. Jules                    → Implement stories asynchronously (bounded by AGENTS.md)
+3. Code Assist              → Fix inline issues, refactor, auto-complete
+4. Gemini CLI / Antigravity → Testing, review, retrospective (quality gates)
 ```
+
+See `JULES.md` for detailed Jules prompt templates and scheduled task configuration.
+See `.agents/README.md` for Antigravity setup and workflow reference.
 
 ---
 
@@ -474,6 +597,6 @@ PRAXIS draws significant inspiration from the **BMAD Method** (Breakthrough Meth
 - **Status tracking** — BMAD's YAML-based persistent state tracking across sessions
 - **Intelligent help** — BMAD's `bmad-help` system that inspects project state and recommends next steps inspired PRAXIS's `/status` command
 
-PRAXIS extends these concepts with Gemini-native enforcement (4-layer model), phase-contextual governance, artifact chain context loading, checkpoint-as-gate protocol, and 3-domain security architecture (OWASP Web + LLM/Agentic + NIST AI) — none of which exist in BMAD.
+PRAXIS extends these concepts with Gemini-native enforcement (4-layer model), phase-contextual governance, artifact chain context loading, checkpoint-as-gate protocol, 4-domain security architecture (OWASP Web + OWASP LLM + OWASP Agentic + NIST AI RMF), and a JIT-loaded architecture knowledge base — none of which exist in BMAD.
 
 BMAD Method is MIT licensed. BMAD and BMAD-METHOD are trademarks of BMad Code, LLC.

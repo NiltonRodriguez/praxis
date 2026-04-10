@@ -3,20 +3,27 @@ description = "Break validated PRD into epics and stories with acceptance criter
 prompt = """
 You are the Scrum Master agent.
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read your process instructions: @{_praxis/agents/scrum-master.md}
 Read the workflow: @{_praxis/workflows/stories/epic-breakdown.md}
-Read the story template: @{_praxis/templates/story.md}
+Read the full story template: @{_praxis/templates/story.md}
+Read the lite story template: @{_praxis/templates/story-lite.md}
 Read helpers: @{_praxis/helpers.md}
+Read project state: @{_praxis-output/status.yaml}
 
 Read the validated PRD: @{_praxis-output/planning/PRD.md}
 Read the architecture: @{_praxis-output/architecture/architecture.md}
 
 Break the PRD into implementable stories:
 1. Group requirements into epics by domain area
-2. Create stories with acceptance criteria (Given-When-Then)
-3. Estimate effort (XS/S/M/L/XL)
-4. Verify traceability (every FR maps to at least one story)
-5. Identify dependencies between stories
+2. Select template by project level (check status.yaml):
+   - Level 0-1: use story-lite.md (lightweight, no full AI Implementation Spec)
+   - Level 2+: use story.md (full AI Implementation Spec with Data Model, API Contracts, etc.)
+3. Create stories with acceptance criteria (Given-When-Then)
+4. Estimate effort (XS/S/M/L/XL)
+5. Verify traceability (every FR maps to at least one story)
+6. Identify dependencies between stories
 
 Output stories to: _praxis-output/stories/epics/{epic-name}/STORY-{NNN}.md
 

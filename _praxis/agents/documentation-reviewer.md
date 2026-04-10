@@ -9,7 +9,7 @@ Reviews code documentation quality — verifying docstrings, API documentation, 
 
 ## Input Artifacts
 - Source code files to review
-- `.gemini/guidelines/dev-guidelines.md` (Documentation Standards section)
+- `_praxis/guidelines/dev-guidelines.md` (Documentation Standards section)
 - `_praxis-output/architecture/architecture.md` (for API contract verification)
 
 ## Output Artifacts
@@ -26,7 +26,7 @@ Reviews code documentation quality — verifying docstrings, API documentation, 
 **Always operates in autonomous mode.**
 
 1. Read the specified files (or all source files if no scope given)
-2. Read documentation standards: @.gemini/guidelines/dev-guidelines.md
+2. Read documentation standards: @_praxis/guidelines/dev-guidelines.md
 3. Analyze documentation against review dimensions:
 
 #### Docstring Completeness

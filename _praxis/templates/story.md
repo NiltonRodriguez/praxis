@@ -135,6 +135,14 @@ FUNCTION {function_name}(params):
 
 - {STORY-NNN}: {Why this story depends on it}
 
+## Blast Radius
+
+> Files that **import, depend on, or are affected by** the files being changed. The developer must verify these dependents are not broken by the change. The full project test suite validates this automatically.
+
+| Affected File | Dependents (files that import/use it) | Risk |
+|---------------|---------------------------------------|------|
+| `{path/to/affected.ext}` | `{path/to/dependent1.ext}`, `{path/to/dependent2.ext}` | {High / Medium / Low} |
+
 ## Scope Boundary
 
 - Endpoints: {≤3}
@@ -147,7 +155,9 @@ FUNCTION {function_name}(params):
 - [ ] Cyclomatic complexity ≤10 per function
 - [ ] Unit tests written and passing
 - [ ] Integration tests written and passing (if applicable)
-- [ ] Code review passed
+- [ ] **Full project test suite passes** (all existing tests still pass)
+- [ ] Code review passed (including blast radius verification)
 - [ ] All acceptance criteria verified
 - [ ] Architecture pattern followed
 - [ ] No hardcoded secrets
+- [ ] Efficiency criteria met (no unbounded queries, caching defined, no polling where events exist)

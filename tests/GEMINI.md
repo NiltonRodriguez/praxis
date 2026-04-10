@@ -39,3 +39,30 @@ test: short description
 test(backend): short description
 test(frontend): short description
 ```
+
+## Quality Gate (Gate 8 — Test)
+
+After test generation, verify:
+1. **Full project test suite passes** (existing + new) — every test in the project, not just the affected scope
+2. Line coverage ≥80% (Level 2+), ≥70% (Level 0-1)
+3. Branch coverage ≥70% (Level 2+)
+4. All acceptance criteria from the story/spec are covered by at least one test
+
+> Any test that was passing before and now fails indicates a regression. Fix the code or test before proceeding.
+
+## ISTQB Test Design Techniques
+
+Select techniques by risk level:
+
+| Risk Level | Required Techniques |
+|------------|---------------------|
+| **High** | Equivalence Partitioning + BVA + Decision Table + Branch coverage ≥90% |
+| **Medium** | Equivalence Partitioning + BVA + Statement coverage ≥80% |
+| **Low** | Equivalence Partitioning + Statement coverage ≥70% |
+
+Additional techniques applied contextually:
+- **State Transition Testing**: entities with lifecycle states (orders, sessions, subscriptions)
+- **Pairwise Testing**: features with >3 input combinations
+- **Use Case Testing**: complex user flows from acceptance criteria
+
+See `_praxis/guidelines/qa-guidelines.md` for the full technique reference.

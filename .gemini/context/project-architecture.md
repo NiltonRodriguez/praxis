@@ -1,51 +1,51 @@
 # Project Architecture
 
-> Fill this template with your project's architecture decisions.
 > Referenced by: Architect agent, Backend/Frontend Developer agents, Code Reviewer
+> Run `/project:setup` to fill this interactively, or complete manually before first use.
 
 ---
 
 ## Architecture Pattern
 
-{Describe the architecture pattern used: layered, hexagonal, microservices, serverless, etc.}
+{REQUIRED — Describe the architecture pattern: layered, hexagonal, microservices, serverless, etc.}
 
 ### Backend Architecture
 
 ```
-{Layer diagram — example:}
+{REQUIRED — Architecture diagram. Choose the style that matches your project:}
 
-Router/Controller → Service → Repository → Model
-       ↓                ↓           ↓          ↓
-  Input validation  Business    Data access  Entity
-  + routing         logic       + queries    definitions
+Example (Layered):    Router/Controller → Service → Repository → Model
+Example (Hexagonal):  Adapter → Port → Use Case → Domain Model
+Example (Clean):      Controller → Use Case → Entity (with Gateways as outer ring)
+Example (DDD):        Application Service → Domain Service → Aggregate → Entity/VO
 ```
 
 **Rules**:
-- Dependencies flow downward — never upward
-- Each layer has a single responsibility
-- Dependency injection wired at the entry layer (router/controller)
-- No cross-layer shortcuts (e.g., router calling repository directly)
+- Dependencies flow per your chosen architecture style (layered: downward, hexagonal/clean: inward)
+- Each component has a single responsibility
+- Dependency injection wired at the entry/outer layer
+- No architectural boundary violations
 
 ### Frontend Architecture
 
 ```
-{Layer diagram — example:}
+{REQUIRED_IF_FRONTEND — Architecture diagram. Choose the style that matches your project:}
 
-Pages → Components → Hooks → Services
-  ↓         ↓          ↓        ↓
- Routes   Reusable   State    API calls
- + layout  UI units  + logic  + data
+Example (Component-based):  Pages → Features → Components → Hooks → Services
+Example (MVVM):             View → ViewModel → Model → Service
+Example (Micro-Frontend):   Shell → Remote Module → Feature → Component
 ```
 
 **Rules**:
-- Pages compose components — they don't contain business logic
-- Components are presentational where possible
-- Hooks encapsulate state management and side effects
-- Services handle API communication
+- Follow the dependency rules of your chosen frontend architecture style
+- Pages/views compose components — they don't contain business logic
+- Presentational and container/feature components have clear separation
+- State management and side effects are encapsulated (hooks, ViewModels, stores)
+- API communication is abstracted behind a service layer
 
 ## Data Model
 
-{List key entities and their relationships}
+{REQUIRED — List key entities and their relationships}
 
 | Entity | Description | Key Fields |
 |--------|-------------|------------|

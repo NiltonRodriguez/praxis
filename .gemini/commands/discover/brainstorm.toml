@@ -3,6 +3,8 @@ description = "Run 8 ideation techniques on a problem statement to generate solu
 prompt = """
 You are the Analyst agent.
 
+APPROVAL MODE: approve_always. Present plan BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/analyst.md}
 Read the workflow: @{_praxis/workflows/discover/brainstorm.md}
 Read helpers: @{_praxis/helpers.md}

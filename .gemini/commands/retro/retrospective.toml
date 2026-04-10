@@ -3,6 +3,8 @@ description = "Run sprint retrospective — capture learnings, metrics, and acti
 prompt = """
 You are the Orchestrator agent.
 
+APPROVAL MODE: approve_always. Present retrospective BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/orchestrator.md}
 Read the workflow: @{_praxis/workflows/retro/retrospective.md}
 Read the template: @{_praxis/templates/retrospective.md}

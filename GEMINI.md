@@ -1,7 +1,7 @@
 # PRAXIS — {Project Name}
 
 > Framework: PRAXIS v1.0 | AI-driven development with enterprise governance
-> Toolchain: Google Gemini (CLI, Code Assist, Jules)
+> Toolchain: Google Gemini (CLI, Code Assist, Jules) + Antigravity IDE
 
 ## Project Summary
 
@@ -16,7 +16,7 @@ This project uses PRAXIS for AI-driven development.
 
 ## Golden Rules
 
-@.gemini/governance/golden-rules.md
+@_praxis/governance/golden-rules.md
 
 ## Critical Rules
 
@@ -31,22 +31,39 @@ This project uses PRAXIS for AI-driven development.
 
 | Document | Path | Required By |
 |----------|------|-------------|
-| Dev Guidelines | `.gemini/guidelines/dev-guidelines.md` | Build phases |
-| QA Guidelines | `.gemini/guidelines/qa-guidelines.md` | Test phases |
-| Definition of Done | `.gemini/governance/definition-of-done.md` | Review phase |
-| Definition of Ready | `.gemini/governance/definition-of-ready.md` | Validate phase |
+| Dev Guidelines | `_praxis/guidelines/dev-guidelines.md` | Build phases |
+| Backend Architecture | `_praxis/guidelines/backend-architecture.md` | Architect, Build, Review |
+| Frontend Architecture | `_praxis/guidelines/frontend-architecture.md` | Architect, Build, Review |
+| LLM Security | `_praxis/guidelines/llm-security-guidelines.md` | Review phase |
+| Web Security | `_praxis/guidelines/web-security-guidelines.md` | Review phase |
+| Agentic Security | `_praxis/guidelines/agentic-security-guidelines.md` | Review phase |
+| NIST AI RMF | `_praxis/guidelines/nist-ai-rmf-guidelines.md` | Review phase |
+| DORA AI | `_praxis/guidelines/dora-ai-guidelines.md` | Review phase |
+| Knowledge Base (Router) | `_praxis/guidelines/knowledge-base.md` | Architect, Build, Review |
+| Principles | `_praxis/guidelines/principles.md` | Build, Review (JIT via knowledge-base) |
+| Backend Architecture Styles | `_praxis/guidelines/architecture-styles-backend.md` | Architect (JIT via knowledge-base) |
+| Frontend Architecture Styles | `_praxis/guidelines/architecture-styles-frontend.md` | Architect (JIT via knowledge-base) |
+| Design Patterns | `_praxis/guidelines/design-patterns.md` | Architect, Build, Review (JIT via knowledge-base) |
+| Integration Patterns | `_praxis/guidelines/integration-patterns.md` | Architect (JIT via knowledge-base) |
+| Agentic Architecture | `_praxis/guidelines/agentic-architecture.md` | Architect (JIT — AI/agent systems only) |
+| QA Guidelines | `_praxis/guidelines/qa-guidelines.md` | Test phases |
+| Definition of Done | `_praxis/governance/definition-of-done.md` | Review phase (Level 2+) |
+| Definition of Ready | `_praxis/governance/definition-of-ready.md` | Validate phase (Level 2+) |
+| DoR Level 0-1 | `_praxis/governance/definition-of-ready-L0-L1.md` | `/build:quick`, `/build:spec` |
+| DoD Level 0-1 | `_praxis/governance/definition-of-done-L0-L1.md` | `/build:quick`, `/build:spec` |
 
 ## Command Quick Reference
 
 | Phase | Commands |
 |-------|---------|
+| Project | `/project:setup`, `/project:verify`, `/task:classify` |
 | Discover | `/discover:brainstorm`, `/discover:research`, `/discover:domain` |
 | Plan | `/plan:brief`, `/plan:prd`, `/plan:prfaq` |
 | Validate | `/validate:requirements` |
 | Architect | `/architect:design`, `/architect:readiness` |
 | Design | `/design:ux` |
 | Stories | `/stories:breakdown`, `/stories:sprint` |
-| Build | `/build:story {id}`, `/build:review {files}`, `/build:quick {desc}` |
+| Build | `/build:story {id}`, `/build:review {files}`, `/build:quick {desc}`, `/build:spec {desc}` |
 | Test | `/test:strategy`, `/test:generate`, `/test:gherkin`, `/test:performance` |
 | Review | `/review:security`, `/review:accessibility`, `/review:docs` |
 | Retro | `/retro:run`, `/retro:course-correct` |
@@ -58,3 +75,36 @@ This project uses PRAXIS for AI-driven development.
 - Commit after each completed layer
 - Flag changesets > 250 lines for splitting
 - A single story covers ≤ 3 endpoints OR ≤ 5 UI components
+
+## Quality Gates — Build & Test Phases
+
+### Gate 7 (Build)
+
+Before code leaves the Build phase, the developer agent MUST verify:
+
+**Backend (9 checks):** compiles, formatter, type checker, CC ≤10, ≤500 lines, architecture followed, input validation, no secrets, **full project test suite passes**.
+
+**Frontend (11 checks):** all backend checks + semantic HTML, loading/error states handled.
+
+> **"Full project test suite passes"** means every test in the project — not just tests for the changed scope. This is a **blocking** gate: if any test fails, the code does not proceed.
+
+### Gate 8 (Test)
+
+After test generation, the Test Engineer agent verifies:
+- Full project test suite passes (existing + new)
+- Line coverage ≥80% (L2+), ≥70% (L0-L1)
+- Branch coverage ≥70% (L2+)
+- Acceptance criteria covered
+
+### Baseline Requirement
+
+Before any implementation begins, run the **full project test suite** to establish a green baseline. If any test fails before your change: **STOP** — do not proceed until the baseline is green.
+
+## Green by Design
+
+Efficiency is enforced as a quality dimension, not an afterthought. The `green_enforcement` setting in `_praxis/config.yaml` controls severity:
+
+- `enforce` — efficiency findings are **High severity (blocking)** — for greenfield / early projects
+- `advise` — efficiency findings are **Medium severity (advisory)** — for mature / brownfield projects
+
+This affects both the Code Reviewer (Efficiency & Resource dimension) and the Architect Readiness Check (Resource Efficiency score).

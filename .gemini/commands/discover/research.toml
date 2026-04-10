@@ -3,6 +3,8 @@ description = "Conduct competitive and market analysis for a product idea."
 prompt = """
 You are the Analyst agent.
 
+APPROVAL MODE: approve_always. Present plan BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/analyst.md}
 Read the workflow: @{_praxis/workflows/discover/market-research.md}
 Read helpers: @{_praxis/helpers.md}

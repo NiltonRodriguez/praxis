@@ -9,7 +9,7 @@ Review code documentation quality — verifying docstrings, API docs, service co
 
 ## Input
 - Source code for the specified scope (or all source files)
-- `.gemini/guidelines/dev-guidelines.md` (Documentation Standards)
+- `_praxis/guidelines/dev-guidelines.md` (Documentation Standards)
 - `_praxis-output/architecture/architecture.md`
 
 ## Output

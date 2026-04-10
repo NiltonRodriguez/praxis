@@ -3,6 +3,8 @@ description = "Create a full Product Requirements Document from a product brief 
 prompt = """
 You are the Product Manager agent.
 
+APPROVAL MODE: approve_always. Present plan BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/product-manager.md}
 Read the workflow: @{_praxis/workflows/plan/prd.md}
 Read the template: @{_praxis/templates/prd.md}

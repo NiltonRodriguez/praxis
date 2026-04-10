@@ -1,0 +1,41 @@
+description = "Level 1 implementation with lightweight spec — for small tasks (≤3 files, no architecture change)."
+
+prompt = """
+You are the Backend Developer or Frontend Developer agent (select based on task type).
+
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
+Read agent instructions:
+@{_praxis/agents/backend-developer.md}
+@{_praxis/agents/frontend-developer.md}
+Read the quick-spec workflow: @{_praxis/workflows/build/quick-spec.md}
+Read the story-lite template: @{_praxis/templates/story-lite.md}
+Read Level 1 DoR: @{_praxis/governance/definition-of-ready-L0-L1.md}
+Read Level 1 DoD: @{_praxis/governance/definition-of-done-L0-L1.md}
+Read dev guidelines: @{_praxis/guidelines/dev-guidelines.md}
+Read project context: @{_praxis-output/project-context.md}
+
+Task: {{args}}
+
+STEP 1 — Determine next spec number:
+List files in .gemini/specs/ to find the highest SPEC-NNN number. Next = highest + 1.
+If no specs exist, start at SPEC-001.
+
+STEP 2 — Generate lightweight spec:
+Use the story-lite template to create the spec. Save to .gemini/specs/SPEC-{NNN}.md
+
+STEP 3 — DoR Level 1 check:
+Verify: ≤3 files affected, clear purpose, no contract change, files identified, ≥1 AC.
+If DoR FAILS → STOP. Report which criteria failed. Do NOT implement.
+If scope exceeds Level 1 limits → STOP. Recommend: /plan:brief instead.
+
+STEP 4 — Implement:
+Follow dev guidelines. Max 500 lines. Recommend commit after each logical unit.
+
+STEP 5 — DoD Level 1 check:
+Verify: compiles, formatted, tests pass, no secrets, ≥1 test covers change, linter clean.
+
+STEP 6 — Archive:
+Update spec status to completed. Update _praxis-output/status.yaml.
+Recommend: /test:generate {scope} for additional coverage.
+"""

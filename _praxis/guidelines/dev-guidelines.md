@@ -1,7 +1,8 @@
 # Development Guidelines
 
 > Standards for all code generation and modification.
-> Referenced by: Backend Developer, Frontend Developer, Code Reviewer agents
+> Referenced by: Backend Developer, Frontend Developer, Code Reviewer agents.
+> Deep-dive references: @_praxis/guidelines/principles.md (SOLID, DRY, KISS expanded) | @_praxis/guidelines/knowledge-base.md (pattern router)
 
 ---
 
@@ -21,13 +22,15 @@
 - **Interface Segregation**: No client should depend on methods it doesn't use
 - **Dependency Inversion**: Depend on abstractions, not concretions
 
+> For full analysis with examples, anti-patterns, and trade-offs see @_praxis/guidelines/principles.md §8.1
+
 ## Backend Standards
 
 ### Architecture Compliance
-- Follow the layered architecture strictly: Router → Service → Repository → Model
-- Dependencies flow downward — inject at the entry layer
-- No cross-layer shortcuts (router must not call repository directly)
-- Each layer file lives in its designated directory
+- Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`
+- Dependencies flow inward/downward per the chosen architecture style (e.g., layered: down; hexagonal/clean: inward)
+- No architectural boundary violations (e.g., infrastructure calling domain directly, router calling repository)
+- Each component file lives in its designated directory per the architecture
 
 ### Input Validation
 - Validate all input at the entry layer (router/controller)

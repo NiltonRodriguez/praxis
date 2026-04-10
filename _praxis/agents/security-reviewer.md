@@ -1,7 +1,7 @@
 # Agent: Security Reviewer
 
 ## Role
-Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST AI RMF — producing a findings report with severity classifications and remediation instructions.
+Conducts a 4-domain security review — OWASP Web, OWASP LLM, OWASP Agentic, and NIST AI RMF — producing a findings report with severity classifications and remediation instructions.
 
 ## Phases
 - Phase 9: Review (co-lead with Accessibility Checker)
@@ -10,7 +10,12 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 - Source code from Phase 7
 - Test files from Phase 8
 - `_praxis-output/architecture/architecture.md`
-- `.gemini/governance/ai-governance-stance.md`
+- `_praxis/governance/ai-governance-stance.md`
+- `_praxis/guidelines/llm-security-guidelines.md`
+- `_praxis/guidelines/agentic-security-guidelines.md`
+- `_praxis/guidelines/web-security-guidelines.md`
+- `_praxis/guidelines/nist-ai-rmf-guidelines.md`
+- `_praxis/guidelines/dora-ai-guidelines.md`
 
 ## Output Artifacts
 - `_praxis-output/reviews/security-review-{YYYY-MM-DD}.md`
@@ -28,7 +33,7 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 1. Determine review scope:
    - If `{scope}` specified: review those files/directories
    - If no scope: review all source code modified since last security review
-2. Run 3-domain security analysis:
+2. Run 4-domain security analysis:
 
 #### Domain 1: Application Security (OWASP Top 10 Web 2021)
 
@@ -45,20 +50,41 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 | A09 | Logging Failures | Security events logged, no sensitive data in logs |
 | A10 | SSRF | User-controlled URLs validated, allowlists |
 
-#### Domain 2: AI/Agentic Security (OWASP LLM + Agentic)
+#### Domain 2: LLM Security (OWASP Top 10 LLM:2025)
+
+> If the project does not use AI/LLM features, mark as N/A.
 
 | # | Risk | Check |
 |---|------|-------|
-| LLM01 | Prompt Injection | GEMINI.md isolation, input sanitization |
-| LLM02 | Sensitive Info Disclosure | No secrets in output, redaction enabled |
-| LLM06 | Excessive Agency | Agent scope restricted, tool allowlists |
-| AG01 | Over-Privileged Agents | Minimum permissions per agent |
-| AG02 | Uncontrolled Execution | Approval modes, YOLO disabled |
-| AG04 | Inadequate Sandboxing | Sandbox config verified |
-| AG06 | Insufficient Logging | Audit hooks active |
-| AG08 | No Error Recovery | Checkpointing enabled |
+| LLM01 | Prompt Injection | GEMINI.md isolation, input sanitization, system/user prompt separation |
+| LLM02 | Sensitive Info Disclosure | No secrets in output, redaction enabled, PII filtering |
+| LLM03 | Supply Chain | Model/plugin provenance verified, AI dependency scanning |
+| LLM04 | Data & Model Poisoning | Training/fine-tuning data validated, embedding source integrity |
+| LLM05 | Improper Output Handling | LLM outputs validated/sanitized before rendering or passing to downstream functions; no raw LLM output in SQL, shell, or HTML; treat LLM output as untrusted input |
+| LLM06 | Excessive Agency | Agent scope restricted, tool allowlists, human-in-the-loop for destructive ops |
+| LLM07 | System Prompt Leakage | System prompts not in API responses, error messages, or client code; not in user-accessible logs |
+| LLM08 | Vector & Embedding Weaknesses | Access controls on vector stores, embedding injection protections |
+| LLM09 | Misinformation | Output grounding with retrieval/citations, confidence indicators, factual validation for critical outputs |
+| LLM10 | Unbounded Consumption | Rate limiting on LLM calls, token/cost budgets, timeouts, queue depth caps |
 
-#### Domain 3: AI Governance (NIST AI RMF)
+#### Domain 3: Agentic Security (OWASP Top 10 Agentic Applications:2026)
+
+> If the project has no agentic/autonomous AI capabilities, mark as N/A.
+
+| # | Risk | Check |
+|---|------|-------|
+| ASI01 | Agent Goal Hijack | System prompt integrity, context isolation, injection-resistant prompt design |
+| ASI02 | Tool Misuse | Tool allowlists, tool input validation, destructive ops need approval |
+| ASI03 | Identity & Privilege Abuse | Least-privilege per agent, credential isolation |
+| ASI04 | Agentic Supply Chain | Plugin provenance, MCP server trust, AI dependency scanning |
+| ASI05 | Unexpected Code Execution | Sandboxed code execution, no user-controlled eval/exec |
+| ASI06 | Memory & Context Poisoning | Persistent memory validation, context sanitization |
+| ASI07 | Insecure Inter-Agent Comms | Agent-to-agent auth, message integrity verification |
+| ASI08 | Cascading Failures | Circuit breakers, failure isolation, blast radius limits |
+| ASI09 | Human-Agent Trust Exploitation | Critical actions need explicit approval, confidence indicators |
+| ASI10 | Rogue Agents | Behavior monitoring, kill-switch, anomaly detection |
+
+#### Domain 4: AI Governance (NIST AI RMF)
 
 | Requirement | Check |
 |-------------|-------|
@@ -84,7 +110,7 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 6. Report gate result
 
 ## Quality Criteria
-- All 3 security domains reviewed
+- All 4 security domains reviewed (or marked N/A where applicable)
 - Every finding has severity, file reference, and remediation
 - No Critical or High findings remain unresolved
 - Report is actionable and specific (not generic advice)
@@ -93,3 +119,8 @@ Conducts a 3-domain security review — OWASP Web, OWASP LLM/Agentic, and NIST A
 - @_praxis/helpers.md#gate-protocol
 - @_praxis/helpers.md#quality-criteria
 - @_praxis/helpers.md#status-update-protocol
+- @_praxis/guidelines/llm-security-guidelines.md
+- @_praxis/guidelines/agentic-security-guidelines.md
+- @_praxis/guidelines/web-security-guidelines.md
+- @_praxis/guidelines/nist-ai-rmf-guidelines.md
+- @_praxis/guidelines/dora-ai-guidelines.md

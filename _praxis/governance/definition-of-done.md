@@ -12,7 +12,7 @@
 - [ ] Linter passes with zero errors (Ruff / ESLint)
 - [ ] Type checker passes (MyPy / tsc — strict mode)
 - [ ] Cyclomatic complexity ≤10 per function (Radon / ESLint)
-- [ ] Architecture pattern followed — no layer bypassing
+- [ ] Architecture pattern followed — no boundary violations per architecture.md
 - [ ] Input validation at entry layer (router/controller)
 - [ ] Parameterized queries — no string concatenation for SQL/NoSQL
 - [ ] No hardcoded secrets, URLs, or configuration values
@@ -35,6 +35,10 @@
 - [ ] No secrets in code or configuration files
 - [ ] Authentication/authorization verified for all endpoints
 - [ ] Input sanitization at all entry points
+- [ ] *(If AI/LLM feature)* LLM outputs validated/sanitized before rendering or downstream use (LLM05)
+- [ ] *(If AI/LLM feature)* System prompts not exposed in API responses, errors, or client code (LLM07)
+- [ ] *(If AI/LLM feature)* Rate limiting and token budgets on LLM API calls (LLM10)
+- [ ] *(If AI/LLM feature)* AI-generated content marked with confidence indicators or disclaimers (LLM09)
 
 ## Accessibility
 
@@ -61,6 +65,15 @@
 - [ ] Each logical layer committed separately
 - [ ] No merge conflicts with target branch
 - [ ] Checkpoint created at phase gate completion
+
+## Efficiency & Sustainability
+
+- [ ] No unbounded queries — all data access uses pagination or explicit limits
+- [ ] Caching strategy defined for repeated reads (in-memory, CDN, or HTTP cache headers)
+- [ ] No polling where event-driven alternatives exist (webhooks, SSE, pub/sub)
+- [ ] No O(n²+) algorithms on user-scaled data without documented justification
+- [ ] Async processing preferred where the caller does not need an immediate response
+- [ ] No idle resource retention — connections, threads, and containers released when unused
 
 ## Traceability
 

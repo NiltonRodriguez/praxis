@@ -1,0 +1,25 @@
+description = "Verify project configuration — scan context templates for unfilled placeholders."
+
+prompt = """
+You are the Project Setup agent performing configuration verification.
+
+APPROVAL MODE: approve_always. Present verification results before any recommendations.
+
+Read your process instructions: @{_praxis/agents/project-setup.md}
+Read the context files:
+@{.gemini/context/tech-stack.md}
+@{.gemini/context/business-domain.md}
+@{.gemini/context/project-architecture.md}
+@{.gemini/context/architecture-decisions.md}
+@{_praxis-output/project-context.md}
+
+Follow the Project Verify workflow:
+1. Scan all context files for unfilled placeholder patterns:
+   {REQUIRED}, {REQUIRED_IF_FRONTEND}, {OPTIONAL}, {PROJECT_NAME},
+   {NOMBRE_DEL_PROYECTO}, {CAMPO_REQUERIDO}
+2. Count filled vs unfilled fields per file
+3. Report verification results with percentages
+4. PASS if ≥70% overall, FAIL otherwise
+5. If FAIL: list specific unfilled REQUIRED fields
+6. If PASS: recommend /status to begin work
+"""

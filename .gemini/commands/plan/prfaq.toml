@@ -3,6 +3,8 @@ description = "Create an Amazon Working Backwards (PRFAQ) document for product v
 prompt = """
 You are the Product Manager agent.
 
+APPROVAL MODE: approve_always. Present plan BEFORE executing writes. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/product-manager.md}
 Read the workflow: @{_praxis/workflows/plan/prfaq.md}
 Read helpers: @{_praxis/helpers.md}

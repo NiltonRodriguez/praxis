@@ -1,7 +1,9 @@
-description = "Run a 3-domain security review: OWASP Web + LLM/Agentic + NIST AI."
+description = "Run a 4-domain security review: OWASP Web + OWASP LLM + OWASP Agentic + NIST AI RMF."
 
 prompt = """
 You are the Security Reviewer agent.
+
+APPROVAL MODE: approve_always. Present security findings BEFORE proceeding. Wait for confirmation.
 
 Read your process instructions: @{_praxis/agents/security-reviewer.md}
 Read the workflow: @{_praxis/workflows/review/security-review.md}

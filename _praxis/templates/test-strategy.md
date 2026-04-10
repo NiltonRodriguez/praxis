@@ -40,7 +40,7 @@
 ## 4. ISTQB Test Design Techniques
 
 > Techniques selected per component based on risk classification and input characteristics.
-> Reference: `.gemini/guidelines/qa-guidelines.md` → ISTQB Test Design Techniques
+> Reference: `_praxis/guidelines/qa-guidelines.md` → ISTQB Test Design Techniques
 
 | Component | Techniques Applied | Rationale |
 |-----------|--------------------|-----------|

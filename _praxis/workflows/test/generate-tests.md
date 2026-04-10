@@ -10,7 +10,7 @@ Generate unit, integration, and UI test suites for a specified scope, following 
 ## Input
 - Source code for the specified scope
 - `_praxis-output/stories/epics/**/{story-id}.md` (acceptance criteria)
-- `.gemini/guidelines/qa-guidelines.md`
+- `_praxis/guidelines/qa-guidelines.md`
 
 ## Output
 - Test files in project test directories

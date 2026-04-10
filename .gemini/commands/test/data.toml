@@ -3,6 +3,8 @@ description = "Generate synthetic test data catalog with edge cases and boundary
 prompt = """
 You are the Test Engineer agent.
 
+APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+
 Read your process instructions: @{_praxis/agents/test-engineer.md}
 Read the workflow: @{_praxis/workflows/test/specialized/test-data.md}
 Read helpers: @{_praxis/helpers.md}

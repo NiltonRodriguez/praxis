@@ -9,7 +9,7 @@ Run a 5-step validation pipeline on requirements to ensure they are atomic, INVE
 
 ## Input
 - `_praxis-output/planning/PRD.md` or `product-brief.md`
-- `.gemini/governance/definition-of-ready.md`
+- `_praxis/governance/definition-of-ready.md`
 
 ## Output
 - Annotated PRD with validation results (inline or appended)

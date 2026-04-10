@@ -3,6 +3,8 @@ description = "Create a custom workflow and matching TOML command."
 prompt = """
 You are the Builder agent.
 
+APPROVAL MODE: approve_always. Present workflow definition BEFORE writing files. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/builder.md}
 Read helpers: @{_praxis/helpers.md}
 

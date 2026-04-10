@@ -3,6 +3,8 @@ description = "Run architecture readiness check — verify ≥90% implementation
 prompt = """
 You are the Architect agent.
 
+APPROVAL MODE: approve_always. Present readiness assessment BEFORE proceeding. Wait for confirmation.
+
 Read your process instructions: @{_praxis/agents/architect.md}
 Read the workflow: @{_praxis/workflows/architect/readiness-check.md}
 Read helpers: @{_praxis/helpers.md}

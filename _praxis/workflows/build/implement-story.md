@@ -18,13 +18,20 @@ Implement a specific story by generating production code layer by layer, followi
 
 ## Steps
 
+### 0. Run Full Test Suite Baseline
+
+Before making any changes, run the full project test suite:
+- All tests must pass **before** coding begins
+- If any tests fail before your change: STOP. Report pre-existing failures. Do NOT proceed — you cannot build on broken ground.
+- Record baseline: `{total_tests} tests, {pass_count} passing`
+
 ### 1. Read Story
 - Read the story file for requirements and acceptance criteria
 - Identify if this is a backend story, frontend story, or full-stack story
 
 ### 2. Read Architecture
 - Identify the components affected by this story
-- Understand the layered architecture to follow
+- Understand the project's architecture to follow (from `_praxis-output/architecture/architecture.md`)
 - Note any patterns or conventions specific to the affected area
 
 ### 3. Select Agent
@@ -32,9 +39,13 @@ Implement a specific story by generating production code layer by layer, followi
 - Frontend story → Frontend Developer agent process
 - Full-stack → Backend first, then Frontend
 
-### 4. Implement Layer by Layer
+### 4. Implement Component by Component
 
-**Backend order**:
+Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`. Start from the innermost/core components and work outward.
+
+**Common implementation orders by architecture style**:
+
+**Layered** (default for simple projects):
 ```
 Layer 1: Model/Entity        → Data structure
 Layer 2: Repository/DAO      → Data access
@@ -42,7 +53,15 @@ Layer 3: Service             → Business logic
 Layer 4: Router/Controller   → API endpoint + validation
 ```
 
-**Frontend order**:
+**Hexagonal / Clean Architecture**:
+```
+Layer 1: Domain Model        → Entities, Value Objects, Aggregates
+Layer 2: Ports (interfaces)  → Input/output contracts
+Layer 3: Use Cases           → Application logic
+Layer 4: Adapters            → REST controllers, DB repositories, external services
+```
+
+**Frontend** (adapt to project’s frontend architecture):
 ```
 Layer 1: Service             → API communication
 Layer 2: Hook                → State + side effects
@@ -75,6 +94,9 @@ For each layer:
 - Architecture pattern followed: YES/NO
 - Input validation at entry layer: YES/NO
 - No hardcoded secrets: YES/NO
+- **Full project test suite passes: YES/NO** ← BLOCKING
+
+> **Full test suite**: Run ALL project tests (not just affected scope). Compare against Step 0 baseline. Every test that passed before must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
 
 ### 8. Recommend Next Step
 - `/test:generate {scope}` — to generate tests for the implementation
