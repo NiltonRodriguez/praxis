@@ -37,17 +37,11 @@ graph TB
         mcp["MCP Integration<br/>Jira<br/>Sonar<br/>GitHub"]
     end
 
-    subgraph gates["Quality Gates (Gemini Checkpoints)"]
-        gate1["Gate 1: Discover<br/>Problem articulated"]
-        gate2["Gate 2: Plan<br/>FRs have criteria"]
-        gate3["Gate 3: Validate<br/>INVEST compliant"]
-        gate4["Gate 4: Architect<br/>Readiness ≥90%"]
-        gate5["Gate 5: Design<br/>WCAG coverage"]
-        gate6["Gate 6: Stories<br/>AI Specs complete"]
-        gate7["Gate 7: Build<br/>Pre-commit passes"]
-        gate8["Gate 8: Test<br/>Coverage ≥80%"]
-        gate9["Gate 9: Review<br/>0 Critical/High"]
-        gate10["Gate 10: Retro<br/>Actions assigned"]
+    subgraph gates["Quality Gates: Per-Story to Collective"]
+        gate7["Gate 7 (Per Story)<br/>━━━━━━━━━<br/>Step 0: Full test<br/>suite baseline<br/>→ Build<br/>→ Gate 7 checks:<br/>  • Full test suite PASSES<br/>  • Pre-commit GREEN<br/>  • ≤500 lines<br/>  • No secrets<br/>← BLOCKING"]
+        gate8["Gate 8 (Collective)<br/>━━━━━━━━━<br/>After all stories:<br/>• ≥80% line coverage<br/>• ≥70% branch coverage<br/>• All tests pass<br/>+ Performance tests<br/>+ Contract tests"]
+        gate9["Gate 9 (Collective)<br/>━━━━━━━━━<br/>4-Domain Review:<br/>• Security: 0 Crit/High<br/>• Accessibility: 0 A/AA<br/>• Documentation: complete<br/>• Efficiency: findings<br/>  (green_enforcement<br/>   controls severity)"]
+        gate_baseline["Step 0: Test Baseline<br/>━━━━━━━━━<br/>Before ANY code<br/>changes per story:<br/>• Run full test suite<br/>• Record baseline count<br/>• Any failure: STOP<br/>← Foundation check"]
     end
 
     subgraph artifacts["Artifact Chain — Phase Outputs"]
@@ -64,14 +58,19 @@ graph TB
     end
 
     subgraph state["State Management"]
-        status["status.yaml<br/>Project level<br/>Phase status<br/>Metrics tracking"]
-        audit["Audit logs<br/>Decision trail<br/>Secret redaction"]
+        status["status.yaml<br/>Project level<br/>Current tier/phase<br/>Gate results<br/>Metrics: velocity,<br/>coverage, findings"]
+        audit["Audit logs<br/>Decision trail<br/>Secret redaction<br/>Reproducibility"]
     end
 
-    subgraph green["Green by Design"]
-        green_mech["Structural Mechanisms<br/>Batch limits (500 lines)<br/>JIT loading<br/>Artifact chain<br/>Phase skipping"]
-        green_dim["Efficiency Review<br/>6th Code Review dimension<br/>Unbounded queries<br/>Caching · Polling · O(n²+)"]
-        green_cfg["config.yaml<br/>green_enforcement:<br/>enforce | advise"]
+    subgraph blast_radius_gemini["Blast Radius Tracking"]
+        br_story["Every story at L2+: Blast Radius<br/>• Affected dependencies<br/>• Dependents table<br/>• Mitigation strategy"]
+        br_code_review["Code Reviewer verifies<br/>no undocumented<br/>cross-module impact<br/>(part of Gate 9)"]
+    end
+
+    subgraph green["Green by Design (Structural + Enforcement)"]
+        green_mech["Structural Mechanisms<br/>• Batch limits (500 lines)<br/>  → no runaway codegen<br/>• JIT loading (KB)<br/>  → efficient context<br/>• Artifact chain<br/>  → no redundancy<br/>• Phase skipping<br/>  → skip unnecessary work"]
+        green_dim["Efficiency Review<br/>(6th Code Review Dimension)<br/>• Unbounded queries<br/>• Missing pagination/caching<br/>• Polling vs events<br/>• O(n²+) algorithms<br/>• Async patterns<br/>• Idle resources"]
+        green_cfg["config.yaml<br/>green_enforcement:<br/>  enforce (blocking)<br/>    → greenfield<br/>  advise (advisory)<br/>    → brownfield<br/>← Tier-configurable"]
     end
 
     subgraph agents["16 Specialized Agents"]
@@ -93,19 +92,28 @@ graph TB
     governance -->|Executes via| infra
     infra -->|Creates| checkpoint
     checkpoint -->|Maps to| gates
-    gates -->|Produces via agents| agents
+    gates -->|Per-story: Step 0| gate_baseline
+    gate_baseline -->|→ Build| gate7
+    gate7 -->|all stories| gate8
+    gate8 -->|then| gate9
+    gate9 -->|Produces via agents| agents
     agents -->|Generate| artifacts
     artifacts -->|Tracked in| state
+    artifacts -->|Integrity verified| blast_radius_gemini
     infra -->|Logs to| audit
 
     green_mech -->|Embedded in| gemini_cli
-    green_dim -->|Part of| review
-    green_cfg -->|Controls| governance
+    green_dim -->|Part of GATE 9 Review| gate9
+    green_cfg -->|Controls severity| green_dim
+    green_mech -->|+ Blast radius| blast_radius_gemini
 
-    style gemini fill:#4285F4,stroke:#1967D2,color:#fff
+    style gemini fill:#4285F4,stroke:#1967D2,stroke-width:2px,color:#fff
     style toml fill:#EA4335,stroke:#C5221F,color:#fff
     style context fill:#FBBC04,stroke:#F57F17,color:#000
-    style governance fill:#34A853,stroke:#1B5E20,color:#fff
+    style governance fill:#34A853,stroke:#1B5E20,stroke-width:2px,color:#fff
     style infra fill:#9C27B0,stroke:#6A1B9A,color:#fff
-    style gates fill:#FF6D00,stroke:#E65100,color:#fff
+    style gates fill:#FF6D00,stroke:#E65100,stroke-width:2px,color:#fff
+    style blast_radius_gemini fill:#FF6D00,stroke:#E65100,stroke-width:2px,color:#fff
     style agents fill:#00BCD4,stroke:#006064,color:#fff
+    style state fill:#455A64,stroke:#263238,color:#fff
+    style green fill:#4CAF50,stroke:#1B5E20,stroke-width:2px,color:#fff
