@@ -2126,9 +2126,10 @@ graph TD
 | **Command** | `/build:story STORY-001` (per story) |
 | **Approval Mode** | `auto_edit` — fast iteration bounded by batch limits |
 | **Context Loaded** | Story file (AI Impl Specs) + `architecture.md` (JIT) + layer-specific `GEMINI.md` |
-| **Process** | (1) Read story + AI Impl Specs → (2) Implement layer-by-layer per architecture → (3) Per-layer commit → (4) Gate 7 check after each story |
+| **Process** | **(0) Run full project test suite baseline** — record passing count; if any test fails before coding, STOP and report pre-existing failure → (1) Read story + AI Impl Specs → (2) Implement layer-by-layer per architecture → (3) Per-layer commit → (4) Gate 7 check after each story |
+| **Blast Radius** | Each story documents affected dependencies in the story template. Code Reviewer verifies no undocumented impact. At L2+ the full Blast Radius section (dependents table + mitigation) is required. |
 | **Output** | Source code (≤500 lines per story) |
-| **Gate 7 Criteria** | Full check: compile, format, lint, type check, CC ≤10, input validation, parameterized queries, no secrets, ≤500 lines, **full project test suite passes** |
+| **Gate 7 Criteria** | Full check: compile, format, lint, type check, CC ≤10, input validation, parameterized queries, no secrets, ≤500 lines, **full project test suite passes** (compared against Step 0 baseline — any regression is BLOCKING) |
 
 ##### Step 7: TEST
 
@@ -2149,7 +2150,7 @@ graph TD
 | **Commands** | `/review:security` → `/review:accessibility` → `/review:docs` |
 | **Approval Mode** | `approve_always` — review findings presented to human |
 | **Context Loaded** | Source code + all 4 security domain guidelines (JIT) + WCAG checklist |
-| **Process** | (1) Security: 4-domain scan (OWASP Web + LLM + Agentic + NIST) → (2) Accessibility: WCAG 2.2 AA verification → (3) Documentation: completeness audit → (4) Efficiency: unbounded queries, missing caching, polling vs events, O(n²+), idle resources |
+| **Process** | (1) Security: 4-domain scan (OWASP Web + LLM + Agentic + NIST) → (2) Accessibility: WCAG 2.2 AA verification → (3) Documentation: completeness audit → (4) Efficiency: unbounded queries, missing caching, polling vs events, O(n²+), idle resources. Severity controlled by `config.yaml → green_enforcement`: `enforce` = High severity (blocking), `advise` = Medium severity (advisory). |
 | **Output** | `security-review-{date}.md`, `accessibility-review-{date}.md`, `doc-review-{date}.md` |
 | **Gate 9 Criteria** | 0 Critical/High security findings, 0 A/AA accessibility violations, documentation complete |
 
@@ -2664,6 +2665,16 @@ Same as Tier 2 for Build (7), Test (8), and Review (9), with additions:
 | **Review** | All 4 security domains always checked | `/review:security`, `/review:accessibility`, `/review:docs` |
 | **Retro** | Sprint retrospective mandatory | `/retro:run` |
 
+**Inherited quality mechanisms (from Tier 2):**
+- **Step 0 Test Baseline**: Every story begins with a full project test suite run before any code changes. Pre-existing failures BLOCK the build.
+- **Gate 7 per story**: Each story independently passes Gate 7 (9 checks including full test suite vs. baseline). No story proceeds until Gate 7 passes.
+- **Gate 8 collective**: After all sprint stories — ≥80% line / ≥70% branch coverage, all tests pass.
+- **Gate 9 full 4-domain**: Security + Accessibility + Documentation + Efficiency — 0 Critical/High.
+- **Blast Radius**: Each story documents affected dependencies; Code Reviewer verifies no undocumented impact (full Blast Radius section at L2+).
+- **green_enforcement**: `config.yaml → green_enforcement` controls efficiency finding severity — `enforce` (blocking) or `advise` (advisory).
+
+**Per-story gate sequence**: Story 1 → Gate 7 ✓ → Story 2 → Gate 7 ✓ → … → Story N → Gate 7 ✓ → Gate 8 (collective) → Gate 9 (collective) → Retro.
+
 **Retro** (new at Tier 3):
 | Aspect | Detail |
 |--------|--------|
@@ -3044,13 +3055,17 @@ graph TD
   │                    SPRINT CYCLE                      │
   │                                                      │
   │  PHASE 6: STORIES ──→ PHASE 7: BUILD                │
-  │  /stories:breakdown     /build:story {id} ×N         │
-  │  /stories:sprint        Cross-service implementation  │
+  │  /stories:breakdown     Per story:                   │
+  │  /stories:sprint         Step 0: TEST BASELINE       │
+  │                          /build:story {id}           │
+  │                          GATE 7 (9 checks + tests)   │
+  │                         Repeat per story...          │
   │                                                      │
   │  PHASE 8: TEST ──→ PHASE 9: REVIEW                  │
   │  /test:generate      /review:security                │
   │  /test:performance   /review:accessibility           │
   │  Contract tests      /review:docs                    │
+  │  GATE 8 (coverage)  GATE 9 (0 Crit/High + green)   │
   │                                                      │
   │  PHASE 10: RETRO                                     │
   │  /retro:run                                          │
@@ -3106,6 +3121,33 @@ Tier 4 extends Tier 3 with these **enterprise-specific additions**:
 | **Purpose** | Mid-sprint adjustment when metrics indicate deviation |
 | **Process** | (1) Review sprint progress vs. plan → (2) Identify blockers → (3) Adjust scope/velocity → (4) Re-prioritize remaining stories |
 | **When** | Mid-sprint when burndown indicates risk |
+
+##### Inherited Quality Mechanisms (All from Tier 2 + Tier 3)
+
+Tier 4, as the highest tier, enforces **all** quality mechanisms at maximum strictness:
+
+| Mechanism | Detail | Source |
+|-----------|--------|--------|
+| **Step 0 Test Baseline** | Every story begins with a full project test suite run. Pre-existing failures BLOCK the build. Baseline count compared after Gate 7. | `implement-story.md` Step 0 |
+| **Gate 7 per story** | Each story independently passes 9 checks: compile, format, lint, type check, CC ≤10, ≤500 lines, architecture, input validation, no secrets, **full project test suite passes** (any regression vs. baseline is BLOCKING). | `implement-story.md` Step 7 |
+| **Gate 8 collective** | After all sprint stories: ≥80% line / ≥70% branch coverage, all tests pass, edge cases covered. | Gate 8 |
+| **Gate 9 full 4-domain** | Security (OWASP Web + LLM + Agentic + NIST), Accessibility (WCAG 2.2 AA), Documentation, Efficiency — 0 Critical/High. | Gate 9 |
+| **Blast Radius** | Every story at L2+ includes a Blast Radius section with dependents table + mitigation. Code Reviewer verifies no undocumented impact across services. Enterprise scope makes this critical — cross-service blast radius is tracked. | `story.md` template, Code Reviewer |
+| **green_enforcement** | `config.yaml → green_enforcement`: `enforce` = High severity (blocking, for greenfield), `advise` = Medium severity (advisory, for brownfield). Controls efficiency findings in Gate 9 and Code Review dimension 6. | `config.yaml`, Code Reviewer |
+
+##### Per-Story Gate Sequence Within Each Sprint (Tier 4)
+
+```
+Sprint N:
+  Story-A → Step 0 (baseline) → Build → Gate 7 (9 checks + full test suite) ✓
+  Story-B → Step 0 (baseline) → Build → Gate 7 (9 checks + full test suite) ✓
+  ...
+  All stories built → Gate 8 (≥80%/70% coverage, all pass) ✓
+  → /test:performance (load + benchmark) ✓
+  → Contract tests (if multi-service) ✓
+  Gate 8 passed → Gate 9 (4-domain review) ✓
+  Gate 9 passed → Course Correction (if more sprints) OR Retro (if final)
+```
 
 #### 2.4.3 Execution Guide
 
