@@ -65,13 +65,14 @@ Verify against `definition-of-ready-L0-L1.md` Level 1 criteria:
 Verify against `definition-of-done-L0-L1.md` Level 1 criteria:
 - Code compiles
 - Formatter passes
-- Existing tests pass
+- **Full project test suite passes** (all existing tests still pass — not just affected scope)
 - No hardcoded secrets
 - At least 1 test covers the change
 - Linter clean
 - Input validated/sanitized — parameterized queries, no eval/exec with user data
 - No sensitive data in error messages or logs
 - *(If AI feature)* LLM outputs validated before rendering or downstream use
+- Efficient patterns used (no polling where events available; caching for repeated reads)
 - Spec archived (status: completed)
 
 **If DoD FAILS** → Report specific failures with remediation instructions.

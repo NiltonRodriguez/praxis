@@ -12,6 +12,8 @@ Plans test strategy and generates comprehensive test suites — unit, integratio
 - `_praxis-output/architecture/architecture.md`
 - `tests/GEMINI.md` (JIT — auto-loaded when editing test files)
 - `_praxis/guidelines/qa-guidelines.md`
+- `_praxis/governance/definition-of-done-L0-L1.md` (L0-L1 tasks)
+- `_praxis/governance/definition-of-done.md` (L2+ tasks)
 
 ## Output Artifacts
 - Test files in project test directories
@@ -64,9 +66,11 @@ Plans test strategy and generates comprehensive test suites — unit, integratio
    - **ISTQB techniques**: State Transition for multi-step forms, Use Case Testing for user flows
 
 5. Run Gate 8 check:
-   - All tests pass: YES/NO
+   - Full project test suite passes (existing + new): YES/NO
    - Line coverage ≥80%: YES/NO
    - Branch coverage ≥70%: YES/NO
+
+> **Full project test suite**: This means the ENTIRE project test suite — not just tests for the current scope. Every test that existed before this story must still pass. Any newly-failing test indicates a regression that must be resolved before Gate 8 can pass.
 6. Report gate result and recommend `/review:security` or `/review:accessibility`
 
 ### Workflow: Gherkin Scenarios (`/test:gherkin {feature}`)

@@ -431,27 +431,29 @@ A requirement or story is "Ready" when it passes verification. DoR scales with l
 
 A story is "Done" when ALL criteria are met. DoD scales with level:
 
-**Level 0 — Micro (6 criteria):**
+**Level 0 — Micro (7 criteria):**
 - [ ] Compiles
 - [ ] Formatted
-- [ ] Tests pass (existing)
+- [ ] **Full project test suite passes** (all existing tests still pass)
 - [ ] No secrets
 - [ ] Input safe (validated/sanitized)
 - [ ] No sensitive data in logs
+- [ ] No unbounded queries
 
-**Level 1 — Small (10 criteria):**
+**Level 1 — Small (11 criteria):**
 - [ ] Compiles
 - [ ] Formatted
-- [ ] Tests pass (existing)
+- [ ] **Full project test suite passes** (all existing tests still pass)
 - [ ] No secrets
 - [ ] Coverage: ≥1 test covers change
 - [ ] Linter clean (zero errors)
 - [ ] Input safe (parameterized queries, no eval)
 - [ ] No sensitive data in logs
 - [ ] [if AI] LLM output safe (validated before rendering/downstream)
+- [ ] Efficient patterns (no polling where events available; caching for repeated reads)
 - [ ] Spec file marked `status: completed`
 
-**Levels 2+ (Full DoD — 9 categories, 40+ criteria):**
+**Levels 2+ (Full DoD — 8 categories, ~50 criteria):**
 
 | Category | Key Criteria |
 |----------|-------------|
@@ -632,7 +634,7 @@ graph TD
                       ▼
               ┌───────────────────┐
               │   DoD L0 Check    │
-              │ (6 criteria)      │
+              │ (7 criteria)      │
               └───────┬───────────┘
                       ▼
               ┌───────────────────┐
@@ -682,6 +684,7 @@ graph TD
 | Input safety | Input validated/sanitized at entry points | Add validation |
 | Logging | No sensitive data (PII, credentials) in log statements | Scrub log output |
 | Complexity | Cyclomatic complexity ≤10 per function | Refactor complex functions |
+| **Full test suite** | **Full project test suite passes** | **Fix regressions before proceeding** |
 
 ##### Step 2: TEST
 
@@ -691,7 +694,7 @@ graph TD
 |--------|--------|
 | **Agent** | Test Engineer (often implicit — the build agent runs existing tests) |
 | **Input** | Modified source file, existing test suite |
-| **Process** | (1) Run the full existing test suite → (2) Verify all tests pass → (3) Confirm no regressions introduced |
+| **Process** | (1) Run the **full project test suite** → (2) Verify all tests pass → (3) Confirm no regressions introduced |
 | **Output** | Test execution results (all passing) |
 | **Note** | Tier 0 does NOT require writing new tests — only verifying existing tests still pass. If the bug exposed a gap in test coverage, the developer may optionally add a regression test, but this is not mandatory at Tier 0. |
 
@@ -701,21 +704,22 @@ graph TD
 
 | Check | Pass Condition | On Failure |
 |-------|---------------|------------|
-| Test results | All existing tests pass | Fix regressions in the code change |
+| Full project test suite | All existing tests pass (entire project, not just affected scope) | Fix regressions in the code change |
 | Regressions | No previously-passing test now fails | Investigate and fix |
 
 ##### DoD Level 0 Check
 
-**Purpose**: Final confirmation that all 6 Done criteria are met before the task is considered complete.
+**Purpose**: Final confirmation that all 7 Done criteria are met before the task is considered complete.
 
 | # | Criterion | Verification |
 |---|-----------|-------------|
 | 1 | Compiles | Build/interpret succeeds |
 | 2 | Formatted | Formatter reports no changes needed |
-| 3 | Tests pass | All existing tests green |
+| 3 | Full test suite passes | All existing tests green (full project suite) |
 | 4 | No secrets | No credentials in diff |
 | 5 | Input safe | Entry-point validation present |
 | 6 | No sensitive logs | No PII/credentials in log statements |
+| 7 | No unbounded queries | All data access bounded (LIMIT, pagination, or equivalent) |
 
 #### 2.0.3 Execution Guide
 
@@ -742,10 +746,10 @@ graph TD
 |------|-------------|-----------------|----------|
 | DoR check | Agent confirms task is Tier 0 scope | Agent reports "Level 0 confirmed" or escalates | Seconds |
 | Build | Agent reads file, applies fix | Code changes shown for review | 1–3 minutes |
-| Gate 7 | Agent runs automated checks | Checklist output (PASS/FAIL per criterion) | Seconds |
-| Test | Existing tests execute | Test results output | Depends on test suite |
-| Gate 8 | Agent confirms all tests pass | "All N tests passed" or failure details | Seconds |
-| DoD | Agent confirms 6/6 criteria met | Completion summary | Seconds |
+| Gate 7 | Agent runs automated checks + full test suite | Checklist output (PASS/FAIL per criterion) | Seconds |
+| Test | Full project test suite executes | Test results output | Depends on test suite |
+| Gate 8 | Agent confirms full project test suite passes | "All N tests passed" or failure details | Seconds |
+| DoD | Agent confirms 7/7 criteria met | Completion summary | Seconds |
 | Commit | Agent commits with conventional format | `fix(scope): description` | Seconds |
 
 ##### How to Continue After Completion
@@ -867,7 +871,7 @@ Have the agent run the project's test command:
 
 A checklist the agent self-validates against. Can be:
 - Part of the system prompt (agent checks internally)
-- A separate validation prompt ("Verify these 6 criteria against your changes: ...")
+- A separate validation prompt ("Verify these 7 criteria against your changes: ...")
 - An automated script that checks compile status, formatter, test results
 
 ##### Example Adaptation: Claude (generic CLI)
@@ -963,7 +967,7 @@ graph TD
 
     Gate9 -->|FAIL| FixReview["Address findings → Retry"]
     FixReview --> Build
-    Gate9 -->|PASS| DoD{"DoD L1 Check<br/>10 criteria"}
+    Gate9 -->|PASS| DoD{"DoD L1 Check<br/>11 criteria"}
 
     DoD -->|PASS| Done(["✅ DONE<br/>Spec marked completed<br/>Commit + status update"])
 
@@ -1048,7 +1052,7 @@ graph TD
                  PASS │
                       ▼
               ┌───────────────────┐
-              │  DoD L1 (10 crit) │
+              │  DoD L1 (11 crit) │
               └───────┬───────────┘
                       ▼
               ┌───────────────────┐
@@ -1103,6 +1107,7 @@ graph TD
 | Secrets | No hardcoded credentials |
 | Batch limit | ≤500 lines of generated code |
 | Logging | No sensitive data in logs |
+| **Full test suite** | **Full project test suite passes (existing + new)** |
 
 ##### Step 3: TEST
 
@@ -1118,7 +1123,7 @@ graph TD
 
 | Check | Pass Condition |
 |-------|---------------|
-| Existing tests | All previously-passing tests still pass |
+| Full project test suite | All previously-passing tests still pass (entire project) |
 | New test | ≥1 test covers the change |
 | No regressions | No test that was passing now fails |
 
@@ -1142,20 +1147,21 @@ graph TD
 
 ##### DoD Level 1 Check
 
-All 10 criteria from the Level 1 Definition of Done must be satisfied:
+All 11 criteria from the Level 1 Definition of Done must be satisfied:
 
 | # | Criterion | Verification |
 |---|-----------|-------------|
 | 1 | Compiles | Build succeeds |
 | 2 | Formatted | Formatter reports clean |
-| 3 | Tests pass | All tests (existing + new) green |
+| 3 | Full test suite passes | All tests (existing + new) green — full project suite |
 | 4 | No secrets | No credentials in diff |
 | 5 | Coverage | ≥1 test covers change |
 | 6 | Linter clean | Zero linter errors |
 | 7 | Input safe | Parameterized queries, no eval, validated inputs |
 | 8 | No sensitive logs | No PII/credentials logged |
 | 9 | [if AI] LLM output safe | LLM outputs validated before rendering/downstream |
-| 10 | Spec completed | Spec file status set to `completed` |
+| 10 | Efficient patterns | No polling where events available; caching for repeated reads |
+| 11 | Spec completed | Spec file status set to `completed` |
 
 #### 2.1.3 Execution Guide
 
@@ -1189,7 +1195,7 @@ All 10 criteria from the Level 1 Definition of Done must be satisfied:
 | Gate 8 | Verifies test results | Seconds |
 | Code Review | Code Reviewer agent checks quality, outputs report | 2–5 min |
 | Gate 9 | Report reviewed for High-severity findings | Seconds |
-| DoD L1 | Final 10-criteria checklist verified | Seconds |
+| DoD L1 | Final 11-criteria checklist verified | Seconds |
 | Completion | Spec marked `status: completed`, `status.yaml` updated | Seconds |
 
 ##### How to Continue After Completion
@@ -1273,7 +1279,7 @@ Tier 1 adds **planning** and **code review** to Tier 0's build+test. The tool mu
   - A **linter + static analysis tool** run (automated, tool-agnostic)
   - A **separate tool** (e.g., SonarQube, CodeClimate)
 
-**6. DoD Check** → Same as Tier 0 but expanded to 10 criteria. Can be prompt-based or script-based.
+**6. DoD Check** → Same as Tier 0 but expanded to 11 criteria. Can be prompt-based or script-based.
 
 ##### Portability Pattern
 
@@ -1533,7 +1539,7 @@ graph TD
 | | **Frontend**: Service → Hook → Component → Page → Styles |
 | | (4) Per-layer: mini-check (SRP, input validation, error handling, no secrets) + commit → (5) Batch limit check (≤500 lines per story; if exceeded → split and continue next invocation) |
 | **Output** | Production source code |
-| **Gate 7** | Full check: compiles, formatter, linter (0 errors), type checker (strict), CC ≤10, ≤500 lines, architecture followed, input validation, no secrets |
+| **Gate 7** | Full check: compiles, formatter, linter (0 errors), type checker (strict), CC ≤10, ≤500 lines, architecture followed, input validation, no secrets, **full project test suite passes** |
 
 ##### Step 7: TEST
 
@@ -1543,7 +1549,7 @@ graph TD
 | **Input** | Source code, story acceptance criteria, QA guidelines |
 | **Process** | (1) Create test strategy (risk classification, technique selection per ISTQB) → (2) Generate unit tests (70% of test effort): happy path, edge cases (null/empty/boundary), error handling; AAA pattern → (3) Generate integration tests (20%): request/response validation, auth, persistence → (4) Generate UI tests (10%, if frontend): rendering, interactions, state changes → (5) Verify coverage targets |
 | **Output** | Test files in project test directories + coverage report |
-| **Gate 8** | ≥80% line coverage, ≥70% branch coverage, all tests pass, acceptance criteria covered |
+| **Gate 8** | ≥80% line coverage, ≥70% branch coverage, **full project test suite passes**, acceptance criteria covered |
 | **ISTQB Techniques** | High-risk: EP + BVA + Decision Table + ≥90% coverage; Medium: EP + BVA + ≥80%; Low: EP + ≥70% |
 
 ##### Step 8: REVIEW (Full Multi-Agent)
@@ -2426,7 +2432,7 @@ All 10 quality gates with their tier applicability, criteria, and checkpoint pro
 | 10 | Retro | Phase 10 | `praxis-gate-10-retro` | Retro created, metrics included, actions assigned | — | — | — | ✅ | ✅ |
 
 ¹ L1 uses product-brief (lite) instead of full PRD
-² L0 Gate 7 is the mini-check (6 criteria, no linter/type checker)
+² L0 Gate 7 is the mini-check (7 criteria including full test suite, no linter/type checker)
 ³ L0 Gate 8 only verifies existing tests pass (no coverage target)
 ⁴ L1 Gate 8 requires ≥1 new test (no formal coverage percentage)
 ⁵ L1 review is Code Review only (no security/accessibility/docs review)
@@ -2802,6 +2808,9 @@ Quick-reference DoR/DoD checklists per tier:
 | Compiles | ✅ | ✅ | ✅ |
 | Formatted | ✅ | ✅ | ✅ |
 | Tests pass (existing) | ✅ | ✅ | ✅ |
+
+> **"Tests pass"** at every level means the **full project test suite** — not just tests for the affected scope. Every test that existed before the change must still pass. This is enforced at Gate 7 (Build) and Gate 8 (Test) as a blocking check.
+
 | No secrets | ✅ | ✅ | ✅ |
 | Input safe | ✅ | ✅ | ✅ |
 | No sensitive logs | ✅ | ✅ | ✅ |

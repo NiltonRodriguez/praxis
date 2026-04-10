@@ -65,6 +65,10 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 | No boundary violations | No cross-boundary bypasses (e.g., entry point calling data access directly) |
 | Injection | Dependencies injected at the appropriate layer per architecture |
 | Scope | Files are in correct directories per architecture |
+| **API stability** | Public function signatures unchanged — or all callers updated if changed |
+| **Type contract stability** | Exported type interfaces unchanged — or all consumers updated if changed |
+| **Schema compatibility** | Database schema changes include migration + backward compatibility |
+| **Blast radius verified** | Changes do not affect files outside the story's declared scope without justification |
 
 #### Complexity Analysis
 

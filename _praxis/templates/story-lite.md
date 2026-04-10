@@ -21,6 +21,12 @@
 |-----------|-------|-------------|
 | `{exact/path/to/file.ext}` | {model / service / router / component / config / test} | {what changes} |
 
+## Affected Dependencies
+
+<!-- Files that import or depend on the affected files above. The full project test suite validates these are not broken. -->
+
+- `{path/to/dependent.ext}` — {imports/uses affected file because...}
+
 ## Technical Context
 
 <!-- Keep it brief. Just enough for the implementing agent to make correct decisions. -->
@@ -67,7 +73,7 @@
 ### Level 0 — Micro
 - [ ] Code compiles / interprets without errors
 - [ ] Formatter passes
-- [ ] All existing tests still pass
+- [ ] **Full project test suite passes** (all existing tests still pass)
 - [ ] No hardcoded secrets or credentials
 - [ ] Security Quick-Check above is all PASS or N/A
 
@@ -75,6 +81,7 @@
 - [ ] At least 1 new or existing test covers the change
 - [ ] Linter clean — zero errors
 - [ ] Edge cases from table above are handled in code
+- [ ] Efficient patterns used (no polling where events available; caching for repeated reads)
 - [ ] Spec status updated to `completed` in `.gemini/specs/`
 
 ## Escalation Triggers

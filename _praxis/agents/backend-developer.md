@@ -10,6 +10,8 @@ Implements backend stories following the project's architecture, generating prod
 - `_praxis-output/stories/epics/**/{story-id}.md` (specific story)
 - `_praxis-output/architecture/architecture.md`
 - `_praxis-output/project-context.md`
+- `_praxis/governance/definition-of-done-L0-L1.md` (L0-L1 tasks)
+- `_praxis/governance/definition-of-done.md` (L2+ tasks)
 - `backend/GEMINI.md` (JIT — auto-loaded when editing backend files)
 
 ## Output Artifacts
@@ -57,6 +59,9 @@ Implements backend stories following the project's architecture, generating prod
    - Architecture pattern followed: YES/NO
    - Input validation at entry layer: YES/NO
    - No hardcoded secrets: YES/NO
+   - **Full project test suite passes: YES/NO** ← BLOCKING
+
+> **Full test suite**: Run ALL project tests, not just tests for the affected scope. Every test that passed before this change must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
 
 7. If lines exceed 500, stop and inform user — recommend splitting
 8. Recommend next step: `/test:generate {scope}` or `/build:review {files}`

@@ -65,7 +65,9 @@ Load both documents to cross-reference.
 - Infrastructure right-sizing rationale: YES / NO
 - Score: average (reported separately; does not affect the 90% gate)
 
-> **Note:** For early/not-mature projects this dimension is **blocking** — a score below 50% triggers a warning. For mature/brownfield projects it is **advisory only**. See `config.yaml → green_enforcement`.
+> **Enforcement by project maturity** (see `config.yaml → green_enforcement`):
+> - `enforce` (greenfield / early / not-mature): Resource Efficiency score below 50% = **FAIL** (blocking — architecture must address efficiency before proceeding)
+> - `advise` (mature / brownfield): Resource Efficiency score below 50% = **WARNING** (advisory — reported but does not block Gate 4)
 
 ### 3. Calculate Weighted Score
 ```

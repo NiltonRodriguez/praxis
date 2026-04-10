@@ -480,27 +480,29 @@ A requirement or story is "Ready" when it passes verification. DoR scales with l
 
 A story is "Done" when ALL criteria are met. DoD scales with level:
 
-**Level 0 — Micro (6 criteria):**
+**Level 0 — Micro (7 criteria):**
 - [ ] Compiles
 - [ ] Formatted
-- [ ] Tests pass (existing)
+- [ ] **Full project test suite passes** (all existing tests still pass)
 - [ ] No secrets
 - [ ] Input safe (validated/sanitized)
 - [ ] No sensitive data in logs
+- [ ] No unbounded queries
 
-**Level 1 — Small (10 criteria):**
+**Level 1 — Small (11 criteria):**
 - [ ] Compiles
 - [ ] Formatted
-- [ ] Tests pass (existing)
+- [ ] **Full project test suite passes** (all existing tests still pass)
 - [ ] No secrets
 - [ ] Coverage: ≥1 test covers change
 - [ ] Linter clean (zero errors)
 - [ ] Input safe (parameterized queries, no eval)
 - [ ] No sensitive data in logs
 - [ ] [if AI] LLM output safe (validated before rendering/downstream)
+- [ ] Efficient patterns (no polling where events available; caching for repeated reads)
 - [ ] Spec file marked `status: completed`
 
-**Levels 2+ (Full DoD — 9 categories, 40+ criteria):**
+**Levels 2+ (Full DoD — 8 categories, ~50 criteria):**
 
 | Category | Key Criteria |
 |----------|-------------|
@@ -685,7 +687,7 @@ graph TD
                       ▼
               ┌───────────────────┐
               │   DoD L0 Check    │
-              │ (6 criteria)      │
+              │ (7 criteria)      │
               └───────┬───────────┘
                       ▼
               ┌───────────────────┐
@@ -739,6 +741,7 @@ graph TD
 | Input safety | Input validated/sanitized at entry points | Add validation |
 | Logging | No sensitive data (PII, credentials) in log statements | Scrub log output |
 | Complexity | Cyclomatic complexity ≤10 per function | Refactor complex functions |
+| **Full test suite** | **Full project test suite passes** | **Fix regressions before proceeding** |
 
 ##### Step 2: TEST
 
@@ -749,7 +752,7 @@ graph TD
 | **Agent** | Test Engineer (often implicit — the build agent runs existing tests) |
 | **Context Loaded** | `tests/GEMINI.md` (auto-loaded when working in tests/) |
 | **Input** | Modified source file, existing test suite |
-| **Process** | (1) Run the full existing test suite → (2) Verify all tests pass → (3) Confirm no regressions introduced |
+| **Process** | (1) Run the **full project test suite** → (2) Verify all tests pass → (3) Confirm no regressions introduced |
 | **Output** | Test execution results (all passing) |
 | **Note** | Tier 0 does NOT require writing new tests — only verifying existing tests still pass. If the bug exposed a gap in test coverage, the developer may optionally add a regression test, but this is not mandatory at Tier 0. |
 
@@ -759,21 +762,22 @@ graph TD
 
 | Check | Pass Condition | On Failure |
 |-------|---------------|------------|
-| Test results | All existing tests pass | Fix regressions in the code change |
+| Full project test suite | All existing tests pass (entire project, not just affected scope) | Fix regressions in the code change |
 | Regressions | No previously-passing test now fails | Investigate and fix |
 
 ##### DoD Level 0 Check
 
-**Purpose**: Final confirmation that all 6 Done criteria are met before the task is considered complete.
+**Purpose**: Final confirmation that all 7 Done criteria are met before the task is considered complete.
 
 | # | Criterion | Verification |
 |---|-----------|-------------|
 | 1 | Compiles | Build/interpret succeeds |
 | 2 | Formatted | Formatter reports no changes needed |
-| 3 | Tests pass | All existing tests green |
+| 3 | Full test suite passes | All existing tests green (full project suite) |
 | 4 | No secrets | No credentials in diff |
 | 5 | Input safe | Entry-point validation present |
 | 6 | No sensitive logs | No PII/credentials in log statements |
+| 7 | No unbounded queries | All data access bounded (LIMIT, pagination, or equivalent) |
 
 #### 2.0.3 Execution Guide
 
@@ -809,10 +813,10 @@ graph TD
 | Context load | GEMINI.md hierarchy loaded | `Reading GEMINI.md...` | Seconds |
 | DoR check | Agent confirms task is Tier 0 scope | Agent reports "Level 0 confirmed" or escalates | Seconds |
 | Build | Agent reads file, applies fix | Code changes shown in diff format; auto-approved via `auto_edit` | 1–3 minutes |
-| Gate 7 | Agent runs automated checks | Checklist output (PASS/FAIL per criterion) | Seconds |
-| Test | Existing tests execute | Terminal shows test runner output | Depends on suite |
-| Gate 8 | Agent confirms all tests pass | "All N tests passed" or failure details | Seconds |
-| DoD | Agent confirms 6/6 criteria met | Completion summary | Seconds |
+| Gate 7 | Agent runs automated checks + full test suite | Checklist output (PASS/FAIL per criterion) | Seconds |
+| Test | Full project test suite executes | Terminal shows test runner output | Depends on suite |
+| Gate 8 | Agent confirms full project test suite passes | "All N tests passed" or failure details | Seconds |
+| DoD | Agent confirms 7/7 criteria met | Completion summary | Seconds |
 | Commit | Agent commits with conventional format | `fix(scope): description` | Seconds |
 | Checkpoint | Git checkpoint created | `Checkpoint: praxis-gate-7-build` | Seconds |
 
@@ -935,7 +939,7 @@ WORKFLOW:
 
 6. COMMIT: fix({scope}): {description}
 
-7. Report DoD L0 status (6 criteria)
+7. Report DoD L0 status (7 criteria)
 """
 ```
 
@@ -1015,7 +1019,7 @@ $ gemini
 [Gemini] Running tests: python -m pytest tests/ -x
   ✓ 142 tests passed, 0 failed
 
-[Gemini] DoD L0: 6/6 criteria met
+[Gemini] DoD L0: 7/7 criteria met
 [Gemini] Committing: fix(auth): prevent null pointer on expired JWT token
 [Gemini] Checkpoint created: praxis-gate-7-build
 ```
@@ -1351,7 +1355,7 @@ graph TD
 
     Gate9 -->|FAIL| FixReview["Address findings → Retry"]
     FixReview --> Build
-    Gate9 -->|PASS| DoD{"DoD L1 Check<br/>10 criteria"}
+    Gate9 -->|PASS| DoD{"DoD L1 Check<br/>11 criteria"}
 
     DoD -->|PASS| Done(["✅ DONE<br/>Spec marked completed<br/>Checkpoint: praxis-gate-9-review"])
 
@@ -1434,7 +1438,7 @@ graph TD
                  PASS │
                       ▼
               ┌───────────────────┐
-              │  DoD L1 (10 crit) │
+              │  DoD L1 (11 crit) │
               └───────┬───────────┘
                       ▼
               ┌───────────────────┐
@@ -1490,6 +1494,7 @@ graph TD
 | Secrets | No hardcoded credentials |
 | Batch limit | ≤500 lines of generated code |
 | Logging | No sensitive data in logs |
+| **Full test suite** | **Full project test suite passes (existing + new)** |
 
 ##### Step 3: TEST
 
@@ -1505,7 +1510,7 @@ graph TD
 
 | Check | Pass Condition |
 |-------|---------------|
-| Existing tests | All previously-passing tests still pass |
+| Full project test suite | All previously-passing tests still pass (entire project) |
 | New test | ≥1 test covers the change |
 | No regressions | No test that was passing now fails |
 
@@ -1525,14 +1530,15 @@ graph TD
 |---|-----------|-------------|
 | 1 | Compiles | Build succeeds |
 | 2 | Formatted | Formatter reports clean |
-| 3 | Tests pass | All tests (existing + new) green |
+| 3 | Full test suite passes | All tests (existing + new) green — full project suite |
 | 4 | No secrets | No credentials in diff |
 | 5 | Coverage | ≥1 test covers change |
 | 6 | Linter clean | Zero linter errors |
 | 7 | Input safe | Parameterized queries, no eval |
 | 8 | No sensitive logs | No PII/credentials logged |
 | 9 | [if AI] LLM output safe | LLM outputs validated |
-| 10 | Spec completed | Spec file status set to `completed` |
+| 10 | Efficient patterns | No polling where events available; caching for repeated reads |
+| 11 | Spec completed | Spec file status set to `completed` |
 
 #### 2.1.3 Execution Guide
 
@@ -1556,7 +1562,7 @@ Gemini CLI will:
 5. Run Gate 7 checks
 6. Execute tests + create new test
 7. Run Code Review via `/build:review`
-8. Verify DoD L1 (10 criteria)
+8. Verify DoD L1 (11 criteria)
 9. Mark spec as completed
 10. Create checkpoint
 
@@ -1574,7 +1580,7 @@ Gemini CLI will:
 | Gate 8 | Test validation | "All tests passed" | Seconds |
 | Code Review | Clean Code + SOLID + architecture | Review report generated | 2–5 min |
 | Gate 9 | Review findings checked | "No High findings" | Seconds |
-| DoD L1 | 10-criteria checklist | Completion summary | Seconds |
+| DoD L1 | 11-criteria checklist | Completion summary | Seconds |
 | Checkpoint | Git checkpoint created | `praxis-gate-9-review` | Seconds |
 
 ##### Troubleshooting
@@ -1673,7 +1679,7 @@ WORKFLOW:
 
 7. GATE 9: Verify no High findings
 
-8. DOD L1: Verify 10 criteria, mark spec completed
+8. DOD L1: Verify 11 criteria, mark spec completed
 """
 ```
 
@@ -1732,7 +1738,7 @@ $ gemini
 
 [Gemini] Gate 9: 0 High findings
 
-[Gemini] DoD L1: 10/10 criteria met
+[Gemini] DoD L1: 11/11 criteria met
 [Gemini] Spec SPEC-003.md → status: completed
 [Gemini] Checkpoint: praxis-gate-9-review
 ```
@@ -1780,7 +1786,7 @@ Single features, small enhancements, bounded tasks (≤3 files).
 7. Self-review: Clean Code, SOLID, CC ≤10
 8. Commit with conventional format: feat(scope): description or fix(scope): description
 
-## Quality Gate (DoD L1 — 10 criteria)
+## Quality Gate (DoD L1 — 11 criteria)
 - [ ] Compiles
 - [ ] Formatted
 - [ ] Tests pass (existing + new)
@@ -2100,7 +2106,7 @@ graph TD
 | **Context Loaded** | Story file (AI Impl Specs) + `architecture.md` (JIT) + layer-specific `GEMINI.md` |
 | **Process** | (1) Read story + AI Impl Specs → (2) Implement layer-by-layer per architecture → (3) Per-layer commit → (4) Gate 7 check after each story |
 | **Output** | Source code (≤500 lines per story) |
-| **Gate 7 Criteria** | Full check: compile, format, lint, type check, CC ≤10, input validation, parameterized queries, no secrets, ≤500 lines |
+| **Gate 7 Criteria** | Full check: compile, format, lint, type check, CC ≤10, input validation, parameterized queries, no secrets, ≤500 lines, **full project test suite passes** |
 
 ##### Step 7: TEST
 
@@ -2111,7 +2117,7 @@ graph TD
 | **Context Loaded** | Source code + story ACs + `_praxis/guidelines/qa-guidelines.md` + `tests/GEMINI.md` |
 | **Process** | (1) Create test strategy → (2) Generate unit tests (70%) → (3) Generate integration tests (20%) → (4) Apply ISTQB techniques: EP, BVA, Decision Tables → (5) Measure coverage |
 | **Output** | Test suites + coverage report |
-| **Gate 8 Criteria** | ≥80% line coverage, ≥70% branch coverage, all tests pass, edge cases covered |
+| **Gate 8 Criteria** | ≥80% line coverage, ≥70% branch coverage, **full project test suite passes**, edge cases covered |
 
 ##### Step 8: REVIEW
 
@@ -3669,9 +3675,9 @@ All PRAXIS commands organized by phase, with tier availability:
 
 | Tier | DoD Type | Criteria Count | Key Additions |
 |------|----------|---------------|---------------|
-| T0 | Micro (6) | 6 | Compiles, formatted, tests pass, no secrets, input safe, no sensitive logs |
-| T1 | Small (10) | 10 | + ≥1 test, linter clean, LLM output safe, spec completed |
-| T2+ | Full (40+) | 9 categories | + Coverage targets, 4-domain security, WCAG, docs, conventional commits, **efficiency & sustainability** |
+| T0 | Micro (7) | 7 | Compiles, formatted, **full test suite passes**, no secrets, input safe, no sensitive logs, no unbounded queries |
+| T1 | Small (11) | 11 | + ≥1 test, linter clean, LLM output safe, efficient patterns, spec completed |
+| T2+ | Full (~50) | 8 categories | + Coverage targets, 4-domain security, WCAG, docs, conventional commits, **efficiency & sustainability** |
 
 ---
 

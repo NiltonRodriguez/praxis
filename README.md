@@ -48,11 +48,11 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 
 5. **Checkpoint at every gate.** Quality gates create Gemini checkpoints. Failed phases roll back to the checkpoint — no manual undo needed.
 
-5. **One artifact in, one artifact out.** Every phase consumes a defined input and produces a defined output, creating a traceable chain from idea to deployment.
+6. **One artifact in, one artifact out.** Every phase consumes a defined input and produces a defined output, creating a traceable chain from idea to deployment.
 
-6. **Gemini-native, not Gemini-adapted.** Every capability uses the native mechanism: TOML for commands, `settings.json` for governance, hooks for automation.
+7. **Gemini-native, not Gemini-adapted.** Every capability uses the native mechanism: TOML for commands, `settings.json` for governance, hooks for automation.
 
-7. **Extensible by default.** The Builder system creates custom agents, workflows, and templates without modifying framework core files.
+8. **Extensible by default.** The Builder system creates custom agents, workflows, and templates without modifying framework core files.
 
 ---
 
@@ -115,8 +115,8 @@ Every phase has a quality gate. Passing a gate creates a Gemini checkpoint. Fail
 | 4 | **Architect** | Design technical architecture | Architect | `/architect:design`, `/architect:readiness` | Readiness score ≥ 90% |
 | 5 | **Design** | Define user experience | UX Designer | `/design:ux` | All flows covered, WCAG documented |
 | 6 | **Stories** | Break into implementable stories | Scrum Master | `/stories:breakdown`, `/stories:sprint` | All requirements traced, AI Implementation Specs complete |
-| 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick`, `/build:spec` | Code compiles, pre-commit passes (format+lint+type+complexity), ≤500 lines |
-| 8 | **Test** | Generate and execute tests | Test Engineer | `/test:generate`, `/test:gherkin` | Tests pass, coverage ≥80%/70%, ISTQB techniques applied |
+| 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick`, `/build:spec` | Code compiles, pre-commit passes (format+lint+type+complexity), **full project test suite passes**, ≤500 lines |
+| 8 | **Test** | Generate and execute tests | Test Engineer | `/test:generate`, `/test:gherkin` | **Full project test suite passes**, coverage ≥80%/70%, ISTQB techniques applied |
 | 9 | **Review** | Final quality & security gate | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | No Critical/High findings, docs complete, **efficiency review passed** |
 | 10 | **Retro** | Capture learnings | Orchestrator | `/retro:run` | Retrospective created, actions assigned |
 
@@ -384,9 +384,9 @@ green_enforcement: enforce  # or: advise
 
 | Level | Efficiency Requirement |
 |-------|------------------------|
-| L0 (Micro) | No unbounded queries — all data access uses `LIMIT` or pagination |
-| L1 (Small) | + Efficient patterns used (no polling where events exist; caching if repeated) |
-| L2+ (Full) | + 6 DoD criteria: pagination, caching strategy, no polling, no O(n²+), async preference, no idle resources |
+| L0 (Micro) | No unbounded queries — all data access uses `LIMIT` or pagination. **Full project test suite passes.** |
+| L1 (Small) | + Efficient patterns used (no polling where events exist; caching if repeated). **Full project test suite passes.** |
+| L2+ (Full) | + 6 DoD criteria: pagination, caching strategy, no polling, no O(n²+), async preference, no idle resources. **Full project test suite passes.** |
 
 ---
 

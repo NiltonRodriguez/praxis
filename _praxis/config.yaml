@@ -80,8 +80,17 @@ batch_limits:
   max_lines_per_invocation: 500
 
 # Green by Design — sustainability enforcement mode
-# enforce: Efficiency findings are High severity (blocking) — recommended for greenfield / early projects
-# advise:  Efficiency findings are Medium severity (advisory) — recommended for mature / brownfield projects
+# Controls how efficiency findings are treated across Code Reviewer and Readiness Check.
+#
+# enforce: Efficiency findings are High severity (blocking) — for greenfield / early / not-mature projects
+#          Code Reviewer: efficiency issues = High severity (block merge)
+#          Readiness Check: Resource Efficiency <50% = FAIL (block Gate 4)
+#
+# advise:  Efficiency findings are Medium severity (advisory) — for mature / brownfield projects
+#          Code Reviewer: efficiency issues = Medium severity (advisory)
+#          Readiness Check: Resource Efficiency <50% = WARNING (does not block)
+#
+# Set to 'enforce' for new projects. Switch to 'advise' when the project reaches maturity.
 green_enforcement: enforce
 
   # Threshold for flagging changesets as "consider splitting"

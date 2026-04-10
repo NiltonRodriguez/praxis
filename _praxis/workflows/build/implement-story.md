@@ -18,6 +18,13 @@ Implement a specific story by generating production code layer by layer, followi
 
 ## Steps
 
+### 0. Run Full Test Suite Baseline
+
+Before making any changes, run the full project test suite:
+- All tests must pass **before** coding begins
+- If any tests fail before your change: STOP. Report pre-existing failures. Do NOT proceed — you cannot build on broken ground.
+- Record baseline: `{total_tests} tests, {pass_count} passing`
+
 ### 1. Read Story
 - Read the story file for requirements and acceptance criteria
 - Identify if this is a backend story, frontend story, or full-stack story
@@ -87,6 +94,9 @@ For each layer:
 - Architecture pattern followed: YES/NO
 - Input validation at entry layer: YES/NO
 - No hardcoded secrets: YES/NO
+- **Full project test suite passes: YES/NO** ← BLOCKING
+
+> **Full test suite**: Run ALL project tests (not just affected scope). Compare against Step 0 baseline. Every test that passed before must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
 
 ### 8. Recommend Next Step
 - `/test:generate {scope}` — to generate tests for the implementation

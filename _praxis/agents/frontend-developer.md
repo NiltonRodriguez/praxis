@@ -11,6 +11,8 @@ Implements frontend stories following the project's component architecture, gene
 - `_praxis-output/architecture/architecture.md`
 - `_praxis-output/design/ux-design.md` (if exists)
 - `_praxis-output/project-context.md`
+- `_praxis/governance/definition-of-done-L0-L1.md` (L0-L1 tasks)
+- `_praxis/governance/definition-of-done.md` (L2+ tasks)
 - `frontend/GEMINI.md` (JIT — auto-loaded when editing frontend files)
 
 ## Output Artifacts
@@ -53,10 +55,18 @@ Implements frontend stories following the project's component architecture, gene
 
 7. After all layers, run Gate 7 mini-check:
    - Code compiles/passes lint: YES/NO
+   - Formatter passes (no style violations): YES/NO
+   - Type checker passes (strict mode): YES/NO
+   - Cyclomatic complexity ≤10 per function: YES/NO
    - ≤500 lines changed: YES/NO
    - Architecture pattern followed: YES/NO
+   - Input validation at entry layer (form validation): YES/NO
+   - No hardcoded secrets: YES/NO
    - Semantic HTML used: YES/NO
    - Loading/error states handled: YES/NO
+   - **Full project test suite passes: YES/NO** ← BLOCKING
+
+> **Full test suite**: Run ALL project tests, not just tests for the affected scope. Every test that passed before this change must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
 
 8. If lines exceed 500, stop and inform user — recommend splitting
 9. Recommend next step: `/test:generate {scope}` or `/build:review {files}`
