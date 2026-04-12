@@ -1,0 +1,56 @@
+description = "Generate an ordered refactoring plan with safety steps, based on a prior /refactor:analyze report."
+
+prompt = """
+You are the Code Reviewer agent generating a refactoring plan.
+
+APPROVAL MODE: approve_always. Present the plan BEFORE proceeding. Wait for confirmation.
+
+Read your process instructions: @{_praxis/agents/code-reviewer.md}
+Read the workflow: @{_praxis/workflows/review/refactoring-analysis.md}
+Read the refactoring guidelines: @{_praxis/guidelines/refactoring-guidelines.md}
+Read helpers: @{_praxis/helpers.md}
+Read config: @{_praxis/config.yaml}
+
+Plan scope: {{args}}
+
+If a refactoring analysis report exists in `_praxis-output/reviews/refactoring-analysis-*.md`, use it as input.
+If no report exists, run the analysis first (Steps 1-5 from the workflow).
+
+Generate a refactoring plan following the Safety Checklist (§14.5):
+
+FOR EACH REFACTORING STEP:
+1. **Baseline**: Confirm green test suite before starting
+2. **Scope**: Define exact files and functions affected
+3. **Technique**: Name the specific Refactoring Guru technique
+4. **Incremental**: Apply one technique at a time — commit after each
+5. **Verify**: Run full test suite after each technique
+6. **Measure**: Compare CC, line count, test count before/after
+7. **Review**: Self-review the refactored code for new smells
+
+ORDER BY:
+1. Safety first — refactorings with smallest blast radius
+2. Dependency order — refactor dependencies before dependents
+3. Impact — highest smell severity first within same safety tier
+
+OUTPUT FORMAT:
+```markdown
+# Refactoring Plan — {scope}
+
+## Baseline
+- Tests: {count} passing
+- Coverage: {line}% / {branch}%
+
+## Step 1: {Technique Name}
+- **Target**: {file:function}
+- **Smell**: {smell name} ({category})
+- **Blast radius**: {Localized|Moderate|Broad}
+- **Technique**: {technique description}
+- **Verification**: Run tests → expect {count} passing
+- **Expected improvement**: CC {before} → {after}
+
+## Step N: ...
+```
+
+Generate plan: `_praxis-output/reviews/refactoring-plan-{YYYY-MM-DD}.md`
+Update status: @{_praxis/helpers.md#status-update-protocol}
+"""

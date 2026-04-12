@@ -66,3 +66,11 @@ Additional techniques applied contextually:
 - **Use Case Testing**: complex user flows from acceptance criteria
 
 See `_praxis/guidelines/qa-guidelines.md` for the full technique reference.
+
+## Observability Test Coverage
+
+When the project includes observability infrastructure (per `observability_enforcement` in `config.yaml`):
+- Verify structured log output includes required fields (`timestamp`, `level`, `correlation_id`)
+- Verify no PII appears in log output (test with mock PII data)
+- Verify metrics are emitted at service boundaries (mock metric collector)
+- Verify trace context propagation across service calls (integration tests)

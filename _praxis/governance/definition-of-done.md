@@ -75,6 +75,26 @@
 - [ ] Async processing preferred where the caller does not need an immediate response
 - [ ] No idle resource retention — connections, threads, and containers released when unused
 
+## Refactoring
+
+> Enforcement controlled by `refactoring_mode` in `config.yaml` (default: `advise`)
+
+- [ ] No Long Methods (>40 lines or CC >10) without documented justification
+- [ ] No Large Classes (>300 lines or >7 public methods) without documented justification
+- [ ] No Duplicate Code (≥3 similar blocks) — extract shared logic
+- [ ] No Dead Code — unused imports, functions, and variables removed
+
+## Observability
+
+> Enforcement controlled by `observability_enforcement` in `config.yaml` (default: `advise`)
+
+- [ ] Structured logging (JSON format with `timestamp`, `level`, `correlation_id`)
+- [ ] Log levels used correctly — ERROR for failures, WARN for degradation, INFO for state changes
+- [ ] **No PII in log output** — no user emails, passwords, tokens, or personal data in logs (ALWAYS required)
+- [ ] Correlation IDs propagated across distributed service calls
+- [ ] *(If telemetry infrastructure exists)* Metrics instrumented at service boundaries (RED method)
+- [ ] *(If telemetry infrastructure exists)* Trace context propagated via W3C traceparent
+
 ## Traceability
 
 - [ ] Story links to source requirement (FR-NNN or NFR-NNN)

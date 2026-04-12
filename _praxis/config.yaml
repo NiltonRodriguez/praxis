@@ -93,6 +93,44 @@ batch_limits:
 # Set to 'enforce' for new projects. Switch to 'advise' when the project reaches maturity.
 green_enforcement: enforce
 
+# Refactoring — code smell detection and refactoring guidance mode
+# Controls how refactoring opportunities are surfaced by Code Reviewer and refactoring workflows.
+#
+# advise:  (default) Refactoring findings are Medium severity (advisory) — detected smells
+#          are reported with technique recommendations, but do not block gates.
+#          User invokes /refactor:analyze or /refactor:plan to get detailed analysis.
+#
+# enforce: Refactoring findings are High severity (blocking) — detected smells
+#          above threshold (CC >10, functions >40 lines, classes >300 lines) block Gate 7/9.
+#          Use sparingly — refactoring decisions should generally be user-led.
+#
+# Refactoring guidelines follow the Refactoring Guru methodology:
+# Smell catalog (22 smells in 5 categories) → Technique catalog (6 groups) → Safety checklist.
+# See: _praxis/guidelines/refactoring-guidelines.md
+refactoring_mode: advise
+
+# Observability — three-pillar observability enforcement mode
+# Controls how observability findings are treated by Code Reviewer, Architect, and observability workflows.
+#
+# enforce: Observability findings are High severity (blocking) — missing instrumentation
+#          blocks Gate 7/9. Architect readiness scores observability with full weight.
+#          Use when: project has existing telemetry infrastructure (OpenTelemetry, Datadog, etc.)
+#          or observability is a stated NFR requirement.
+#
+# advise:  (default) Observability findings are Medium severity (advisory) — reported
+#          but do not block gates. Architect readiness treats observability as weighted
+#          but not gating.
+#          Use when: brownfield projects, or observability infrastructure is pending.
+#
+# off:     Observability checks are skipped entirely. No findings generated.
+#          Use when: prototypes, POCs, or internal tools where observability is out of scope.
+#
+# Three pillars: Metrics (RED method + business), Logs (structured JSON, leveled, safe),
+# Traces (distributed context propagation, spans, sampling).
+# Three focuses: Backend, Frontend, Agentic.
+# See: _praxis/guidelines/observability-guidelines.md
+observability_enforcement: advise
+
   # Threshold for flagging changesets as "consider splitting"
   split_warning_threshold: 250
 
