@@ -15,7 +15,7 @@ graph TB
     subgraph baseline_gates["Quality Gates with Baseline Testing"]
         g7_detail["GATE 7: Per-Story<br/>━━━━━━━━━<br/>• Compile + format<br/>• Lint + type check<br/>• CC ≤10, ≤500 lines<br/>• Architecture follow<br/>• Input validation<br/>• No secrets<br/>• FULL TEST SUITE PASSES<br/>  (vs. Step 0 baseline)<br/>← BLOCKING"]
         g8_detail["GATE 8: Collective<br/>━━━━━━━━━<br/>• ≥80% line coverage<br/>• ≥70% branch coverage<br/>• All existing tests pass<br/>• New tests for stories<br/>← Coverage gates"]
-        g9_detail["GATE 9: 4-Domain<br/>━━━━━━━━━<br/>🔒 Security:<br/>  • OWASP Web A01-A10<br/>  • OWASP LLM (if AI)<br/>  • OWASP Agentic<br/>  • NIST AI RMF<br/>♿ Accessibility:<br/>  • WCAG 2.2 AA<br/>📖 Documentation:<br/>  • Docstrings complete<br/>  • APIs documented<br/>⚡ Efficiency:<br/>  (controlled by<br/>   green_enforcement)"]
+        g9_detail["GATE 9: 4-Domain<br/>━━━━━━━━━<br/>🔒 Security:<br/>  • OWASP Web A01-A10<br/>  • OWASP LLM (if AI)<br/>  • OWASP Agentic<br/>  • NIST AI RMF<br/>♿ Accessibility:<br/>  • WCAG 2.2 AA<br/>📖 Documentation:<br/>  • Docstrings complete<br/>  • APIs documented<br/>⚡ Efficiency:<br/>  (green_enforcement)<br/>🔧 Refactoring:<br/>  (refactoring_mode)<br/>📊 Observability:<br/>  (observability_enforcement)"]
     end
 
     subgraph knowledge["Knowledge Base (JIT-Loaded)"]
@@ -24,6 +24,8 @@ graph TB
         kb_patterns["Design Patterns<br/>GoF + DDD<br/>Integration patterns"]
         kb_principles["Principles<br/>SOLID, DRY, KISS<br/>SoC"]
         kb_sec["Security Guidelines<br/>4 domains<br/>Web, LLM, Agentic<br/>NIST AI RMF"]
+        kb_refactoring["Refactoring<br/>Code smells<br/>Techniques catalog"]
+        kb_observability["Observability<br/>Metrics, Logs, Traces<br/>Three-pillar reference"]
     end
 
     subgraph scales["Scale Adaptation (Tiers 0-4)"]
@@ -38,7 +40,7 @@ graph TB
         lay1["Layer 1: Methodology<br/>10 phases, 16 agents<br/>Artifact chain<br/>DoR/DoD by tier"]
         lay2["Layer 2: Standards<br/>Golden rules<br/>IEEE 830 + INVEST<br/>DORA 2025"]
         lay3["Layer 3: Enforcement<br/>10 quality gates<br/>Tool allowlists<br/>Batch limits: 500 lines"]
-        lay4["Layer 4: Green by Design<br/>Structural: JIT KB + phase skip<br/>Review: efficiency 6th dimension<br/>Config: green_enforcement<br/>(enforce | advise)"]
+        lay4["Layer 4: Quality Triad<br/>Green by Design<br/>Refactoring (advise|enforce)<br/>Observability (enforce|advise|off)<br/>Config: config.yaml"]
     end
 
     subgraph artifacts["Artifact Chain (Each → Next)"]
@@ -93,8 +95,21 @@ graph TB
 
     subgraph green["Green by Design (Sustainability Embedded)"]
         green_struct["Structural:<br/>• Batch limits (500 lines)<br/>  → no runaway codegen<br/>• JIT KB loading<br/>  → loads only needed catalogs<br/>• Artifact chain<br/>  → no redundant context<br/>• Phase skipping<br/>  → skip unnecessary work"]
-        green_review["Code Review 6th Dimension:<br/>• Unbounded queries<br/>• Missing pagination/caching<br/>• Polling vs events<br/>• O(n²+) algorithms<br/>• Async best practices<br/>• Idle resource cleanup"]
+        green_review["Code Review Efficiency Dim:<br/>• Unbounded queries<br/>• Missing pagination/caching<br/>• Polling vs events<br/>• O(n²+) algorithms<br/>• Async best practices<br/>• Idle resource cleanup"]
         green_enforce["Enforcement (config.yaml)<br/>green_enforcement:<br/>  enforce:<br/>    severity: High (blocking)<br/>    use: greenfield projects<br/>  advise:<br/>    severity: Medium (advisory)<br/>    use: brownfield legacy<br/>← Tier-configurable"]
+    end
+
+    subgraph refactoring["Refactoring (Code Health)"]
+        refactor_smells["Smell Detection (5 categories):<br/>• Bloaters<br/>• OO Abusers<br/>• Change Preventers<br/>• Dispensables<br/>• Couplers<br/>← Refactoring Guru methodology"]
+        refactor_techniques["Technique Catalog:<br/>• Composing Methods<br/>• Moving Features<br/>• Simplifying Conditionals<br/>• Method Calls<br/>• Generalization"]
+        refactor_enforce["Enforcement (config.yaml)<br/>refactoring_mode:<br/>  advise: Medium (advisory)<br/>  enforce: High (blocking)<br/>← User-driven decisions"]
+    end
+
+    subgraph observability_group["Observability (Three-Pillar Telemetry)"]
+        obs_metrics["Metrics:<br/>• Backend: RED method<br/>• Frontend: Core Web Vitals<br/>• Agentic: Cost/Latency/Quality"]
+        obs_logs["Logs:<br/>• Structured JSON<br/>• Leveled output<br/>• Correlation IDs<br/>• No PII (ALWAYS High)"]
+        obs_traces["Traces:<br/>• Distributed spans<br/>• W3C traceparent<br/>• Sampling strategies"]
+        obs_enforce["Enforcement (config.yaml)<br/>observability_enforcement:<br/>  enforce: High (blocking)<br/>  advise: Medium (advisory)<br/>  off: skip entirely<br/>← Infrastructure-aware"]
     end
 
     p1 --> p2 --> p3 --> p4 --> p5 --> p6 --> p7 --> p8 --> p9 --> p10
@@ -123,6 +138,8 @@ graph TB
     kb_router -->|Loads per decision| kb_patterns
     kb_router -->|Loads per decision| kb_principles
     kb_router -->|Always available| kb_sec
+    kb_router -->|Loads per decision| kb_refactoring
+    kb_router -->|Loads per decision| kb_observability
 
     methodology -->|Sized by| scales
     scales -->|Enables| governance
@@ -140,8 +157,17 @@ graph TB
     sec3 -->|Dimension 3 of| g9_detail
 
     green_struct -->|Embedded in| methodology
-    green_review -->|6th dimension of| g9_detail
+    green_review -->|dimension of| g9_detail
     green_enforce -->|Controls severity| green_review
+
+    refactor_smells -->|dimension of| g9_detail
+    refactor_techniques -->|mapped from| refactor_smells
+    refactor_enforce -->|Controls severity| refactor_smells
+
+    obs_metrics -->|dimension of| g9_detail
+    obs_logs -->|dimension of| g9_detail
+    obs_traces -->|dimension of| g9_detail
+    obs_enforce -->|Controls severity| obs_metrics
 
     artifacts -->|Tracked in| state
     methodology -->|Updates| status
@@ -157,4 +183,6 @@ graph TB
     style security fill:#E91E63,stroke:#880E4F,color:#fff
     style agents_group fill:#3F51B5,stroke:#1A237E,color:#fff
     style green fill:#4CAF50,stroke:#1B5E20,stroke-width:2px,color:#fff
+    style refactoring fill:#FF9800,stroke:#E65100,stroke-width:2px,color:#fff
+    style observability_group fill:#2196F3,stroke:#0D47A1,stroke-width:2px,color:#fff
     style state fill:#455A64,stroke:#263238,color:#fff

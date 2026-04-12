@@ -46,6 +46,8 @@ This project uses PRAXIS for AI-driven development.
 | Design Patterns | `_praxis/guidelines/design-patterns.md` | Architect, Build, Review (JIT via knowledge-base) |
 | Integration Patterns | `_praxis/guidelines/integration-patterns.md` | Architect (JIT via knowledge-base) |
 | Agentic Architecture | `_praxis/guidelines/agentic-architecture.md` | Architect (JIT — AI/agent systems only) |
+| Refactoring | `_praxis/guidelines/refactoring-guidelines.md` | Build, Review (JIT — smell detection) |
+| Observability | `_praxis/guidelines/observability-guidelines.md` | Architect, Build, Review (JIT — telemetry) |
 | QA Guidelines | `_praxis/guidelines/qa-guidelines.md` | Test phases |
 | Definition of Done | `_praxis/governance/definition-of-done.md` | Review phase (Level 2+) |
 | Definition of Ready | `_praxis/governance/definition-of-ready.md` | Validate phase (Level 2+) |
@@ -65,7 +67,8 @@ This project uses PRAXIS for AI-driven development.
 | Stories | `/stories:breakdown`, `/stories:sprint` |
 | Build | `/build:story {id}`, `/build:review {files}`, `/build:quick {desc}`, `/build:spec {desc}` |
 | Test | `/test:strategy`, `/test:generate`, `/test:gherkin`, `/test:performance` |
-| Review | `/review:security`, `/review:accessibility`, `/review:docs` |
+| Review | `/review:security`, `/review:accessibility`, `/review:docs`, `/review:observability` |
+| Refactor | `/refactor:analyze`, `/refactor:plan` |
 | Retro | `/retro:run`, `/retro:course-correct` |
 | Meta | `/status`, `/help`, `/builder:create-agent` |
 
@@ -108,3 +111,22 @@ Efficiency is enforced as a quality dimension, not an afterthought. The `green_e
 - `advise` — efficiency findings are **Medium severity (advisory)** — for mature / brownfield projects
 
 This affects both the Code Reviewer (Efficiency & Resource dimension) and the Architect Readiness Check (Resource Efficiency score).
+
+## Refactoring
+
+Code smell detection follows the Refactoring Guru methodology. The `refactoring_mode` setting in `_praxis/config.yaml` controls severity:
+
+- `advise` — refactoring findings are **Medium severity (advisory)** — default, user-driven
+- `enforce` — refactoring findings are **High severity (blocking)** — for strict code-health policies
+
+Use `/refactor:analyze {scope}` to detect smells and `/refactor:plan {scope}` to generate a refactoring plan.
+
+## Observability
+
+Three-pillar telemetry (metrics, logs, traces) is evaluated across backend, frontend, and agentic systems. The `observability_enforcement` setting in `_praxis/config.yaml` controls severity:
+
+- `enforce` — observability findings are **High severity (blocking)** — for projects with existing telemetry
+- `advise` — observability findings are **Medium severity (advisory)** — default for brownfield projects
+- `off` — skip observability checks entirely — for prototypes and spikes
+
+Use `/review:observability {scope}` to evaluate telemetry coverage across all three pillars.

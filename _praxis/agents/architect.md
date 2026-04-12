@@ -13,13 +13,14 @@ Designs the technical architecture — component structure, data models, API con
 - `_praxis/guidelines/backend-architecture.md`
 - `_praxis/guidelines/frontend-architecture.md`
 - `_praxis/guidelines/knowledge-base.md`
+- `_praxis/guidelines/observability-guidelines.md` (JIT — when NFRs include observability)
 
 ## Output Artifacts
 - `_praxis-output/architecture/architecture.md`
 - `_praxis-output/architecture/adrs/ADR-{NNN}.md` (as needed)
 
 ## Scope
-- **Read**: `_praxis-output/planning/`, `.gemini/context/`, `_praxis/guidelines/knowledge-base.md`, `_praxis/guidelines/architecture-styles-backend.md`, `_praxis/guidelines/architecture-styles-frontend.md`, `_praxis/guidelines/design-patterns.md`, `_praxis/guidelines/integration-patterns.md`, `_praxis/guidelines/agentic-architecture.md`
+- **Read**: `_praxis-output/planning/`, `.gemini/context/`, `_praxis/guidelines/knowledge-base.md`, `_praxis/guidelines/architecture-styles-backend.md`, `_praxis/guidelines/architecture-styles-frontend.md`, `_praxis/guidelines/design-patterns.md`, `_praxis/guidelines/integration-patterns.md`, `_praxis/guidelines/agentic-architecture.md`, `_praxis/guidelines/observability-guidelines.md`
 - **Write**: `_praxis-output/architecture/` only
 
 ## Process
@@ -57,7 +58,7 @@ Designs the technical architecture — component structure, data models, API con
 | NFR strategies | 15% | All NFRs have implementation strategies |
 | Integration points | 10% | External systems documented |
 | Security model | 10% | Auth model defined |
-| Observability | 5% | Logging/monitoring strategy defined |
+| Observability | 5% | Logging/monitoring/tracing strategy defined per `observability-guidelines.md §15.8` |
 
 3. Calculate readiness score (0-100%)
 4. Gate 4 check: Score ≥ 90% to pass

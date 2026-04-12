@@ -27,8 +27,24 @@
   - [2.3 Tier 3 — Large](#23-tier-3--large)
   - [2.4 Tier 4 — Enterprise](#24-tier-4--enterprise)
 - [3. Cross-Cutting Concerns](#3-cross-cutting-concerns)
+  - [3.1 Quality Gates Summary](#31-quality-gates-summary)
+  - [3.2 Builder System](#32-builder-system)
+  - [3.3 Knowledge Base Architecture](#33-knowledge-base-architecture)
+  - [3.4 Pre-Commit Quality Gates](#34-pre-commit-quality-gates)
+  - [3.5 AI Implementation Specs](#35-ai-implementation-specs)
+  - [3.6 Ecosystem Integration Matrix](#36-ecosystem-integration-matrix)
+  - [3.7 Green by Design](#37-green-by-design)
+  - [3.8 Refactoring — Guided Code Health](#38-refactoring--guided-code-health)
+  - [3.9 Observability — Three-Pillar Telemetry](#39-observability--three-pillar-telemetry)
 - [4. Quick Reference](#4-quick-reference)
+  - [4.1 Complete Command Reference](#41-complete-command-reference)
+  - [4.2 Agent Activation Matrix](#42-agent-activation-matrix)
+  - [4.3 Artifact Output Map](#43-artifact-output-map)
+  - [4.4 Governance Checklist](#44-governance-checklist)
 - [Appendix](#appendix)
+  - [A. Glossary](#a-glossary)
+  - [B. Template Reference](#b-template-reference)
+  - [C. Google Tool Feature Comparison Matrix](#c-google-tool-feature-comparison-matrix)
 
 ---
 
@@ -117,6 +133,8 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Batch Limits** | Max 500 lines per invocation, ≤3 endpoints per story, ≤5 UI components per story |
 | **Dual-Mode Agents** | Autonomous (Tier 0–1) or Interactive (Tier 2+) with per-agent overrides |
 | **Green by Design** | Efficiency & sustainability enforced via code review, readiness checks, and DoD criteria — preventing computational waste at design time |
+| **Refactoring** | Code smell detection + technique mapping following Refactoring Guru methodology — advisory by default, user-driven decisions |
+| **Observability** | Three-pillar telemetry (metrics, logs, traces) across backend, frontend, and agentic systems — advisory by default, enforced when infrastructure exists |
 
 ---
 
@@ -2788,7 +2806,7 @@ These agents present findings interactively in Review phase but don't ask for gu
 
 ###### Complete Command Flow
 
-All 35+ PRAXIS commands are available at Tier 3. The Gemini CLI orchestrates the full 10-phase pipeline with checkpoints at every gate.
+All 38 PRAXIS commands are available at Tier 3. The Gemini CLI orchestrates the full 10-phase pipeline with checkpoints at every gate.
 
 ###### Context Hierarchy at Tier 3
 
@@ -3473,16 +3491,18 @@ _praxis/guidelines/knowledge-base.md (ROUTER — ~200 lines)
     ├── "Integration pattern?"   → integration-patterns.md (~500 lines)
     ├── "SOLID / Clean Code?"    → principles.md (~600 lines)
     ├── "Backend structure?"     → backend-architecture.md (~500 lines)
-    └── "Frontend structure?"    → frontend-architecture.md (~500 lines)
+    ├── "Frontend structure?"    → frontend-architecture.md (~500 lines)
+    ├── "Code smells?"           → refactoring-guidelines.md (~500 lines)
+    └── "Telemetry?"             → observability-guidelines.md (~600 lines)
                                   ─────────────────────────
-                                  Total: ~4,700 lines of reference
+                                  Total: ~5,800 lines of reference
 ```
 
 **How it works**:
 1. Agent reaches a decision point (e.g., "Which architecture style?")
 2. Agent reads the **router** (`knowledge-base.md`, ~200 lines)
 3. Router directs to the right **catalog** (e.g., `architecture-styles-backend.md`)
-4. Agent loads only that catalog (~500-800 lines) — not all 4,700 lines
+4. Agent loads only that catalog (~500-800 lines) — not all 5,800 lines
 5. Agent makes decision using catalog guidance
 
 **Gemini CLI Integration**: The router is loaded via `@_praxis/guidelines/knowledge-base.md` in TOML command prompts. Gemini CLI resolves the `@`-imports to load referenced catalogs.
@@ -3563,7 +3583,7 @@ This is the comprehensive **4 tools × 10 phases × feature set** comparison tha
 
 | Feature | Gemini CLI | Code Assist | Antigravity | Jules |
 |---------|-----------|-------------|-------------|-------|
-| **TOML Commands** | ✅ 35+ commands | ❌ | ❌ | ❌ |
+| **TOML Commands** | ✅ 38 commands | ❌ | ❌ | ❌ |
 | **GEMINI.md Context** | ✅ Auto-load + hierarchy | ✅ Auto-load | ❌ | ❌ |
 | **AGENTS.md** | ⚠️ Reads but prefers GEMINI | ❌ | ❌ | ✅ Primary |
 | **`@`-imports** | ✅ Resolves file references | ⚠️ Limited | ❌ | ❌ |
@@ -3614,10 +3634,14 @@ PRAXIS treats sustainability as a **built-in quality attribute**, not an afterth
 
 | Addition | Description |
 |----------|-------------|
-| **Efficiency & Resource Review** | 6th review dimension in Code Reviewer: unbounded queries, missing caching, polling vs events, O(n²+) algorithms, async preference, idle resources |
+| **Efficiency & Resource Review** | Efficiency review dimension in Code Reviewer: unbounded queries, missing caching, polling vs events, O(n²+) algorithms, async preference, idle resources |
+| **Refactoring Smell Detection** | Refactoring review dimension in Code Reviewer: Long Method, Large Class, Duplicate Code, Feature Envy, Long Parameter List, Dead Code, Primitive Obsession — Refactoring Guru methodology |
+| **Observability Posture** | Observability review dimension in Code Reviewer: structured logging, log levels, no PII, correlation IDs, metrics instrumentation, trace context propagation |
 | **Resource Efficiency (Readiness)** | Advisory dimension in architecture readiness check — caching, async, pagination, and right-sizing strategies |
 | **DoD Efficiency criteria** | 6 new criteria at L2+, 1 at L1, 1 at L0 covering pagination, caching, event patterns, and algorithm efficiency |
 | **Tiered enforcement** | `config.yaml → green_enforcement`: `enforce` (blocking, for greenfield) or `advise` (advisory, for brownfield) |
+| **Refactoring enforcement** | `config.yaml → refactoring_mode`: `advise` (advisory, user-driven default) or `enforce` (blocking, for strict code-health policies) |
+| **Observability enforcement** | `config.yaml → observability_enforcement`: `enforce` (blocking, for projects with telemetry), `advise` (advisory default), or `off` (skip for prototypes) |
 
 #### Gemini Implementation
 
@@ -3625,14 +3649,96 @@ All 4 Google tools enforce green patterns through their existing PRAXIS integrat
 
 | Tool | Green Enforcement Mechanism |
 |------|-----------------------------|
-| **Gemini CLI** | `/build:review` includes Efficiency dimension; `config.yaml` controls enforcement severity |
-| **Code Assist** | GEMINI.md context includes efficiency guidelines; inline suggestions follow green patterns |
+| **Gemini CLI** | `/build:review` includes Efficiency, Refactoring, and Observability dimensions; `config.yaml` controls enforcement severity for each |
+| **Code Assist** | GEMINI.md context includes efficiency, refactoring, and observability guidelines; inline suggestions follow these patterns |
 | **Antigravity** | `.agents/rules/` include efficiency checks; sandbox prevents resource waste |
 | **Jules** | VM isolation naturally bounds resources; AGENTS.md includes efficiency criteria |
 
 #### Why Not Measure CO₂?
 
 Measuring carbon emissions from code analysis requires additional inference calls, benchmarking, and profiling — all of which consume compute resources. The measurement paradox: the act of measuring would produce more emissions than it prevents. PRAXIS takes the opposite approach: **prevent waste at design time** through enforced patterns, making measurement unnecessary.
+
+---
+
+### 3.8 Refactoring — Guided Code Health
+
+PRAXIS integrates refactoring as a core capability following the **Refactoring Guru** methodology. Green by Design prevents waste in new code; refactoring cures waste in existing code. Together they form the code-health lifecycle: prevention → detection → cure.
+
+#### Code Smell Detection (5 Categories)
+
+| Category | Example Smells |
+|----------|---------------|
+| **Bloaters** | Long Method, Large Class, Long Parameter List, Primitive Obsession |
+| **OO Abusers** | Switch Statements, Parallel Inheritance Hierarchies |
+| **Change Preventers** | Divergent Change, Shotgun Surgery |
+| **Dispensables** | Dead Code, Duplicate Code, Speculative Generality |
+| **Couplers** | Feature Envy, Inappropriate Intimacy |
+
+#### Refactoring Techniques (5 Groups)
+
+| Technique Group | Example Techniques |
+|----------------|-------------------|
+| **Composing Methods** | Extract Method, Inline Method, Replace Temp with Query |
+| **Moving Features** | Move Method, Extract Class, Hide Delegate |
+| **Simplifying Conditionals** | Decompose Conditional, Replace Conditional with Polymorphism |
+| **Simplifying Method Calls** | Rename Method, Introduce Parameter Object |
+| **Dealing with Generalization** | Pull Up Field, Extract Subclass, Replace Inheritance with Delegation |
+
+#### Gemini CLI Commands
+
+| Command | TOML File | Purpose |
+|---------|-----------|--------|
+| `/refactor:analyze {scope}` | `refactor/analyze.toml` | Detect smells, map techniques, assess blast radius |
+| `/refactor:plan {scope}` | `refactor/plan.toml` | Generate ordered refactoring plan with safety steps |
+
+#### Enforcement
+
+```yaml
+refactoring_mode: advise  # advise (Medium, default) | enforce (High, blocking)
+```
+
+The Code Reviewer's Refactoring Smell Detection dimension applies this enforcement during `/build:review`. Available at Tier 1+.
+
+See `_praxis/guidelines/refactoring-guidelines.md` for the full smell catalog (§14.2), technique reference (§14.3), and safety checklist (§14.5).
+
+---
+
+### 3.9 Observability — Three-Pillar Telemetry
+
+PRAXIS integrates observability as a core quality dimension covering **metrics, logs, and traces** across three focus areas: backend, frontend, and agentic systems.
+
+#### Three Pillars × Three Focuses
+
+| Pillar | Backend | Frontend | Agentic |
+|--------|---------|----------|--------|
+| **Metrics** | RED method (Rate, Errors, Duration) | Core Web Vitals (LCP, FID, CLS) | Cost, Latency, Quality |
+| **Logs** | Structured JSON, correlation IDs | Error reporting with context | Agent orchestration events |
+| **Traces** | Distributed spans, W3C traceparent | Fetch/XHR trace propagation | Tool call chains, LLM spans |
+
+#### Gemini CLI Command
+
+| Command | TOML File | Purpose |
+|---------|-----------|--------|
+| `/review:observability {scope}` | `review/observability.toml` | Evaluate telemetry coverage across all three pillars |
+
+#### Enforcement
+
+```yaml
+observability_enforcement: advise  # enforce (High) | advise (Medium, default) | off (skip)
+```
+
+The Code Reviewer's Observability Posture dimension applies this enforcement during `/build:review`. PII in logs is **ALWAYS High severity** regardless of mode. Available at Tier 2+.
+
+#### Gemini Context Wiring
+
+| File | Content |
+|------|---------|
+| `GEMINI.md` | Observability enforcement mode and section reference |
+| `backend/GEMINI.md` | Backend-specific: RED method, structured logging, trace propagation |
+| `frontend/GEMINI.md` | Frontend-specific: Core Web Vitals, error reporting, trace interceptors |
+| `tests/GEMINI.md` | Observability test coverage requirements |
+
+See `_praxis/guidelines/observability-guidelines.md` for the full three-pillar reference (§15.2–§15.4) and OpenTelemetry patterns (§15.10).
 
 ---
 
@@ -3672,6 +3778,9 @@ All PRAXIS commands organized by phase, with tier availability:
 | `/review:security` | Review | 4-domain security scan | — | — | ✅ | ✅ | ✅ |
 | `/review:accessibility` | Review | WCAG 2.2 AA audit | — | — | ✅ | ✅ | ✅ |
 | `/review:docs` | Review | Documentation completeness | — | — | ✅ | ✅ | ✅ |
+| `/review:observability` | Review | Three-pillar telemetry check | — | — | ✅ | ✅ | ✅ |
+| `/refactor:analyze` | Refactor | Detect smells, map techniques | — | ✅ | ✅ | ✅ | ✅ |
+| `/refactor:plan` | Refactor | Generate refactoring plan | — | ✅ | ✅ | ✅ | ✅ |
 | `/retro:run` | Retro | Sprint retrospective | — | — | — | ✅ | ✅ |
 | `/retro:course-correct` | Retro | Mid-sprint adjustment | — | — | — | — | ✅ |
 | `/builder:create-agent` | Meta | Create custom agent | ✅ | ✅ | ✅ | ✅ | ✅ |

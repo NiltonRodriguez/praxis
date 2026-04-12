@@ -47,3 +47,22 @@ Before completing any build task, verify all of these:
 11. **Full project test suite passes** — run ALL project tests, not just frontend tests
 
 > If any test fails after your change, it is a regression. Fix it before proceeding.
+
+## Refactoring Awareness
+
+When implementing or modifying frontend code, watch for code smells per `_praxis/guidelines/refactoring-guidelines.md`:
+- Components >200 lines → candidate for Extract Component
+- Hooks with >3 responsibilities → candidate for Extract Hook
+- Props drilling >3 levels → candidate for context or composition pattern
+- Duplicated render logic → candidate for shared component or render helper
+
+Enforcement follows `refactoring_mode` in `config.yaml` (default: `advise`).
+
+## Observability Standards
+
+Frontend code must follow observability patterns per `_praxis/guidelines/observability-guidelines.md`:
+- **Metrics**: Core Web Vitals — LCP, FID/INP, CLS. Track resource load times and interaction latency.
+- **Logging**: Structured error reporting with context (component, action, user flow). No PII in logs.
+- **Traces**: Propagate trace context in API calls (fetch interceptor / axios interceptor).
+
+Enforcement follows `observability_enforcement` in `config.yaml` (default: `advise`).

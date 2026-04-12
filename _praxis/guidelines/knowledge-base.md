@@ -24,7 +24,9 @@
 │  ├── architecture-styles-frontend.md — §10: frontend styles   │
 │  ├── design-patterns.md         — §11: GoF + arch + DDD       │
 │  ├── integration-patterns.md    — §12: comms & integration    │
-│  └── agentic-architecture.md    — §13: AI agent architecture  │
+│  ├── agentic-architecture.md    — §13: AI agent architecture  │
+│  ├── refactoring-guidelines.md  — §14: code smells & refactoring │
+│  └── observability-guidelines.md — §15: metrics, logs, traces │
 ├────────────────────────────────────────────────────────────────┤
 │  TIER 3: Security & Governance (loaded by security agents)     │
 │  ├── llm-security-guidelines.md      — §1: OWASP LLM Top 10  │
@@ -41,10 +43,10 @@
 
 | Agent | Always Load | Load JIT When Needed |
 |-------|------------|----------------------|
-| **Architect** | dev-guidelines, backend-architecture, frontend-architecture | principles, architecture-styles-backend, architecture-styles-frontend, design-patterns, integration-patterns, agentic-architecture |
-| **Backend Developer** | dev-guidelines, backend-architecture | principles (for principle questions), design-patterns (for unfamiliar patterns) |
-| **Frontend Developer** | dev-guidelines, frontend-architecture | principles (for principle questions), design-patterns (for unfamiliar patterns) |
-| **Code Reviewer** | dev-guidelines, backend-architecture OR frontend-architecture | principles (to validate principle adherence), design-patterns (to validate pattern usage) |
+| **Architect** | dev-guidelines, backend-architecture, frontend-architecture | principles, architecture-styles-backend, architecture-styles-frontend, design-patterns, integration-patterns, agentic-architecture, observability-guidelines (if NFRs include observability) |
+| **Backend Developer** | dev-guidelines, backend-architecture | principles (for principle questions), design-patterns (for unfamiliar patterns), refactoring-guidelines (for `/refactor:*` commands), observability-guidelines (if implementing instrumentation) |
+| **Frontend Developer** | dev-guidelines, frontend-architecture | principles (for principle questions), design-patterns (for unfamiliar patterns), refactoring-guidelines (for `/refactor:*` commands), observability-guidelines (if implementing instrumentation) |
+| **Code Reviewer** | dev-guidelines, backend-architecture OR frontend-architecture | principles (to validate principle adherence), design-patterns (to validate pattern usage), refactoring-guidelines (for smell detection during review), observability-guidelines (for observability review) |
 | **Security Reviewer** | Tier 3 security files | — |
 
 **Rule:** Load a Tier 2 catalog only when the current task requires knowledge from that catalog. Use the indexes below to find the right file and section.

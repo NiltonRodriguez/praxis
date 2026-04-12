@@ -16,6 +16,8 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 - `_praxis/guidelines/knowledge-base.md`
 - `_praxis/guidelines/principles.md`
 - `_praxis/guidelines/design-patterns.md`
+- `_praxis/guidelines/refactoring-guidelines.md` (JIT — for smell detection)
+- `_praxis/guidelines/observability-guidelines.md` (JIT — for observability review)
 
 ## Output Artifacts
 - `_praxis-output/reviews/code-review-{YYYY-MM-DD}.md`
@@ -101,8 +103,35 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 
 > **Enforcement:** For early/not-mature projects this dimension is **blocking** (treat findings as High). For mature/brownfield projects it is **advisory** (treat findings as Medium). See `config.yaml → green_enforcement`.
 
+#### Refactoring Smell Detection
+
+| Criterion | Check |
+|-----------|-------|
+| Long Method | Functions >40 lines → recommend Extract Method |
+| Large Class | Classes >300 lines or >7 public methods → recommend Extract Class |
+| Duplicate Code | >3 lines repeated in multiple locations → recommend Extract Method or Pull Up Method |
+| Feature Envy | Method accesses another class's data more than its own → recommend Move Method |
+| Long Parameter List | Functions with >4 parameters → recommend Introduce Parameter Object |
+| Dead Code | Unused imports, functions, variables → recommend removal |
+| Primitive Obsession | Domain concepts as raw strings/numbers → recommend Replace Data Value with Object |
+
+> **Enforcement:** Refactoring findings follow `config.yaml → refactoring_mode`: `advise` (default) → Medium severity (advisory); `enforce` → High severity (blocking for CC >10, functions >40 lines). See `_praxis/guidelines/refactoring-guidelines.md` for the full smell→technique catalog.
+
+#### Observability Posture
+
+| Criterion | Check |
+|-----------|-------|
+| Structured logging | Log statements use structured format (JSON), not unstructured print/console |
+| Log levels | Correct severity levels used (ERROR for failures, INFO for operations, DEBUG for diagnostics) |
+| No PII in logs | No emails, passwords, tokens, or user-identifiable data in log statements |
+| Correlation IDs | Distributed requests include correlation ID propagation |
+| Metrics instrumentation | Key operations have metrics (request rate, error rate, latency) |
+| Trace context | Cross-service calls propagate W3C traceparent headers |
+
+> **Enforcement:** Observability findings follow `config.yaml → observability_enforcement`: `enforce` → High severity; `advise` → Medium severity; `off` → skip this dimension. **Exception:** PII in logs is always High regardless of enforcement mode (security violation). See `_praxis/guidelines/observability-guidelines.md`.
+
 5. For each finding, document:
-   - **Category**: Clean Code / SOLID / Architecture / Complexity / Efficiency
+   - **Category**: Clean Code / SOLID / Architecture / Complexity / Efficiency / Refactoring / Observability
    - **Severity**: High / Medium / Low
    - **File**: Path and line number
    - **Finding**: What the issue is
@@ -112,10 +141,12 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 7. Summary: total findings by severity, pass/fail recommendation
 
 ## Quality Criteria
-- All review dimensions are covered (including Efficiency & Resource)
+- All review dimensions are covered (including Efficiency, Refactoring, and Observability)
 - Every finding has file, line, and actionable suggestion
 - High findings block merge; Medium/Low are advisory
 - Efficiency findings follow `green_enforcement` setting: `enforce` → High severity; `advise` → Medium severity
+- Refactoring findings follow `refactoring_mode` setting: `advise` → Medium; `enforce` → High
+- Observability findings follow `observability_enforcement` setting: `enforce` → High; `advise` → Medium; `off` → skip
 - Review is constructive — suggestions, not just criticism
 
 ## Helpers

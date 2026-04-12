@@ -53,3 +53,22 @@ When modifying a service, repository, or model:
 - Identify all files that import or depend on the changed module
 - Changes that affect shared interfaces (DTOs, repository contracts, service signatures) may impact frontend consumers
 - The full project test suite validates cross-boundary regressions, but be explicit about what could break
+
+## Refactoring Awareness
+
+When implementing or modifying backend code, watch for code smells per `_praxis/guidelines/refactoring-guidelines.md`:
+- Functions >40 lines or CC >10 → candidate for Extract Method
+- Classes >300 lines or >7 public methods → candidate for Extract Class
+- >4 parameters → candidate for Introduce Parameter Object
+- Duplicated logic across services → candidate for Extract Method / Move Method
+
+Enforcement follows `refactoring_mode` in `config.yaml` (default: `advise`).
+
+## Observability Standards
+
+Backend code must follow observability patterns per `_praxis/guidelines/observability-guidelines.md`:
+- **Logging**: Structured JSON format with `timestamp`, `level`, `correlation_id`, `service`, `message`. No PII in logs.
+- **Metrics**: RED method at service boundaries — Rate (requests/sec), Errors (error rate), Duration (latency distribution).
+- **Traces**: Propagate W3C `traceparent` header in all inter-service calls. Create spans for significant operations.
+
+Enforcement follows `observability_enforcement` in `config.yaml` (default: `advise`).
