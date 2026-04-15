@@ -3,7 +3,7 @@
 > A complete AI-driven software development framework built natively for the Google Gemini ecosystem.
 
 ![Version](https://img.shields.io/badge/Version-1.0-green.svg)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache-2.0-yellow.svg)](https://opensource.org/license/apache-2.0)
 [![Gemini](https://img.shields.io/badge/Google-Gemini-purple.svg)](https://gemini.google.com/)
 [![Language](https://img.shields.io/badge/Language-Python-blue.svg)](https://www.python.org/)
 [![Language](https://img.shields.io/badge/Language-Markdown-blue.svg)](https://en.wikipedia.org/wiki/Markdown)
