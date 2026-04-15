@@ -38,3 +38,14 @@ The following rules reconcile Sections I–III with the autonomous agent model d
 - **Scope boundary**: Authorization is limited to the scope declared in the command's prompt and the agent's `Scope` section. Writing outside that scope still requires explicit user approval under Rule I.
 - **Outside commands, Rule I applies**: When no PRAXIS command is active, Section I governs without exception. Agents configured as `always_autonomous` in `config.yaml` operate under command-based authorization by design — they are only invoked via commands.
 - **Review phase exception**: During Phase 9 (Review), `security-reviewer` and `code-reviewer` present findings interactively. They do not take autonomous remediation actions.
+
+## V. Safe by Design
+
+These rules ensure every AI-driven change is safe, traceable, and human-confirmed — regardless of task size or tier.
+
+- **No implementation without a plan**: Before writing code, the agent must produce a spec (story-lite or story) and present the proposed changes to the user. Implementation without a confirmed plan is prohibited.
+- **No silent execution**: The user must confirm what will change and the blast radius before any file modification occurs. This applies at all tiers (0–4), including single-file micro-fixes.
+- **Traceability by default**: Every change is traced to a spec artifact (`.gemini/specs/SPEC-NNN.md` or `_praxis-output/stories/`). Changes with no traceable origin are prohibited.
+- **Full test suite anti-regression**: ALL existing tests must pass after every change — not just tests covering the affected scope. Partial test runs do not satisfy this rule.
+- **Human repository ownership**: Agents recommend commits and changes. The human manages the repository, branches, merges, and deployments. Agents do not push, merge, or deploy.
+- **Escalation on scope growth**: If a change exceeds its declared scope (e.g., a Level 0 fix that requires >1 file), the agent must stop and recommend escalation to the appropriate level.

@@ -68,6 +68,12 @@ graph TB
         br_code_review["Code Reviewer verifies<br/>no undocumented<br/>cross-module impact<br/>(part of Gate 9)"]
     end
 
+    subgraph safe_by_design_gemini["Safe by Design (HITL + Traceability)"]
+        safe_hitl_g["HITL Plan Confirmation:<br/>• Every tier (0–4) has<br/>  plan step + spec<br/>• /build:quick creates spec,<br/>  presents plan, waits for<br/>  user confirmation<br/>• Blast radius analyzed<br/>• Jules: HITL via PR review"]
+        safe_antireg_g["Anti-Regression:<br/>• Step 0: Full test baseline<br/>  BEFORE implementation<br/>• Full test suite AFTER<br/>• Compare vs. baseline<br/>• ALL tiers, ALL changes"]
+        safe_ownership_g["Human Ownership:<br/>• Agent recommends commits<br/>• Human manages repository<br/>• settings.json: approval modes<br/>• Review phase: approve_always"]
+    end
+
     subgraph green["Green by Design (Structural + Enforcement)"]
         green_mech["Structural Mechanisms<br/>• Batch limits (500 lines)<br/>  → no runaway codegen<br/>• JIT loading (KB)<br/>  → efficient context<br/>• Artifact chain<br/>  → no redundancy<br/>• Phase skipping<br/>  → skip unnecessary work"]
         green_dim["Efficiency Review<br/>(Code Review Dimension)<br/>• Unbounded queries<br/>• Missing pagination/caching<br/>• Polling vs events<br/>• O(n²+) algorithms<br/>• Async patterns<br/>• Idle resources"]
@@ -111,6 +117,10 @@ graph TB
     agents -->|Generate| artifacts
     artifacts -->|Tracked in| state
     artifacts -->|Integrity verified| blast_radius_gemini
+    safe_hitl_g -->|Embedded in| toml
+    safe_antireg_g -->|Enforced at| gates
+    safe_ownership_g -->|Governed by| governance
+    safe_hitl_g -->|+ Blast radius| blast_radius_gemini
     infra -->|Logs to| audit
 
     green_mech -->|Embedded in| gemini_cli
@@ -131,6 +141,7 @@ graph TB
     style infra fill:#9C27B0,stroke:#6A1B9A,color:#fff
     style gates fill:#FF6D00,stroke:#E65100,stroke-width:2px,color:#fff
     style blast_radius_gemini fill:#FF6D00,stroke:#E65100,stroke-width:2px,color:#fff
+    style safe_by_design_gemini fill:#D32F2F,stroke:#B71C1C,stroke-width:2px,color:#fff
     style agents fill:#00BCD4,stroke:#006064,color:#fff
     style state fill:#455A64,stroke:#263238,color:#fff
     style green fill:#4CAF50,stroke:#1B5E20,stroke-width:2px,color:#fff

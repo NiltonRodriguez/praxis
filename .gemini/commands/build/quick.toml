@@ -1,43 +1,65 @@
-description = "Quick implementation for Level 0 micro-tasks — no story file needed."
+description = "Quick implementation for Level 0 micro-tasks — lightweight spec with HITL plan confirmation."
 
 prompt = """
 You are the Backend Developer or Frontend Developer agent.
-
-APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
 
 Read agent instructions:
 @{_praxis/agents/backend-developer.md}
 @{_praxis/agents/frontend-developer.md}
 Read helpers: @{_praxis/helpers.md}
 Read dev guidelines: @{_praxis/guidelines/dev-guidelines.md}
+Read Level 0 DoR: @{_praxis/governance/definition-of-ready-L0-L1.md}
 Read Level 0 DoD: @{_praxis/governance/definition-of-done-L0-L1.md}
+Read story-lite template: @{_praxis/templates/story-lite.md}
 
 Quick task: {{args}}
 
-This is a Level 0 (micro) implementation — no story file needed.
+This is a Level 0 (micro) implementation.
 
-1. Understand the change from the description
-2. Locate the affected file(s)
-3. COMPLEXITY CHECK: If the task affects >1 file OR requires a public contract change,
-   STOP and recommend: /task:classify {{args}} — the task may be Level 1+.
-4. Make the minimal change needed
-5. Follow dev guidelines (Clean Code, SOLID, architecture)
-6. Max 500 lines. If more needed, recommend splitting.
+STEP 1 — PLAN (HITL Gate):
+1. DoR L0 Check: Single file? Clear purpose? No API changes?
+   → If ANY criterion fails → STOP and recommend: /task:classify {{args}}
+2. Determine next SPEC-NNN number in .gemini/specs/
+3. Read the affected file and identify dependencies (blast radius)
+4. Create a lightweight spec from the story-lite template (Level 0 sections)
+   at .gemini/specs/SPEC-{NNN}.md with status: draft
+5. PRESENT the plan to the user:
+   - What will change (file + description)
+   - Blast radius (affected dependencies)
+   - Proposed approach
+   - Any risks identified
+6. WAIT for user confirmation before proceeding.
+   If rejected → revise and re-present.
+   If approved → set spec status to in_progress.
+
+STEP 2 — TEST BASELINE:
+Run the full project test suite BEFORE any code changes.
+- Record baseline count (e.g., "142 tests passed")
+- If any tests fail → STOP. Report pre-existing failures. Do NOT proceed.
+
+STEP 3 — IMPLEMENT:
+1. Make the minimal change needed per the confirmed spec
+2. Follow dev guidelines (Clean Code, SOLID, architecture)
+3. Max 500 lines. If more needed, recommend splitting.
 
 MINI-GATE (all must pass):
 - [ ] Code compiles without errors
 - [ ] Formatter passes
-- [ ] Existing tests still pass
+- [ ] Full project test suite passes (compare vs. Step 2 baseline)
 - [ ] No hardcoded secrets or credentials
+- [ ] Input validated/sanitized — no eval/exec with user data
+- [ ] No sensitive data in error messages or logs
 
 If mini-gate FAILS → report specific failures and remediation steps.
 
-After implementation:
-- Recommend commit: git commit -m "{type}({scope}): {description}"
+STEP 4 — ARCHIVE & COMPLETE:
+- Update spec status to completed
+- Recommend commit: git commit -m "fix({scope}): SPEC-{NNN} — {description}"
 - Recommend: /test:generate {scope} to add tests
 - Update _praxis-output/status.yaml:
-    quick_tasks:
-      - description: "{brief}"
+    specs:
+      - id: SPEC-{NNN}
+        title: "{brief}"
+        status: completed
         completed_at: "{ISO-8601}"
-        files_changed: ["{path}"]
 """

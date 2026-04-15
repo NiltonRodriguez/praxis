@@ -29,7 +29,7 @@ graph TB
     end
 
     subgraph scales["Scale Adaptation (Tiers 0-4)"]
-        l0["TIER 0: Solo<br/>Build+Test only<br/>Quick tasks"]
+        l0["TIER 0: Solo<br/>Plan(lite)+Build+Test<br/>HITL plan confirmation<br/>Quick tasks"]
         l1["TIER 1: Startup<br/>Plan→Build→Test→Review"]
         l2["TIER 2: Medium<br/>Architecture + AI Specs<br/>7 phases"]
         l3["TIER 3: Large<br/>Full 10 phases<br/>Discovery + Design + Retro"]
@@ -40,7 +40,7 @@ graph TB
         lay1["Layer 1: Methodology<br/>10 phases, 16 agents<br/>Artifact chain<br/>DoR/DoD by tier"]
         lay2["Layer 2: Standards<br/>Golden rules<br/>IEEE 830 + INVEST<br/>DORA 2025"]
         lay3["Layer 3: Enforcement<br/>10 quality gates<br/>Tool allowlists<br/>Batch limits: 500 lines"]
-        lay4["Layer 4: Quality Triad<br/>Green by Design<br/>Refactoring (advise|enforce)<br/>Observability (enforce|advise|off)<br/>Config: config.yaml"]
+        lay4["Layer 4: Quality Triad + Safety<br/>Green by Design<br/>Safe by Design<br/>Refactoring (advise|enforce)<br/>Observability (enforce|advise|off)<br/>Config: config.yaml"]
     end
 
     subgraph artifacts["Artifact Chain (Each → Next)"]
@@ -59,6 +59,12 @@ graph TB
     subgraph blast_radius["Blast Radius (Artifact Integrity)"]
         br_doc["Every story at L2+<br/>includes Blast Radius:<br/>• Affected dependencies<br/>• Dependents table<br/>• Mitigation strategy"]
         br_review["Code Reviewer verifies<br/>no undocumented<br/>cross-module impact<br/>(L1: advisory;<br/> L2+: required)"]
+    end
+
+    subgraph safe_by_design["Safe by Design (HITL + Traceability)"]
+        safe_hitl["HITL Plan Confirmation:<br/>• Every tier (0–4) has<br/>  a plan step<br/>• User confirms before<br/>  any code is written<br/>• Blast radius presented<br/>• Spec created for traceability"]
+        safe_antireg["Anti-Regression:<br/>• Full test suite baseline<br/>  BEFORE implementation<br/>• Full test suite AFTER<br/>  implementation<br/>• Compare vs. baseline<br/>• ALL tiers, ALL changes"]
+        safe_ownership["Human Ownership:<br/>• Agent recommends commits<br/>• Human manages repository<br/>• Human approves merges<br/>• Human owns deployment"]
     end
 
     subgraph security["Security (4 Domains)"]
@@ -133,6 +139,11 @@ graph TB
     p9 --> br_review
     br_review -->|integrity check| g9_detail
 
+    safe_hitl -->|Embedded in| methodology
+    safe_antireg -->|Enforced at| baseline_gates
+    safe_ownership -->|Governed by| governance
+    safe_hitl -->|+ Blast radius| blast_radius
+
     methodology -->|References| kb_router
     kb_router -->|Loads per decision| kb_arch
     kb_router -->|Loads per decision| kb_patterns
@@ -180,6 +191,7 @@ graph TB
     style governance fill:#9C27B0,stroke:#6A1B9A,stroke-width:2px,color:#fff
     style artifacts fill:#00BCD4,stroke:#006064,color:#fff
     style blast_radius fill:#FF6D00,stroke:#E65100,stroke-width:2px,color:#fff
+    style safe_by_design fill:#D32F2F,stroke:#B71C1C,stroke-width:2px,color:#fff
     style security fill:#E91E63,stroke:#880E4F,color:#fff
     style agents_group fill:#3F51B5,stroke:#1A237E,color:#fff
     style green fill:#4CAF50,stroke:#1B5E20,stroke-width:2px,color:#fff

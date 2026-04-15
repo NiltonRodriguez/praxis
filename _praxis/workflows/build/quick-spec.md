@@ -6,7 +6,7 @@
 
 ## Purpose
 
-The Level 1 implementation workflow — the middle path between `/build:quick` (Level 0, no spec) and `/build:story` (Level 2+, full spec). Generates a lightweight spec, validates it against Level 1 DoR, implements, and verifies against Level 1 DoD.
+The Level 1 implementation workflow — the middle path between `/build:quick` (Level 0, lightweight spec) and `/build:story` (Level 2+, full spec). Generates a lightweight spec, validates it against Level 1 DoR, implements, and verifies against Level 1 DoD.
 
 ---
 

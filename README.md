@@ -17,7 +17,7 @@
 
 ## What Is PRAXIS?
 
-PRAXIS orchestrates the full product lifecycle — from ideation through deployment — using AI agents governed by enterprise-grade security and compliance controls.
+PRAXIS orchestrates the full product lifecycle — from ideation through deployment — using AI agents governed by structured security and governance controls.
 
 Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from the ground up to leverage Gemini CLI's native features as first-class primitives:
 
@@ -46,13 +46,15 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 
 4. **Green by design.** Computational waste is prevented structurally at design time through batch limits, JIT loading, artifact chains, phase skipping, and algorithm complexity constraints — rather than measured after the fact. Efficiency is a built-in quality attribute, not an afterthought. Refactoring cures waste in existing code; observability provides visibility into runtime behavior.
 
-5. **Checkpoint at every gate.** Quality gates create Gemini checkpoints. Failed phases roll back to the checkpoint — no manual undo needed.
+5. **Safe by design.** Every change at every tier — including single-file micro-fixes — has a plan step with HITL confirmation, blast radius analysis, spec traceability, and full test suite anti-regression. The human confirms what will change before any code is written. Safety is a structural property of every workflow, not an opt-in behavior.
 
-6. **One artifact in, one artifact out.** Every phase consumes a defined input and produces a defined output, creating a traceable chain from idea to deployment.
+6. **Checkpoint at every gate.** Quality gates create Gemini checkpoints. Failed phases roll back to the checkpoint — no manual undo needed.
 
-7. **Gemini-native, not Gemini-adapted.** Every capability uses the native mechanism: TOML for commands, `settings.json` for governance, hooks for automation.
+7. **One artifact in, one artifact out.** Every phase consumes a defined input and produces a defined output, creating a traceable chain from idea to deployment.
 
-8. **Extensible by default.** The Builder system creates custom agents, workflows, and templates without modifying framework core files.
+8. **Gemini-native, not Gemini-adapted.** Every capability uses the native mechanism: TOML for commands, `settings.json` for governance, hooks for automation.
+
+9. **Extensible by default.** The Builder system creates custom agents, workflows, and templates without modifying framework core files.
 
 ---
 
@@ -194,7 +196,7 @@ Not every project needs all 10 phases. The level determines which phases run:
 
 | Level | Scope | Stories | Phases Used | Entry Command |
 |-------|-------|---------|-------------|---------------|
-| **0** Micro | 1 file | Bug fix, hotfix | Build + Test | `/build:quick {desc}` |
+| **0** Micro | 1 file | Bug fix, hotfix | Plan + Build + Test | `/build:quick {desc}` |
 | **1** Small | ≤3 files | Single feature | Plan + Build + Test + Review | `/build:spec {desc}` |
 | **2** Medium | ≤10 files | Feature set | Plan → Validate → Architect → Stories → Build → Test → Review | `/plan:brief` |
 | **3** Large | ≤40 files | System increment | All 10 phases | `/discover:research` |
@@ -250,7 +252,7 @@ Agents need domain knowledge to make correct architecture decisions without hall
 
 **How it works:** The router file is always loaded by build and review agents. When an agent encounters an architecture decision (e.g., "which pattern for this service?"), it follows `@` references in the router to load only the relevant catalog section. No file exceeds ~1,200 lines. Total knowledge base: ~5,800 lines across 9 files.
 
-This is a **file-based RAG without RAG infrastructure** — the framework stays tool-independent while preventing the hallucinated patterns and trade-offs that plague ungrounded AI agents.
+This is a **file-based RAG without RAG infrastructure** — the framework stays tool-independent while significantly reducing the hallucinated patterns and trade-offs that plague ungrounded AI agents.
 
 ---
 
@@ -339,7 +341,7 @@ Stories include a detailed **AI Implementation Spec** section designed to preven
 - **File Map**: Exact file paths per project architecture
 - **Edge Cases**: Scenarios with expected HTTP status codes
 
-This eliminates hallucinated field names, invented API paths, and inconsistent error handling — the agent implements exactly what the spec describes.
+This significantly reduces hallucinated field names, invented API paths, and inconsistent error handling — the agent implements what the spec describes rather than inventing details.
 
 ---
 
@@ -354,7 +356,7 @@ PRAXIS embeds sustainability as a **mandatory quality dimension**, not an option
 | **Batch limits (≤500 lines)** | Runaway code generation cycles | `config.yaml`, Code Reviewer, Builder |
 | **JIT knowledge loading** | Loading entire KB when only one section is needed | Knowledge Base router, per-phase context |
 | **Artifact chain** | Redundant context loading across phases | Phase workflow definitions |
-| **Phase skipping** | Unnecessary phases for small tasks | Level 0 skips 8/10 phases |
+| **Phase skipping** | Unnecessary phases for small tasks | Level 0 skips 7/10 phases |
 | **Cyclomatic complexity ≤10** | Wasteful branching and control flow | Pre-commit gates, Code Reviewer |
 | **Event-driven preference** | Polling loops consuming resources | Architecture styles, design patterns |
 | **Caching patterns** | Redundant computation and data fetching | Design patterns, Code Reviewer |
@@ -709,3 +711,44 @@ PRAXIS draws significant inspiration from the **BMAD Method** (Breakthrough Meth
 PRAXIS extends these concepts with Gemini-native enforcement (4-layer model), phase-contextual governance, artifact chain context loading, checkpoint-as-gate protocol, 4-domain security architecture (OWASP Web + OWASP LLM + OWASP Agentic + NIST AI RMF), and a JIT-loaded architecture knowledge base — none of which exist in BMAD.
 
 BMAD Method is MIT licensed. BMAD and BMAD-METHOD are trademarks of BMad Code, LLC.
+
+---
+
+## Disclaimer
+
+**This framework is provided "as is", without warranty of any kind.** See the [MIT License](LICENSE) for the full legal text.
+
+By using PRAXIS, you acknowledge and agree to the following:
+
+### No Warranty or Guarantee
+
+PRAXIS is an open-source methodology framework. It does not guarantee bug-free code, secure systems, production readiness, regulatory compliance, or any specific outcome. All quality gates, security controls, and governance mechanisms are **best-effort structural aids** — not certifications or guarantees.
+
+### AI Output Responsibility
+
+PRAXIS governs AI agent behavior through structured prompts, workflows, and enforcement layers. However, **AI-generated outputs — including code, architecture decisions, security assessments, and test suites — may contain errors, vulnerabilities, or omissions.** The human operator is solely responsible for reviewing, validating, and approving all AI-generated artifacts before use in any environment.
+
+### Not Professional Advice
+
+Nothing in this framework constitutes legal, security, compliance, or professional advice. PRAXIS references standards (OWASP, NIST AI RMF, DORA, ISTQB, WCAG, GDPR) for structural alignment — **this does not imply certification, endorsement, or compliance with those standards.** Consult qualified professionals for security audits, legal compliance, and regulatory requirements.
+
+### Self-Assessed Scores
+
+All alignment scores (e.g., DORA capability scores) are self-assessed by the framework authors based on structural analysis. They have not been independently audited or verified by the referenced organizations.
+
+### Limitation of Liability
+
+In no event shall the authors or copyright holders be liable for any claim, damages, or other liability arising from the use of this framework, including but not limited to losses caused by AI-generated code, autonomous agent actions, security vulnerabilities, or production incidents. **The human operator assumes full responsibility for all decisions made using PRAXIS-governed workflows.**
+
+### Safe by Design — Shared Responsibility
+
+PRAXIS implements structural safety mechanisms (HITL confirmation, spec traceability, blast radius analysis, test anti-regression) to reduce the risk of autonomous AI agent actions. These mechanisms **reduce risk but do not eliminate it.** The human operator must:
+
+- Review and confirm every plan before implementation
+- Validate all generated code before committing or deploying
+- Maintain ownership of the repository and deployment pipeline
+- Exercise independent judgment on all AI recommendations
+
+### Trademarks
+
+PRAXIS is not affiliated with, endorsed by, or sponsored by Google, OWASP Foundation, NIST, DORA (DevOps Research and Assessment), ISTQB, W3C, or any other referenced organization. All trademarks belong to their respective owners.

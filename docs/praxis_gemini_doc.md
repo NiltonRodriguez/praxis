@@ -34,8 +34,9 @@
   - [3.5 AI Implementation Specs](#35-ai-implementation-specs)
   - [3.6 Ecosystem Integration Matrix](#36-ecosystem-integration-matrix)
   - [3.7 Green by Design](#37-green-by-design)
-  - [3.8 Refactoring — Guided Code Health](#38-refactoring--guided-code-health)
-  - [3.9 Observability — Three-Pillar Telemetry](#39-observability--three-pillar-telemetry)
+  - [3.8 Safe by Design](#38-safe-by-design)
+  - [3.9 Refactoring — Guided Code Health](#39-refactoring--guided-code-health)
+  - [3.10 Observability — Three-Pillar Telemetry](#310-observability--three-pillar-telemetry)
 - [4. Quick Reference](#4-quick-reference)
   - [4.1 Complete Command Reference](#41-complete-command-reference)
   - [4.2 Agent Activation Matrix](#42-agent-activation-matrix)
@@ -97,7 +98,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 - **AI agents are functional, not persona-based** — defined by what they do, not who they pretend to be (saving 15–30% context overhead)
 - **Every phase produces traceable artifacts** — each phase reads only its predecessor's output, maintaining an efficient artifact chain
 - **Quality is enforced by gates**, not guidelines — failing a gate blocks progress with specific remediation guidance
-- **The framework adapts to scope**, not the other way around — Tier 0 (micro) uses 2 phases, Tier 4 (enterprise) uses all 10
+- **The framework adapts to scope**, not the other way around — Tier 0 (micro) uses 3 phases, Tier 4 (enterprise) uses all 10
 
 #### Core Beliefs
 
@@ -111,6 +112,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Context efficiency** | Each phase reads ≤500 lines; JIT loading prevents context overflow |
 | **Tool independence** | Core methodology works with any LLM; platform bridges are separate |
 | **Green by Design** | Sustainability is a built-in quality attribute — batch limits, JIT loading, artifact chains, and phase skipping eliminate computational waste structurally |
+| **Safe by Design** | Every change at every tier has a plan step with HITL confirmation, blast radius analysis, spec traceability, and full test suite anti-regression — safety is structural, not optional |
 
 ---
 
@@ -133,6 +135,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Batch Limits** | Max 500 lines per invocation, ≤3 endpoints per story, ≤5 UI components per story |
 | **Dual-Mode Agents** | Autonomous (Tier 0–1) or Interactive (Tier 2+) with per-agent overrides |
 | **Green by Design** | Efficiency & sustainability enforced via code review, readiness checks, and DoD criteria — preventing computational waste at design time |
+| **Safe by Design** | HITL plan confirmation, blast radius analysis, spec traceability, and full test suite anti-regression at every tier — safety is structural, not optional |
 | **Refactoring** | Code smell detection + technique mapping following Refactoring Guru methodology — advisory by default, user-driven decisions |
 | **Observability** | Three-pillar telemetry (metrics, logs, traces) across backend, frontend, and agentic systems — advisory by default, enforced when infrastructure exists |
 
@@ -498,7 +501,8 @@ A requirement or story is "Ready" when it passes verification. DoR scales with l
 
 A story is "Done" when ALL criteria are met. DoD scales with level:
 
-**Level 0 — Micro (7 criteria):**
+**Level 0 — Micro (8 criteria):**
+- [ ] Spec archived (status: `completed`)
 - [ ] Compiles
 - [ ] Formatted
 - [ ] **Full project test suite passes** (all existing tests still pass)
@@ -604,11 +608,12 @@ This section provides an exhaustive breakdown of each tier. Every tier follows t
 
 > **Scope**: Single-file bug fix, hotfix, or micro-task
 > **Max Files**: 1
-> **Phases Active**: Build + Test (2 of 10)
-> **Phases Skipped**: Discover, Plan, Validate, Architect, Design, Stories, Review, Retro
+> **Phases Active**: Plan (lite) + Build + Test (3 of 10)
+> **Phases Skipped**: Discover, Validate, Architect, Design, Stories, Review, Retro
 > **Typical Duration**: Minutes
 > **Gemini CLI Entry**: `/build:quick {description}`
 > **Use Cases**: Bug fixes, hotfixes, typo corrections, config changes, small refactors
+> **Safe by Design**: Every change — even a 1-line fix — is planned, presented to the user, traced via spec, and validated against the full test suite.
 
 #### 2.0.1 Tier Diagram
 
@@ -620,23 +625,34 @@ graph TD
     Start --> DoR{"DoR L0 Check<br/>✓ Single file?<br/>✓ Clear purpose?<br/>✓ No API changes?"}
 
     DoR -->|FAIL| Escalate["⬆️ Escalate to Tier 1+<br/>Use /build:spec or /plan:brief"]
-    DoR -->|PASS| Build["STEP 1: BUILD<br/>👤 Backend or Frontend Dev<br/>━━━━━━━━━━━━━━━━<br/>• Read bug description<br/>• Identify affected file<br/>• Implement fix<br/>• ≤500 lines changed<br/>• GEMINI.md + backend/ or frontend/ GEMINI.md loaded"]
+    DoR -->|PASS| Plan["STEP 1: PLAN<br/>👤 Backend or Frontend Dev<br/>━━━━━━━━━━━━━━━━<br/>• Create spec (story-lite)<br/>• Identify blast radius<br/>• Present plan to user<br/>• ⏸️ WAIT for confirmation<br/>• GEMINI.md + layer GEMINI loaded"]
+
+    Plan --> HITL{"🧑 HITL Gate<br/>User confirms plan?"}
+
+    HITL -->|REJECT| Revise["Revise plan<br/>→ Return to Plan"]
+    Revise --> Plan
+    HITL -->|APPROVE| Baseline["STEP 2: TEST BASELINE<br/>Run full project test suite<br/>━━━━━━━━━━━━━━━━<br/>• Record passing count<br/>• FAIL → STOP"]
+
+    Baseline -->|FAIL| StopBaseline["🛑 STOP<br/>Report pre-existing failures"]
+    Baseline -->|PASS| Build["STEP 3: BUILD<br/>👤 Backend or Frontend Dev<br/>━━━━━━━━━━━━━━━━<br/>• Implement fix per spec<br/>• ≤500 lines changed<br/>• GEMINI.md + backend/ or frontend/ GEMINI.md loaded"]
 
     Build --> Gate7{"GATE 7 Mini-Check<br/>✓ Compiles?<br/>✓ Formatted?<br/>✓ No secrets?<br/>✓ Input safe?<br/>✓ No sensitive logs?"}
 
     Gate7 -->|FAIL| FixBuild["Fix Issues<br/>→ Return to Build"]
     FixBuild --> Build
-    Gate7 -->|PASS| Test["STEP 2: TEST<br/>👤 Test Engineer (implicit)<br/>━━━━━━━━━━━━━━━━<br/>• Run existing test suite<br/>• Verify no regressions<br/>• tests/GEMINI.md loaded"]
+    Gate7 -->|PASS| Test["STEP 4: TEST<br/>👤 Test Engineer (implicit)<br/>━━━━━━━━━━━━━━━━<br/>• Run full test suite<br/>• Compare vs. baseline<br/>• tests/GEMINI.md loaded"]
 
     Test --> Gate8{"GATE 8 Lite<br/>✓ All existing tests pass?<br/>✓ No regressions?"}
 
     Gate8 -->|FAIL| FixTest["Fix Regressions<br/>→ Return to Build"]
     FixTest --> Build
-    Gate8 -->|PASS| DoD{"DoD L0 Check<br/>✓ Compiles<br/>✓ Formatted<br/>✓ Tests pass<br/>✓ No secrets<br/>✓ Input safe<br/>✓ No sensitive logs"}
+    Gate8 -->|PASS| DoD{"DoD L0 Check<br/>✓ Compiles<br/>✓ Formatted<br/>✓ Tests pass<br/>✓ No secrets<br/>✓ Input safe<br/>✓ No sensitive logs<br/>✓ Spec archived"}
 
-    DoD -->|PASS| Done(["✅ DONE<br/>Commit + update status.yaml<br/>Checkpoint: praxis-gate-7-build"])
+    DoD -->|PASS| Done(["✅ DONE<br/>Spec completed + commit<br/>+ update status.yaml<br/>Checkpoint: praxis-gate-7-build"])
 
     style Start fill:#339af0,color:#fff
+    style Plan fill:#63e6be,color:#000
+    style HITL fill:#ff6b6b,color:#fff
     style Build fill:#ff8787,color:#000
     style Test fill:#b197fc,color:#000
     style Done fill:#51cf66,color:#000
@@ -644,6 +660,7 @@ graph TD
     style Gate7 fill:#ffd43b,color:#000
     style Gate8 fill:#ffd43b,color:#000
     style DoD fill:#ffd43b,color:#000
+    style Baseline fill:#b197fc,color:#000
 ```
 
 ##### ASCII Fallback
@@ -665,13 +682,38 @@ graph TD
                  PASS │          FAIL → Escalate (/build:spec or /plan:brief)
                       ▼
     ┌────────────────────────────────────┐
-    │  STEP 1: BUILD                     │
+    │  STEP 1: PLAN                      │
+    │  Agent: Backend/Frontend Dev       │
+    │  Context: GEMINI.md + layer GEMINI │
+    │  ──────────────────────────────    │
+    │  • Create spec (story-lite)        │
+    │  • Identify blast radius           │
+    │  • Present plan to user            │
+    │  Output: .gemini/specs/SPEC-NNN.md │
+    └─────────────────┬──────────────────┘
+                      ▼
+              ┌───────────────────┐
+              │  🧑 HITL Gate     │
+              │  User confirms    │
+              │  plan?            │
+              └───────┬───────────┘
+                 YES  │          NO → Revise & re-present
+                      ▼
+    ┌────────────────────────────────────┐
+    │  STEP 2: TEST BASELINE             │
+    │  Run full project test suite       │
+    │  Record count (e.g., 142 passed)   │
+    │  FAIL → STOP (do not proceed)      │
+    └─────────────────┬──────────────────┘
+                 PASS │
+                      ▼
+    ┌────────────────────────────────────┐
+    │  STEP 3: BUILD                     │
     │  Agent: Backend or Frontend Dev    │
     │  Context: GEMINI.md + layer GEMINI │
     │  ──────────────────────────────    │
-    │  • Read bug description            │
-    │  • Identify affected file          │
-    │  • Implement fix (≤500 lines)      │
+    │  • Implement fix per spec          │
+    │  • ≤500 lines changed              │
     │  Output: Modified source file      │
     └─────────────────┬──────────────────┘
                       ▼
@@ -687,11 +729,12 @@ graph TD
                  PASS │          FAIL → Fix & retry
                       ▼
     ┌─────────────────────────────────────┐
-    │  STEP 2: TEST                       │
+    │  STEP 4: TEST                       │
     │  Agent: Test Engineer (implicit)    │
     │  Context: tests/GEMINI.md           │
     │  ──────────────────────────────     │
-    │  • Run existing test suite          │
+    │  • Run full test suite              │
+    │  • Compare vs. baseline             │
     │  • Verify no regressions            │
     │  Output: Test results (all pass)    │
     └─────────────────┬───────────────────┘
@@ -705,11 +748,12 @@ graph TD
                       ▼
               ┌───────────────────┐
               │   DoD L0 Check    │
-              │ (7 criteria)      │
+              │ (8 criteria)      │
               └───────┬───────────┘
                       ▼
               ┌───────────────────┐
               │     ✅ DONE       │
+              │ Spec completed    │
               │ Commit + status   │
               │ + checkpoint      │
               └───────────────────┘
@@ -730,22 +774,46 @@ graph TD
 | **Key trigger for escalation** | If fix requires >1 file, changes a public API contract, or introduces a new dependency |
 | **Gemini CLI** | Agent auto-validates when invoked via `/build:quick`; for manual classification use `/task:classify` |
 
-##### Step 1: BUILD
+##### Step 1: PLAN (Spec Creation + Blast Radius + HITL Confirmation)
 
-**Purpose**: Implement the fix in a single source file.
+**Purpose**: Create a traceable spec, analyze blast radius, and confirm the plan with the user before writing any code.
 
 | Aspect | Detail |
 |--------|--------|
 | **Agent** | Backend Developer (if backend file) or Frontend Developer (if frontend file) — auto-selected by file location |
 | **Gemini CLI Command** | `/build:quick Fix the null pointer exception when an expired JWT token is passed to the /auth/refresh endpoint` |
-| **Context Loaded** | Root `GEMINI.md` + `backend/GEMINI.md` or `frontend/GEMINI.md` (auto-loaded by directory) + `_praxis/governance/definition-of-done-L0-L1.md` + `_praxis/governance/definition-of-ready-L0-L1.md` |
-| **Input** | Bug description (from command argument), affected file path, project context |
-| **Process** | (1) Read bug description and understand intent → (2) Read the affected file → (3) Read project architecture context for conventions → (4) Implement the fix following existing code style → (5) Ensure change is ≤500 lines → (6) Self-validate against Gate 7 mini-check |
+| **Context Loaded** | Root `GEMINI.md` + `backend/GEMINI.md` or `frontend/GEMINI.md` (auto-loaded by directory) + `_praxis/governance/definition-of-done-L0-L1.md` + `_praxis/governance/definition-of-ready-L0-L1.md` + `_praxis/templates/story-lite.md` |
+| **Input** | Bug description (from command argument), project context |
+| **Process** | (1) Determine next spec number (highest SPEC-NNN + 1) → (2) Read the user's description and locate the affected file → (3) Read existing code in the affected area → (4) Identify affected dependencies (blast radius) → (5) Generate lightweight spec from story-lite template (Level 0 sections) → (6) **Present plan to user**: what will change, blast radius, proposed approach, risks → (7) **WAIT for user confirmation** |
+| **Output** | Spec file at `.gemini/specs/SPEC-{NNN}.md` using the story-lite template (Level 0) |
+| **Template** | `_praxis/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected file (max 1), affected dependencies, technical context, acceptance criteria (1 AC), security check, verification command, DoD checklist |
+| **HITL Gate** | The user **must confirm** the plan before the agent proceeds. This is the Safe by Design guarantee: no code is written without human awareness and approval of what will change. |
+| **On user rejection** | Revise the spec based on feedback and re-present |
+| **On user approval** | Set spec status to `in_progress` and proceed to Step 2 |
+
+##### Step 2: RUN FULL TEST SUITE BASELINE
+
+| Aspect | Detail |
+|--------|--------|
+| **Purpose** | Establish a green baseline before writing any code |
+| **Process** | Run the **full project test suite**. Record the count (e.g., "142 tests passed"). |
+| **On PASS** | Proceed to Step 3 (Build) |
+| **On FAIL** | **STOP — do not proceed.** Report pre-existing failures to the user. The baseline must be green before implementation begins. |
+
+##### Step 3: BUILD
+
+**Purpose**: Implement the fix in a single source file, per the confirmed spec.
+
+| Aspect | Detail |
+|--------|--------|
+| **Agent** | Backend Developer (if backend file) or Frontend Developer (if frontend file) — auto-selected by file location |
+| **Context Loaded** | Root `GEMINI.md` + `backend/GEMINI.md` or `frontend/GEMINI.md` (auto-loaded by directory) |
+| **Input** | Confirmed spec (SPEC-NNN.md), affected file path, project context |
+| **Process** | (1) Read the spec for requirements and approach → (2) Read the affected file → (3) Read project architecture context for conventions → (4) Implement the fix following existing code style → (5) Ensure change is ≤500 lines → (6) Self-validate against Gate 7 mini-check |
 | **Output** | Modified source file with the fix applied |
-| **Templates used** | None — Tier 0 does not use story templates |
 | **Quality criteria** | Compiles, formatted per project standards, no hardcoded secrets, input validated/sanitized at entry points, no sensitive data in logs, cyclomatic complexity ≤10 |
 | **Batch limit** | ≤500 lines of changed code. If exceeded → STOP and escalate to Tier 1 |
-| **Commit convention** | `fix({scope}): {description}` — e.g., `fix(auth): prevent null pointer on expired token` |
+| **Commit convention** | `fix({scope}): SPEC-{NNN} — {description}` — e.g., `fix(auth): SPEC-042 — prevent null pointer on expired token` |
 
 ##### Gate 7 Mini-Check
 
@@ -761,7 +829,7 @@ graph TD
 | Complexity | Cyclomatic complexity ≤10 per function | Refactor complex functions |
 | **Full test suite** | **Full project test suite passes** | **Fix regressions before proceeding** |
 
-##### Step 2: TEST
+##### Step 4: TEST
 
 **Purpose**: Verify the fix doesn't break existing functionality.
 
@@ -770,7 +838,7 @@ graph TD
 | **Agent** | Test Engineer (often implicit — the build agent runs existing tests) |
 | **Context Loaded** | `tests/GEMINI.md` (auto-loaded when working in tests/) |
 | **Input** | Modified source file, existing test suite |
-| **Process** | (1) Run the **full project test suite** → (2) Verify all tests pass → (3) Confirm no regressions introduced |
+| **Process** | (1) Run the **full project test suite** → (2) Compare against Step 2 baseline → (3) Verify all tests pass → (4) Confirm no regressions introduced |
 | **Output** | Test execution results (all passing) |
 | **Note** | Tier 0 does NOT require writing new tests — only verifying existing tests still pass. If the bug exposed a gap in test coverage, the developer may optionally add a regression test, but this is not mandatory at Tier 0. |
 
@@ -785,7 +853,7 @@ graph TD
 
 ##### DoD Level 0 Check
 
-**Purpose**: Final confirmation that all 7 Done criteria are met before the task is considered complete.
+**Purpose**: Final confirmation that all 8 Done criteria are met before the task is considered complete.
 
 | # | Criterion | Verification |
 |---|-----------|-------------|
@@ -796,6 +864,7 @@ graph TD
 | 5 | Input safe | Entry-point validation present |
 | 6 | No sensitive logs | No PII/credentials in log statements |
 | 7 | No unbounded queries | All data access bounded (LIMIT, pagination, or equivalent) |
+| 8 | Spec archived | Spec file status set to `completed` in `.gemini/specs/` |
 
 #### 2.0.3 Execution Guide
 
@@ -817,12 +886,12 @@ graph TD
    - Loads `GEMINI.md` (root) → reads golden rules, standards, command reference
    - Loads DoR L0-L1 governance via `@_praxis/governance/definition-of-ready-L0-L1.md`
    - Loads DoD L0-L1 governance via `@_praxis/governance/definition-of-done-L0-L1.md`
+   - Loads story-lite template via `@_praxis/templates/story-lite.md`
    - Validates DoR L0 (single file, no API changes)
-   - Identifies the affected file → auto-loads `backend/GEMINI.md` or `frontend/GEMINI.md`
-   - Implements the fix
-   - Runs Gate 7 mini-check
-   - Executes existing tests
-   - Creates checkpoint on success
+   - Creates a lightweight spec with blast radius analysis
+   - **Presents the plan to the user and waits for confirmation**
+   - After confirmation: runs test baseline, implements the fix, runs Gate 7 + full test suite
+   - Archives the spec and creates checkpoint on success
 
 ##### What to Expect Step-by-Step
 
@@ -830,16 +899,20 @@ graph TD
 |------|-------------|-------------------|----------|
 | Context load | GEMINI.md hierarchy loaded | `Reading GEMINI.md...` | Seconds |
 | DoR check | Agent confirms task is Tier 0 scope | Agent reports "Level 0 confirmed" or escalates | Seconds |
-| Build | Agent reads file, applies fix | Code changes shown in diff format; auto-approved via `auto_edit` | 1–3 minutes |
+| Plan | Agent creates spec + blast radius analysis | Spec details + blast radius presented to user | 1–2 minutes |
+| **HITL confirmation** | **Agent waits for user to confirm/reject plan** | **"Confirm plan? [Y/N]"** | **User-dependent** |
+| Test baseline | Full project test suite runs | Terminal shows test runner output | Depends on suite |
+| Build | Agent reads file, applies fix per spec | Code changes shown in diff format; auto-approved via `auto_edit` | 1–3 minutes |
 | Gate 7 | Agent runs automated checks + full test suite | Checklist output (PASS/FAIL per criterion) | Seconds |
 | Test | Full project test suite executes | Terminal shows test runner output | Depends on suite |
 | Gate 8 | Agent confirms full project test suite passes | "All N tests passed" or failure details | Seconds |
-| DoD | Agent confirms 7/7 criteria met | Completion summary | Seconds |
-| Commit | Agent commits with conventional format | `fix(scope): description` | Seconds |
+| DoD | Agent confirms 8/8 criteria met | Completion summary | Seconds |
+| Commit | Agent commits with conventional format | `fix(scope): SPEC-NNN — description` | Seconds |
 | Checkpoint | Git checkpoint created | `Checkpoint: praxis-gate-7-build` | Seconds |
 
 ##### How to Continue After Completion
 
+- The spec in `.gemini/specs/` is archived with `status: completed`
 - The `status.yaml` file is updated with the completed task
 - If the fix is insufficient or creates new issues → run another `/build:quick` or escalate with `/build:spec`
 - No retrospective is required at Tier 0
@@ -858,13 +931,14 @@ graph TD
 
 #### 2.0.4 Human-in-the-Loop Analysis
 
-Tier 0 is designed for **maximum autonomy** — the human's role is minimal.
+Tier 0 is designed for **speed with safety** — the human confirms the plan before autonomous execution proceeds.
 
 ##### Intervention Points
 
 | Point | Type | Human Action | Why |
 |-------|------|-------------|-----|
 | **Task description** | Mandatory | Provide clear 1-sentence bug description via `/build:quick` | Agent needs unambiguous intent |
+| **Plan confirmation** | **Mandatory** | **Review spec + blast radius → confirm or reject** | **Safe by Design: no code is written without human awareness** |
 | **DoR escalation** | Conditional | Accept or override escalation decision | Human may know scope better than agent |
 | **Code review** | Recommended | Review the diff before commit | Quick sanity check (optional at Tier 0) |
 | **Test failures** | Conditional | Investigate if agent can't resolve | Some regressions need human judgment |
@@ -873,7 +947,7 @@ Tier 0 is designed for **maximum autonomy** — the human's role is minimal.
 
 | Setting | Tier 0 Value | `.gemini/settings.json` |
 |---------|-------------|------------------------|
-| Agent mode | **Autonomous** | N/A (controlled by `config.yaml` `mode_by_level.level_0: autonomous`) |
+| Agent mode | **Autonomous** (after HITL confirmation) | N/A (controlled by `config.yaml` `mode_by_level.level_0: autonomous`) |
 | Approval mode | **auto_edit** | `{ "approval_mode": "auto_edit" }` |
 | Tool access | **Full** (write, terminal, edit) | Default — no tool restrictions needed |
 
@@ -886,13 +960,13 @@ Tier 0 is designed for **maximum autonomy** — the human's role is minimal.
 }
 ```
 
-- `auto_edit`: Gemini applies file edits automatically without prompting for approval. This is appropriate for Tier 0 because changes are bounded (single file, ≤500 lines).
+- `auto_edit`: Gemini applies file edits automatically without prompting for approval. This is appropriate for Tier 0 because changes are spec-bounded (single file, ≤500 lines) and the user has already confirmed the plan via the HITL gate.
 - `sandbox_mode: false`: Sandboxing is unnecessary for Tier 0 — scope is too small to warrant isolation overhead.
 
 ##### Triggering Autonomous vs. Human-in-the-Loop
 
-- **Autonomous (default)**: Agent receives `/build:quick` → executes Build + Test → commits. No human interaction during execution.
-- **Human-in-the-loop**: Change `settings.json` to `"approval_mode": "approve_always"` — agent will pause after each tool use for human approval. Useful when debugging critical production systems.
+- **Default flow**: Agent receives `/build:quick` → creates spec + blast radius → **presents plan to user** → user confirms → agent executes Build + Test autonomously → commits. The HITL gate is built into every Tier 0 invocation.
+- **Enhanced HITL**: Change `settings.json` to `"approval_mode": "approve_always"` — agent will pause after each tool use for human approval. Useful when debugging critical production systems.
 
 ##### When to Override Default Autonomy
 
@@ -929,6 +1003,7 @@ Read and follow:
 - @_praxis/governance/definition-of-ready-L0-L1.md (DoR L0 section)
 - @_praxis/governance/definition-of-done-L0-L1.md (DoD L0 section)
 - @_praxis/governance/golden-rules.md
+- @_praxis/templates/story-lite.md
 
 TASK: Fix this bug → ${{description}}
 
@@ -936,16 +1011,25 @@ WORKFLOW:
 1. VALIDATE DoR L0: Single file change? Clear purpose? No API changes?
    → If ANY criterion fails → STOP and explain why this needs /build:spec or higher
 
-2. IDENTIFY the affected file and read it
+2. PLAN — Create lightweight spec + blast radius:
+   a. Determine next SPEC-NNN number in .gemini/specs/
+   b. IDENTIFY the affected file and read it
+   c. IDENTIFY affected dependencies (files that import/depend on the affected file)
+   d. GENERATE a story-lite spec (Level 0 sections) at .gemini/specs/SPEC-{NNN}.md
+   e. PRESENT to the user: what will change, blast radius, proposed approach, risks
+   f. WAIT for user confirmation before proceeding
 
-3. IMPLEMENT the fix:
+3. TEST BASELINE: Run the full project test suite before any changes
+   → Record baseline count. If any fail → STOP.
+
+4. IMPLEMENT the fix per the confirmed spec:
    - Follow existing code style and conventions
    - Maximum 500 lines of changes
    - Validate/sanitize input at entry points
    - No hardcoded secrets
    - No sensitive data in logs
 
-4. VERIFY (Gate 7 Mini-Check):
+5. VERIFY (Gate 7 Mini-Check):
    - [ ] Compiles
    - [ ] Formatted
    - [ ] No secrets
@@ -953,11 +1037,13 @@ WORKFLOW:
    - [ ] No sensitive logs
    - [ ] Complexity ≤ 10
 
-5. TEST: Run existing test suite — ALL tests must pass
+6. TEST: Run full project test suite — ALL tests must pass (compare vs. baseline)
 
-6. COMMIT: fix({scope}): {description}
+7. ARCHIVE spec (status: completed)
 
-7. Report DoD L0 status (7 criteria)
+8. COMMIT: fix({scope}): SPEC-{NNN} — {description}
+
+9. Report DoD L0 status (8 criteria)
 """
 ```
 
@@ -1013,16 +1099,40 @@ $ gemini
 > /build:quick Fix the null pointer exception when an expired JWT token is passed to /auth/refresh
 
 [Gemini] Reading GEMINI.md...
-[Gemini] Loading DoR L0-L1... Loading DoD L0-L1... Loading golden-rules...
+[Gemini] Loading DoR L0-L1... Loading DoD L0-L1... Loading golden-rules... Loading story-lite template...
 [Gemini] DoR L0 Check:
   ✓ Single file change: backend/services/auth_service.py
   ✓ Clear purpose: Fix NPE on expired JWT
   ✓ No API changes: No public contract modification
   → Level 0 CONFIRMED
 
+[Gemini] Creating spec SPEC-042...
 [Gemini] Reading backend/services/auth_service.py...
 [Gemini] Loading backend/GEMINI.md...
-[Gemini] Implementing fix...
+[Gemini] Analyzing blast radius...
+  → Affected file: backend/services/auth_service.py
+  → Dependencies: backend/routes/auth_router.py (imports auth_service)
+  → Dependencies: backend/middleware/jwt_middleware.py (uses token validation)
+
+[Gemini] 📋 PLAN — Awaiting your confirmation:
+  ┌──────────────────────────────────────────────────┐
+  │ SPEC-042: Fix NPE on expired JWT token           │
+  │ File: backend/services/auth_service.py           │
+  │ Approach: Add null check for token.expiry         │
+  │   before comparison (line 47). Add early return   │
+  │   with 401 Unauthorized response.                 │
+  │ Blast radius: 2 dependents (auth_router,          │
+  │   jwt_middleware) — validated by full test suite   │
+  │ Risk: Low — defensive null check, no API change   │
+  └──────────────────────────────────────────────────┘
+  Confirm plan? [Y/N]
+
+> Y
+
+[Gemini] Running test baseline: python -m pytest tests/ -x
+  ✓ 142 tests passed — baseline recorded
+
+[Gemini] Implementing fix per SPEC-042...
   → Added null check for token.expiry before comparison (line 47)
   → Added early return with 401 Unauthorized response
 
@@ -1035,10 +1145,11 @@ $ gemini
   ✓ Complexity: 3 (≤10)
 
 [Gemini] Running tests: python -m pytest tests/ -x
-  ✓ 142 tests passed, 0 failed
+  ✓ 142 tests passed, 0 failed (matches baseline)
 
-[Gemini] DoD L0: 7/7 criteria met
-[Gemini] Committing: fix(auth): prevent null pointer on expired JWT token
+[Gemini] DoD L0: 8/8 criteria met
+[Gemini] Archiving SPEC-042 (status: completed)
+[Gemini] Committing: fix(auth): SPEC-042 — prevent null pointer on expired JWT token
 [Gemini] Checkpoint created: praxis-gate-7-build
 ```
 
@@ -1114,17 +1225,21 @@ Antigravity provides a **full agent framework within the IDE** with rules, workf
 Single-file bug fixes, hotfixes, and micro-tasks.
 
 ## Rules
-1. Only modify ONE file per task
-2. Maximum 500 lines of changes
-3. Follow existing code style and architectural patterns
-4. Never hardcode secrets (API keys, passwords, tokens)
-5. Validate/sanitize input at entry points
-6. Do not log sensitive data (PII, credentials)
-7. Run existing tests after fix — all must pass
-8. Commit with conventional format: fix(scope): description
+1. Create a lightweight spec (story-lite) documenting: what changes, why, affected dependencies
+2. Present the plan to the user and wait for confirmation before writing any code
+3. Only modify ONE file per task
+4. Maximum 500 lines of changes
+5. Follow existing code style and architectural patterns
+6. Never hardcode secrets (API keys, passwords, tokens)
+7. Validate/sanitize input at entry points
+8. Do not log sensitive data (PII, credentials)
+9. Run existing tests after fix — all must pass
+10. Archive the spec (status: completed) when done
+11. Commit with conventional format: fix(scope): SPEC-NNN — description
 
 ## Quality Gate (DoD L0)
 Before completing, verify:
+- [ ] Spec archived
 - [ ] Compiles
 - [ ] Formatted
 - [ ] Tests pass (existing)
@@ -1190,7 +1305,9 @@ Not applicable at Tier 0 — single-task execution only.
 
 ##### D. Jules — Async Autonomous Agent
 
-Jules operates as an **asynchronous agent** — it receives a task, works in an isolated VM, and submits results as a pull request. For Tier 0, Jules is suitable for **unattended bug fixes** where immediate feedback is not required.
+Jules operates as an **asynchronous agent** — it receives a task, works in an isolated VM, and submits results as a pull request. For Tier 0, Jules can prepare bug fixes that the human reviews via the pull request — the PR itself serves as the HITL confirmation gate.
+
+> **Safe by Design note**: Jules cannot pause for interactive HITL confirmation during execution. Instead, the HITL gate is shifted to the **pull request review**: Jules creates the spec, implements the fix, and submits a PR. The human reviews the spec + changes + blast radius in the PR before merging. This preserves the Safe by Design guarantee — no code reaches the main branch without human awareness.
 
 ###### AGENTS.md Configuration
 
@@ -1201,18 +1318,21 @@ Jules reads `AGENTS.md` at the project root. The relevant rules for Tier 0 are a
 
 ## Rules
 1. Read `_praxis-output/status.yaml` to understand current project state
+2. Create a lightweight spec (story-lite) before implementing: what changes, why, blast radius
 4. Follow coding standards in `_praxis/guidelines/dev-guidelines.md`
 5. Follow golden rules in `_praxis/governance/golden-rules.md`
 6. Max 500 lines per task. Commit after each logical layer.
 8. Run tests after implementation. All tests must pass.
+9. Archive spec (status: completed) when done.
 
 ## Build Phase Quality Gate (DoD — Inline for Jules)
+- [ ] Spec created and archived
 - [ ] Code compiles / parses without errors
 - [ ] Formatter applied
 - [ ] Linter clean — no new warnings
 - [ ] All existing tests pass
 - [ ] No secrets or credentials in code
-- [ ] Commit uses conventional format
+- [ ] Commit uses conventional format: fix(scope): SPEC-NNN — description
 ```
 
 ###### Prompt Template for Tier 0 Bug Fix
@@ -3624,7 +3744,7 @@ PRAXIS treats sustainability as a **built-in quality attribute**, not an afterth
 | **Batch limits (≤500 lines)** | Runaway code generation and review cycles | `config.yaml`, DoD, Builder |
 | **JIT knowledge loading** | Loading entire knowledge bases when only one catalog is needed | Knowledge Base router |
 | **Artifact chain** | Redundant context — each phase reads only its predecessor’s output | All 10 phases |
-| **Phase skipping** | Unnecessary work — Tier 0 skips 8 of 10 phases | `config.yaml` phase_skip_rules |
+| **Phase skipping** | Unnecessary work — Tier 0 skips 7 of 10 phases | `config.yaml` phase_skip_rules |
 | **CC ≤10** | Complex code that wastes CPU cycles on branching logic | Code Reviewer, Pre-Commit |
 | **Event-driven patterns** | Polling loops that waste resources waiting | Architecture styles catalog |
 | **Caching patterns** | Redundant computation and data fetching | Design patterns catalog |
@@ -3660,7 +3780,50 @@ Measuring carbon emissions from code analysis requires additional inference call
 
 ---
 
-### 3.8 Refactoring — Guided Code Health
+### 3.8 Safe by Design
+
+PRAXIS treats safety as a **structural property of every workflow**, not an optional configuration. Human-in-the-loop confirmation, blast radius analysis, spec traceability, and full test suite anti-regression are embedded into every tier — making unsafe autonomous execution impossible by design.
+
+#### Safety Mechanisms (All Tiers)
+
+| Mechanism | What it prevents | Where enforced |
+|-----------|-------------------|----------------|
+| **HITL plan confirmation** | Agent writes code without human awareness | Tier 0: `/build:quick` Plan step; Tier 1+: Spec creation step |
+| **Spec traceability** | Changes with no record | All tiers: SPEC-NNN / STORY-NNN artifacts in `.gemini/specs/` |
+| **Blast radius analysis** | Modifying a file without understanding dependents | Tier 0: Plan step; Tier 1: story-lite; Tier 2+: full blast radius |
+| **Full test suite baseline** | Building on broken ground | All tiers: Step 0 / Step 2 baseline before coding |
+| **Full test suite anti-regression** | Partial test runs miss regressions | All tiers: full project suite vs. baseline |
+| **Escalation triggers** | Undersized treatment of complex changes | All tiers: DoR + automatic tier escalation |
+| **Human repository ownership** | Agent pushes code directly | All tiers: agent recommends commits, human owns repo |
+| **Quality gates** | Defective code progresses | All tiers: blocking gates + checkpoint rollback |
+
+#### Tier-by-Tier Safety Matrix
+
+| Safety Feature | Tier 0 | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+|---------------|--------|--------|--------|--------|--------|
+| HITL plan confirmation | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Spec traceability | ✅ (story-lite) | ✅ (story-lite) | ✅ (full story) | ✅ (full story) | ✅ (full story) |
+| Blast radius analysis | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Full test suite anti-regression | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Human repository ownership | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+#### Jules Adaptation
+
+For async agents like Jules that cannot pause for HITL confirmation, the gate shifts to the **pull request review**: Jules creates the spec, implements, and submits a PR. The human reviews spec + blast radius + changes before merging. No code reaches main without human awareness.
+
+#### Gemini CLI Implementation
+
+- **`/build:quick`**: TOML command prompt includes spec creation, blast radius, and explicit `WAIT for user confirmation` instruction
+- **`settings.json`**: `approval_mode: auto_edit` is appropriate because the HITL gate is built into the workflow (Step 1), not delegated to the approval mode system
+- **Checkpoint**: Checkpoint created after successful completion enables rollback if issues surface later
+
+#### Enforcement
+
+Safe by Design is **always active** — it cannot be weakened or disabled. Unlike `green_enforcement` or `refactoring_mode`, there is no config switch. Safety is non-negotiable.
+
+---
+
+### 3.9 Refactoring — Guided Code Health
 
 PRAXIS integrates refactoring as a core capability following the **Refactoring Guru** methodology. Green by Design prevents waste in new code; refactoring cures waste in existing code. Together they form the code-health lifecycle: prevention → detection → cure.
 
@@ -3703,7 +3866,7 @@ See `_praxis/guidelines/refactoring-guidelines.md` for the full smell catalog (�
 
 ---
 
-### 3.9 Observability — Three-Pillar Telemetry
+### 3.10 Observability — Three-Pillar Telemetry
 
 PRAXIS integrates observability as a core quality dimension covering **metrics, logs, and traces** across three focus areas: backend, frontend, and agentic systems.
 

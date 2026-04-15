@@ -98,6 +98,7 @@ Fix: {describe the bug}
 - Actual: {actual behavior}
 
 ## Constraints
+- Create a lightweight spec (story-lite) in `.gemini/specs/SPEC-{NNN}.md` documenting: what changes, why, affected dependencies (blast radius)
 - Single file change only
 - No public API changes
 - No new dependencies
@@ -108,7 +109,10 @@ Fix: {describe the bug}
 - **Full project test suite passes** — ALL project tests, not just affected scope
 - Add a regression test for the fix
 - No unbounded queries (all data access uses LIMIT or pagination)
+- Spec file status set to `completed`
 ```
+
+> **Safe by Design note for Jules**: Since Jules is async and cannot pause for interactive HITL confirmation, the human reviews the spec + blast radius + code changes in the pull request before merging. The PR serves as the HITL gate.
 
 ### Test Phase — Test Generation
 
