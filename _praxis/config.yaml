@@ -11,7 +11,7 @@ project:
 
   # Phases that can be skipped at each level (used by /status recommendations)
   phase_skip_rules:
-    level_0: [discover, plan, validate, architect, design, stories, review, retro]
+    level_0: [discover, validate, architect, design, stories, review, retro]
     level_1: [discover, validate, design, retro]
     level_2: [discover]
     level_3: []

@@ -6,7 +6,7 @@
 
 ---
 
-## Level 0 — Micro (single-file change, no spec needed)
+## Level 0 — Micro (single-file change, lightweight spec)
 
 A Level 0 task is ready when ALL 3 criteria are met:
 

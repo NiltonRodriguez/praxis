@@ -476,9 +476,9 @@
 
 ### Green Software / Sustainable Architecture — *Green by Design*
 
-**What It Is:** Designing software with awareness of its energy consumption, computational waste, and long-term resource efficiency. Efficiency is not just performance — it is environmental responsibility. PRAXIS treats sustainability as a *built-in quality attribute*, not an afterthought.
+**What It Is:** Designing software with awareness of its energy consumption, computational waste, and long-term resource efficiency. Efficiency is not just performance — it is environmental responsibility.
 
-**Why It Matters:** Every unnecessary computation, redundant query, and unbounded data transfer consumes energy across the full stack — from client devices to cloud data centers. Software that wastes resources at scale contributes meaningfully to carbon emissions. By enforcing efficient patterns at design time, we eliminate the vast majority of waste *before it reaches production*.
+**Why It Matters:** Every unnecessary computation, redundant query, and unbounded data transfer consumes energy across the full stack — from client devices to cloud data centers. Software that wastes resources at scale contributes meaningfully to carbon emissions. By enforcing efficient patterns at design time, the vast majority of waste can be eliminated *before it reaches production*.
 
 **How to Apply:**
 - Right-size infrastructure: don't run 4 replicas when 1 handles the load
@@ -500,6 +500,35 @@
 - Duplicating computation across services instead of caching shared results
 
 > **PRAXIS alignment:** Batch limits (§2.2), JIT knowledge loading (§3.1), artifact-chain (§4.1), phase skipping (Tier 0/1), and CC ≤ 10 already enforce green patterns structurally. This section codifies the *intent* behind those mechanisms.
+> PRAXIS treats sustainability as a *built-in quality attribute*, not an afterthought.
+
+---
+
+### Safe by Design
+
+**What It Is:** When AI agents participate in software development, safety is a structural property of the workflow — not an opt-in behavior or post-incident patch. Every AI-driven change, regardless of perceived size, must pass through human confirmation, be traceable and be validated before completion.
+
+**Why It Matters:** Autonomous AI agents that execute changes without human awareness or traceability create catastrophic risk. Even a single-file bug fix can cascade through dependencies, introduce regressions, or violate architectural contracts. The cost of a 30-second confirmation step is negligible compared to the cost of an unreviewed autonomous change in production. As AI-assisted development scales, the blast radius of unchecked agent actions grows proportionally.
+
+**How to Apply:**
+- Require human-in-the-loop (HITL) confirmation before any AI-generated code is applied — the human confirms *what will change* before implementation begins
+- Maintain traceability: every change, including micro-fixes, should be traceable to a documented spec or change request — not just a verbal description
+- Perform blast radius analysis before implementation: identify affected files, dependencies, and downstream consumers before modifying code
+- Run the full test suite, not just affected scope — regressions frequently appear in modules the change did not directly touch
+- Preserve human repository ownership: AI agents recommend commits and changes; humans manage the repository, branches, and deployments
+- Implement escalation triggers: detect when a change exceeds its initial scope (e.g., a "one-file fix" that touches five modules) and escalate to a more thorough workflow
+- Use quality gates as blocking checkpoints — progression requires meeting defined criteria, not just completion
+- Design for rollback: failed changes should revert to the last known-good state without manual intervention
+
+**Anti-Patterns (Red Flags):**
+- AI agent implements a "simple fix" that breaks downstream modules because no dependency analysis was performed
+- Agent autonomously pushes code that the developer never reviewed or approved
+- A quick fix has no record — impossible to trace what changed, why, or who approved it
+- Agent runs only directly affected tests — misses regressions in unrelated modules caused by shared state or transitive dependencies
+- AI agent delegated with full autonomy causes cascading failures across services without any escalation mechanism
+- "Maximum autonomy" mode for AI agents with no confirmation step — treating speed as more important than safety
+
+> **PRAXIS alignment:** The Plan step at every tier (including Tier 0) with mandatory HITL confirmation, combined with full test suite anti-regression, spec traceability (story-lite / story), blast radius analysis, and escalation triggers, makes safety a structural property of every workflow — not an afterthought or optional configuration.
 
 ---
 

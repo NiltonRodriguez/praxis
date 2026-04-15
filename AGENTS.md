@@ -46,9 +46,12 @@ These rules are always active and cannot be overridden.
 
 ## Build Phase Quality Gate (DoD — Inline for Jules)
 
+> **Sync requirement**: This section is inlined from `_praxis/governance/definition-of-done-L0-L1.md` because Jules cannot follow file references. If that file changes, update this section to match.
+
 Before marking any task complete, verify **all criteria for the task's level**:
 
-### Level 0 — Micro (7 criteria)
+### Level 0 — Micro (8 criteria)
+- [ ] Spec file created and status set to `completed` in `.gemini/specs/`
 - [ ] Code compiles / parses without errors
 - [ ] Formatter applied (Black/Prettier/rustfmt per stack)
 - [ ] **Full project test suite passes** (all existing tests, not just affected scope)

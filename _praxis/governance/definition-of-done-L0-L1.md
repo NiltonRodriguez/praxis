@@ -3,13 +3,16 @@
 > This DoD applies ONLY to Level 0 and Level 1 tasks.
 > For Level 2+, use `definition-of-done.md`.
 > Used by: `/build:quick`, `/build:spec`
+>
+> **Sync alert**: This file is inlined in `AGENTS.md` for Jules compatibility. Changes here must be manually reflected in `AGENTS.md` under "Build Phase Quality Gate (DoD — Inline for Jules)".
 
 ---
 
 ## Level 0 — Micro
 
-A Level 0 task is done when ALL 7 criteria are met:
+A Level 0 task is done when ALL 8 criteria are met:
 
+- [ ] **Spec archived**: Spec file in `.gemini/specs/` updated with `status: completed`
 - [ ] **Compiles**: Code compiles / interprets without errors
 - [ ] **Formatted**: Formatter passes
 - [ ] **Tests pass**: All existing tests still pass (no new tests required)
