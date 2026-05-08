@@ -716,7 +716,7 @@ BMAD Method is MIT licensed. BMAD and BMAD-METHOD are trademarks of BMad Code, L
 
 ## Disclaimer
 
-**This framework is provided "as is", without warranty of any kind.** See the [MIT License](LICENSE) for the full legal text.
+**This framework is provided "as is", without warranty of any kind.** See the [Apache 2.0 License](LICENSE) for the full legal text.
 
 By using PRAXIS, you acknowledge and agree to the following:
 
