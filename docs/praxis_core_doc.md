@@ -100,7 +100,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Enforce, don't advise** | Quality gates block progress on failure; approval modes change per phase |
 | **Scale proportionally** | 5 tiers with automatic phase skipping — no overhead for small tasks |
 | **Trace everything** | Every artifact links to its source requirement; every decision is logged |
-| **Prevent hallucination** | AI Implementation Specs provide exact data models, API contracts, and pseudocode |
+| **Prevent hallucination** | REASONS Canvas (R/E/A/S/O/N/Safeguards) provides exact entities, structure, method-level operations, norms, and safeguards — with HITL approval as the binding Gate 6 verdict |
 | **Human oversight at critical points** | Planning, architecture, and review phases require human approval |
 | **Context efficiency** | Each phase reads ≤500 lines; JIT loading prevents context overflow |
 | **Tool independence** | Core methodology works with any LLM; platform bridges are separate |
@@ -114,14 +114,17 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | Feature | Description |
 |---------|-------------|
 | **10-Phase Pipeline** | Discover → Plan → Validate → Architect → Design → Stories → Build → Test → Review → Retro |
-| **16 Specialized Agents** | Functional roles (Analyst, PM, Validator, Architect, UX Designer, Scrum Master, Backend Dev, Frontend Dev, Test Engineer, Security Reviewer, Code Reviewer, Accessibility Checker, Doc Reviewer, Orchestrator, Builder, Project Setup) |
+| **16 Specialized Agents** | Functional roles (Analyst, PM, Validator, Architect, UX Designer, Scrum Master, Backend Dev, Frontend Dev, Test Engineer, Security Reviewer, Code Reviewer, Accessibility Checker, Doc Reviewer, **Process Analyst**, Builder, Project Setup) — no Orchestrator persona; routing is owned by the State Engine |
+| **State Engine (NEW v1.1)** | Deterministic table-lookup routing via `_praxis/governance/orchestration-rules.md` (§2 transition table, §3 verdict schema, §4 SYNC routing). Zero LLM tokens spent on "what comes next" |
 | **5-Level Scale Adaptation** | Tier 0 (1 file, hotfix) to Tier 4 (>40 files, enterprise) with automatic phase skipping |
 | **4-Layer Governance** | Methodology → Governance Overlay → Infrastructure Enforcement → Phase-Contextual Enforcement |
 | **10 Quality Gates** | One per phase; checkpoint-as-gate pattern with rollback capability |
 | **4-Domain Security** | OWASP Top 10 Web + OWASP LLM Top 10:2025 + OWASP Agentic Top 10:2026 + NIST AI RMF |
 | **Artifact Chain** | Linear context flow — each phase reads only its predecessor's output (max 500 lines) |
 | **JIT Knowledge Base** | Router + tiered catalog system — "file-based RAG without RAG infrastructure" |
-| **AI Implementation Specs** | Stories include exact data models, API contracts, business logic pseudocode, file maps |
+| **REASONS Canvas (NEW v1.1)** | Stories produce a R/E/A/S/O/N/Safeguards canvas — binding implementation spec with HITL Gate 6 approval. Tier-gated rendering: slim embedded (L0/L1), full embedded (L2), standalone (L3/L4) |
+| **Sync-not-Handoff (SPDD, NEW v1.1)** | Logic gaps route to `/spdd:prompt-update` (canvas update + regenerate); refactors route to `/spdd:sync` (mirror to canvas §S). In-place edge-case patches in source code are forbidden |
+| **Canvas Audit & Churn Metrics (NEW v1.1)** | Canvas events (created/updated/synced) tracked as first-class audit entries; Process Analyst produces per-sprint canvas-churn report (`canvas-churn-{N}.md`) — abstraction-quality leading indicator |
 | **Builder System** | Create custom agents, workflows, and templates without modifying core framework |
 | **DORA 2025 Alignment** | 9.0/10 weighted score across all 7 DORA AI capabilities |
 | **ISTQB Test Design** | Equivalence Partitioning, BVA, Decision Tables, State Transition, Pairwise, Use Case testing |
@@ -252,7 +255,7 @@ graph TD
     S -->|story files| B["7. BUILD<br/>👤 Backend/Frontend Dev"]
     B -->|source code| T["8. TEST<br/>👤 Test Engineer"]
     T -->|test suites| R["9. REVIEW<br/>👤 Security/A11y/Docs"]
-    R -->|review reports| RE["10. RETRO<br/>👤 Orchestrator"]
+    R -->|review reports| RE["10. RETRO<br/>👤 Process Analyst"]
 
     style D fill:#74c0fc,color:#000
     style P fill:#63e6be,color:#000
@@ -279,7 +282,7 @@ research   PRD/brief  validated    architecture   ux-design
     ┌────────────────────────────────────────────────┘
     ▼
 STORIES ──→ BUILD ───→ TEST ────→ REVIEW ──→ RETRO
-(Scrum M.)  (Devs)    (Test Eng)  (Reviewers) (Orchestrator)
+(Scrum M.)  (Devs)    (Test Eng)  (Reviewers) (Process Analyst)
     │          │          │           │            │
     ▼          ▼          ▼           ▼            ▼
 STORY-NNN  source     test        review       retro-sprint
@@ -299,7 +302,7 @@ STORY-NNN  source     test        review       retro-sprint
 | 7 | **Build** | Backend/Frontend Dev | Implement production code | Pre-commit passes, ≤500 lines, CC ≤ 10 | `praxis-gate-7-build` |
 | 8 | **Test** | Test Engineer | Generate and execute tests | ≥80% line coverage, ≥70% branch, all pass | `praxis-gate-8-test` |
 | 9 | **Review** | Security/Accessibility/Docs | Multi-domain quality gate | 0 Critical/High security, 0 A/AA a11y violations | `praxis-gate-9-review` |
-| 10 | **Retro** | Orchestrator | Capture learnings and plan next | Actions assigned, metrics tracked | `praxis-gate-10-retro` |
+| 10 | **Retro** | Process Analyst | Capture learnings + canvas-churn metrics + sprint plan corrections | Three retro outputs created (retro, course-correction, canvas-churn) | `praxis-gate-10-retro` |
 
 **Gate Protocol**: At every phase boundary, the framework: (1) runs automated criteria evaluation → (2) reports PASS or FAIL with details → (3) on PASS: creates checkpoint, updates `status.yaml`, recommends next phase → (4) on FAIL: reports specific failures with remediation guidance, blocks progress.
 
@@ -720,7 +723,7 @@ graph TD
 | Aspect | Detail |
 |--------|--------|
 | **What it checks** | 3 criteria: (1) Single file change, (2) Clear 1-sentence purpose, (3) No public API/schema/interface changes |
-| **Who checks** | The agent receiving the task self-validates OR the Orchestrator pre-routes |
+| **Who checks** | The agent receiving the task self-validates OR the State Engine pre-routes via `/task:classify` (deterministic; no LLM persona) |
 | **On PASS** | Proceed to Step 1 |
 | **On FAIL** | Escalate to Tier 1+ with explanation of which criterion failed |
 | **Key trigger for escalation** | If fix requires >1 file, changes a public API contract, or introduces a new dependency |
@@ -1428,7 +1431,7 @@ Can implement Tier 1 by:
 > **Typical Duration**: Hours to 1–2 days
 > **Use Cases**: Multi-endpoint feature, new module, feature with DB schema, cross-cutting concern
 
-Tier 2 is the **first tier that activates the full governance system** — DoR/DoD checks use the complete criteria, stories include AI Implementation Specs, architecture readiness is scored, and all review agents participate.
+Tier 2 is the **first tier that activates the full governance system** — DoR/DoD checks use the complete criteria, stories carry an embedded **REASONS Canvas** (full inline at L2; standalone at L3/L4 — see §3.5), architecture readiness is scored, and all review agents participate.
 
 #### 2.2.1 Tier Diagram
 
@@ -1457,13 +1460,13 @@ graph TD
 
     Gate4 -->|FAIL| FixArch["Fill gaps → Re-score"]
     FixArch --> Arch
-    Gate4 -->|PASS| Stories["STEP 5: STORIES<br/>👤 Scrum Master<br/>━━━━━━━━━━━━<br/>• Break into epics<br/>• Create STORY-NNN.md<br/>• AI Implementation Specs<br/>• Estimate effort"]
+    Gate4 -->|PASS| Stories["STEP 5: STORIES<br/>👤 Scrum Master<br/>━━━━━━━━━━━━<br/>• Break into epics<br/>• Create STORY-NNN.md<br/>• REASONS Canvas<br/>• HITL approval (Gate 6)<br/>• Estimate effort"]
 
     Stories --> Gate6{"GATE 6<br/>✓ All reqs traced?<br/>✓ All stories estimated?<br/>✓ Sprint plan created?"}
 
     Gate6 -->|FAIL| FixStories["Refine stories"]
     FixStories --> Stories
-    Gate6 -->|PASS| BuildLoop["STEP 6: BUILD (per story)<br/>👤 Backend/Frontend Dev<br/>━━━━━━━━━━━━<br/>• Implement per AI Spec<br/>• Layer-by-layer<br/>• Per-layer commits<br/>• ≤500 lines/story"]
+    Gate6 -->|PASS| BuildLoop["STEP 6: BUILD (per story)<br/>👤 Backend/Frontend Dev<br/>━━━━━━━━━━━━<br/>• Implement from canvas §O Operations<br/>• Layer-by-layer per §S file map<br/>• Per-layer commits<br/>• ≤500 lines/story<br/>• Sync-not-Handoff on logic gaps"]
 
     BuildLoop --> Gate7{"GATE 7<br/>Full check per story"}
 
@@ -1635,7 +1638,7 @@ graph TD
 |--------|--------|
 | **Agent** | Scrum Master |
 | **Input** | Validated requirements + architecture document |
-| **Process** | (1) Identify epics (group related FRs) → (2) Break into stories (each story = 1–3 FRs, ≤3 endpoints OR ≤5 components, ≤500 lines estimated) → (3) Write story files using `_praxis/templates/story.md` with full **AI Implementation Spec**: |
+| **Process** | (1) Identify epics (group related FRs) → (2) Break into stories (each story = 1–3 FRs, ≤3 endpoints OR ≤5 components, ≤500 lines estimated) → (3) Write story files using `_praxis/templates/story.md` with the full **REASONS Canvas** (R/E/A/S/O/N/Safeguards — see §3.5; embedded at L2, standalone at L3/L4): |
 | | • **Data Model** — entity/field/type/constraints table |
 | | • **API Contracts** — method/path/request/response JSON schemas, validation rules, error codes |
 | | • **Business Logic** — pseudocode steps for service layer |
@@ -1646,15 +1649,15 @@ graph TD
 | **Output** | `_praxis-output/stories/epics/{epic-name}/STORY-{NNN}.md` (per story) + `_praxis-output/stories/sprint-plan.yaml` |
 | **Gate 6** | All requirements traced to ≥1 story; all stories estimated; sprint plan created; no circular dependencies |
 
-**Why AI Implementation Specs matter**: These precise specs eliminate hallucination by providing exact data model fields, API contracts with JSON schemas, business logic pseudocode, and file paths. Without them, agents invent field names, fabricate API paths, and produce inconsistent error handling.
+**Why REASONS Canvas matters**: The canvas eliminates hallucination by providing exact entity fields (§E), API contracts with JSON schemas + method-level Operations (§O), file paths (§S), and forbidden patterns / hard limits / edge-case error codes (§Safeguards). Without it, agents invent field names, fabricate API paths, and produce inconsistent error handling. With HITL Gate 6 approval as the binding signature (§3.12 HA-2), code regeneration after that point is autonomous within the canvas's bounds.
 
 ##### Step 6: BUILD (Per-Story Implementation)
 
 | Aspect | Detail |
 |--------|--------|
 | **Agent** | Backend Developer and/or Frontend Developer (auto-selected per story type) |
-| **Input** | Story file (STORY-NNN.md) with AI Implementation Spec, architecture document, dev guidelines |
-| **Process** | For each story in sprint order: **(0) Run full project test suite baseline** — record passing count; if any test fails before coding, STOP and report pre-existing failure → (1) Read story for ACs and AI Spec → (2) Read architecture for pattern → (3) Implement layer-by-layer following architecture pattern: |
+| **Input** | Story file (STORY-NNN.md) with embedded REASONS Canvas (or `Canvas:` link to standalone canvas at L3/L4), architecture document, dev guidelines |
+| **Process** | For each story in sprint order: **(0) Run full project test suite baseline + verify canvas approval** — record passing count; if any test fails before coding, STOP; if canvas `approved_by` is null, emit `CANVAS_NOT_APPROVED` and route back to Phase 6 → (1) Read canvas §R / §O / §Safeguards → (2) Read architecture for pattern → (3) Implement from canvas §O Operations layer-by-layer per §S file map: |
 | | **Layered**: Model → Repository → Service → Controller/Router |
 | | **Hexagonal**: Domain → Ports → UseCases → Adapters |
 | | **Frontend**: Service → Hook → Component → Page → Styles |
@@ -1710,7 +1713,7 @@ graph TD
 | Validate | Validator runs 5-step check autonomously | 2–5 min | Review validation results |
 | Architect | Architect designs system with diagrams, APIs, data model | 10–30 min | Review and approve architecture |
 | Readiness | Architect scores 7 dimensions | 2–5 min | Review gaps if <90% |
-| Stories | Scrum Master creates stories with AI Specs | 10–20 min | Review stories and sprint plan |
+| Stories | Scrum Master creates stories with REASONS Canvas | 10–20 min | Review and approve canvases (binding Gate 6) + sprint plan |
 | Build (×N) | Dev implements each story layer-by-layer | 15–30 min per story | Review code per story |
 | Test | Test Engineer generates test suites | 10–20 min | Review coverage report |
 | Review | 3 reviewers produce reports | 10–15 min | Review security/a11y findings |
@@ -1723,7 +1726,7 @@ graph TD
 | Validate → Architect | Gate 3 passes (all 5 checks PASS) | No compound or conflicting requirements |
 | Architect → Readiness | Architecture document complete | Diagrams and APIs are accurate |
 | Readiness → Stories | Gate 4 passes (≥90%) | All gaps addressed |
-| Stories → Build | Gate 6 passes (all traced, estimated) | AI Specs are complete and accurate |
+| Stories → Build | Gate 6 passes (all traced, estimated, HITL canvas approval signed) | REASONS Canvas is complete and accurate (HA Skills met: Abstraction First, Intent Alignment, Iterative Review) |
 | Build → Test | Gate 7 passes per story | Code follows architecture |
 | Test → Review | Gate 8 passes (coverage targets met) | Tests are meaningful, not trivial |
 | Review → Done | Gate 9 passes (0 Critical/High) | Findings are real, not false positives |
@@ -1742,7 +1745,7 @@ Tier 2 introduces **interactive mode** — human review at strategic decision po
 | Architect | Review architecture design | **Mandatory** | Architecture is the highest-leverage decision |
 | Architect | Review ADRs | **Mandatory** | Trade-off decisions need business context |
 | Readiness | Review gaps if <90% | **Conditional** | Must decide which gaps to address |
-| Stories | Review AI Implementation Specs | **Recommended** | Catch incorrect data model/API assumptions |
+| Stories | Review and approve REASONS Canvas (binding Gate 6 signature) | **Required** | Canvas approval is the binding Gate 6 verdict — code regen runs autonomously within its bounds |
 | Build | Review code per story | **Recommended** | Verify architecture compliance |
 | Test | Review coverage adequacy | **Optional** | Coverage numbers don't guarantee test quality |
 | Review | Review security findings | **Mandatory** | Final gate — must validate findings are real |
@@ -1821,14 +1824,14 @@ Phase 3 (Architect): "You are a Software Architect. Design the system..."
 
 **Architecture Readiness Score**: Can be calculated by having the architect agent self-evaluate against 7 dimensions with weights, or by using a structured prompt that asks for coverage percentages.
 
-**AI Implementation Specs**: The key anti-hallucination feature. Include the story.md template in your system prompt and require agents to fill in the exact data model, API contracts, and business logic before coding. This works with ANY LLM.
+**REASONS Canvas**: The key anti-hallucination feature. Include the canvas template (`reasons-canvas.md` for L3/L4 standalone, `story.md` for L2 embedded, `story-lite.md` for L0/L1 slim) in your system prompt and require agents to fill in §E Entities, §S Structure, §O Operations, and §Safeguards before coding. Enforce HA-1 Abstraction-First ordering (E and S must be complete before O). This works with ANY LLM.
 
 ##### Minimal Tier 2 Implementation Checklist
 
 - [ ] Product brief template available as context
 - [ ] Validation criteria (INVEST + IEEE 830) in system prompt
 - [ ] Architecture template available as context
-- [ ] Story template with AI Implementation Spec section available
+- [ ] Story / canvas template with REASONS sections (R/E/A/S/O/N/Safeguards) available
 - [ ] Dev guidelines (coding standards, batch limits) in system prompt
 - [ ] QA guidelines (ISTQB techniques, coverage targets) in system prompt
 - [ ] Security review checklist (at minimum OWASP Web Top 10) available
@@ -1876,7 +1879,7 @@ graph TD
 
     Design --> Gate5{"GATE 5<br/>✓ All features have flows?<br/>✓ WCAG documented?<br/>✓ States covered?"}
 
-    Gate5 -->|PASS| Stories["PHASE 6: STORIES<br/>👤 Scrum Master<br/>━━━━━━━━━━━━<br/>• Epic breakdown<br/>• STORY-NNN with AI Specs<br/>• Sprint planning<br/>• Dependency graph"]
+    Gate5 -->|PASS| Stories["PHASE 6: STORIES<br/>👤 Scrum Master<br/>━━━━━━━━━━━━<br/>• Epic breakdown<br/>• STORY-NNN with REASONS Canvas<br/>• HITL approval (binding Gate 6)<br/>• Sprint planning<br/>• Dependency graph"]
 
     Stories --> Gate6{"GATE 6<br/>✓ All traced?<br/>✓ All estimated?<br/>✓ Sprint plan?"}
 
@@ -1892,7 +1895,7 @@ graph TD
 
     Review --> Gate9{"GATE 9<br/>✓ 0 Critical/High?<br/>✓ 0 A/AA violations?"}
 
-    Gate9 -->|PASS| Retro["PHASE 10: RETRO<br/>👤 Orchestrator<br/>━━━━━━━━━━━━<br/>• Sprint metrics<br/>• What went well/improve<br/>• Action items<br/>• Process adjustments"]
+    Gate9 -->|PASS| Retro["PHASE 10: RETRO<br/>👤 Process Analyst<br/>━━━━━━━━━━━━<br/>• Sprint metrics<br/>• What went well/improve<br/>• Action items<br/>• Canvas-churn report<br/>• Process adjustments"]
 
     Retro --> Gate10{"GATE 10<br/>✓ Retro created?<br/>✓ Actions assigned?"}
 
@@ -1962,7 +1965,7 @@ graph TD
                      GATE 5  │
     ┌────────────────────────┴────────────────────────┐
     │  PHASE 6: STORIES — Agent: Scrum Master         │
-    │  • Epics → STORY-NNN.md with AI Specs           │
+    │  • Epics → STORY-NNN.md with REASONS Canvas    │
     │  Output: story files + sprint-plan.yaml         │
     └────────────────────────┬────────────────────────┘
                      GATE 6  │
@@ -1985,7 +1988,7 @@ graph TD
     └────────────────────────┬────────────────────────┘
                      GATE 9  │
     ┌────────────────────────┴────────────────────────┐
-    │  PHASE 10: RETRO — Agent: Orchestrator          │
+    │  PHASE 10: RETRO — Agent: Process Analyst       │
     │  • Metrics, learnings, action items             │
     │  Output: retro-sprint-N.md                      │
     └────────────────────────┬────────────────────────┘
@@ -2044,7 +2047,7 @@ Tier 3 activates all 10 phases documented in Section 1.6. Here we detail the **a
 
 | Aspect | Detail |
 |--------|--------|
-| **Agent** | Orchestrator |
+| **Agent** | Process Analyst |
 | **Process** | (1) Gather metrics (planned vs. completed stories, velocity, cycle time, gates passed/failed, finding trends) → (2) What went well (patterns, clean implementations, smooth phases) → (3) What could improve (friction, recurring issues, bottlenecks, estimation accuracy) → (4) Action items (owner, priority: do now / next sprint / backlog, done-when criteria) → (5) Process adjustments (workflow modifications, guideline updates, template improvements) |
 | **Output** | `_praxis-output/retro/retro-sprint-{N}.md` |
 | **Gate 10** | Retrospective created, metrics included, action items assigned with owners |
@@ -2086,7 +2089,7 @@ These phases operate the same as documented in Tier 2 (Section 2.2.2), with no a
 |-----------|--------|-------|
 | Day 1 | Discover + Plan | Understand problem, define requirements |
 | Day 1–2 | Validate + Architect + Design | Quality-check requirements, design system, plan UX |
-| Day 2–3 | Stories | Break into implementable units with AI Specs |
+| Day 2–3 | Stories | Break into implementable units with REASONS Canvas + HITL approval |
 | Days 3–N | Build + Test (per sprint) | Implement stories iteratively, test each |
 | Final | Review + Retro | Multi-domain review, capture learnings |
 
@@ -2133,7 +2136,7 @@ Even in Tier 3's interactive mode, certain agents remain autonomous:
 | Agent | Mode | Reasoning |
 |-------|------|-----------|
 | Validator | Autonomous | Technical validation — no judgment needed |
-| Backend Dev | Autonomous within story scope | Implementing per validated AI Spec |
+| Backend Dev | Autonomous within canvas bounds | Implementing per approved REASONS Canvas (§O Operations + §Safeguards) |
 | Frontend Dev | Autonomous within story scope | Same |
 | Code Reviewer | Autonomous (report only) | Produces findings — doesn't remediate |
 | Security Reviewer | Autonomous (report only) | Same |
@@ -2191,14 +2194,16 @@ adopt the role of {agent} and follow these specific instructions: ..."
 ```
 Less ideal because switching roles mid-conversation can cause behavior bleed.
 
-**Option C: Orchestrator Pattern** (Most sophisticated)
+**Option C: Orchestrator Pattern** (Most sophisticated, but NOT how PRAXIS v1.1 does it)
 Use a meta-agent (Orchestrator) that delegates to specialized sub-agents:
 ```
 Orchestrator → Determines current phase → Invokes phase-specific agent
                                           → Collects output → Validates gate
                                           → Proceeds or blocks
 ```
-This mirrors PRAXIS's native architecture and is the recommended pattern for Tier 3+.
+This is the canonical "orchestrator-as-prompt" pattern. Many AI-development frameworks adopt it.
+
+> **PRAXIS v1.1 deliberately does NOT use this pattern.** The orchestrator-as-prompt approach has known problems: the LLM hallucinates routing decisions, drifts from its role under load, and burns tokens deciding things that should be a pure lookup. PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic table-lookup routing in `_praxis/governance/orchestration-rules.md` (see §3.11). If you are adapting PRAXIS to a tool that lacks deterministic-routing primitives (no TOML/hook system), Option C is a reasonable fallback — but accept the antipattern's limitations and ensure the orchestrator's prompt loads `orchestration-rules.md` §2 as authoritative routing logic so it behaves as close to a deterministic lookup as a prompt-driven loop allows.
 
 ##### Context Management at Scale
 
@@ -2263,11 +2268,11 @@ graph TD
 
     Review --> Gate9{"GATE 9"}
 
-    Gate9 -->|PASS need another sprint| CourseCorrect["MID-SPRINT CHECK<br/>👤 Orchestrator<br/>━━━━━━━━━━━━<br/>• Progress vs plan<br/>• At-risk stories<br/>• Defer/split/reprioritize<br/>• Update sprint plan"]
+    Gate9 -->|PASS need another sprint| CourseCorrect["MID-SPRINT CHECK<br/>👤 Process Analyst<br/>━━━━━━━━━━━━<br/>• Progress vs plan<br/>• At-risk stories (incl. high canvas-churn)<br/>• Defer/split/reprioritize<br/>• Recommendation only (Scrum Master edits sprint-plan)"]
 
     CourseCorrect --> SprintLoop
 
-    Gate9 -->|"PASS (final sprint)"| Retro["PHASE 10: RETRO<br/>👤 Orchestrator<br/>━━━━━━━━━━━━<br/>• Full sprint retro<br/>• Cross-sprint metrics<br/>• Process adjustments<br/>• Action items"]
+    Gate9 -->|"PASS (final sprint)"| Retro["PHASE 10: RETRO<br/>👤 Process Analyst<br/>━━━━━━━━━━━━<br/>• Full sprint retro<br/>• Cross-sprint metrics<br/>• Canvas-churn report<br/>• Process adjustments<br/>• Action items"]
 
     Retro --> Done(["✅ DONE<br/>Product complete"])
 
@@ -2346,7 +2351,7 @@ graph TD
                            │ (final sprint)
     ┌──────────────────────┴──────────────────────┐
     │  PHASE 10: RETRO (Cross-Sprint)              │
-    │  Agent: Orchestrator                         │
+    │  Agent: Process Analyst                      │
     │  • Cross-sprint metrics and velocity         │
     │  • Process improvements                      │
     │  Output: retro-sprint-N.md                   │
@@ -2393,7 +2398,7 @@ Tier 4 builds on everything in Tier 3 (all 10 phases). Here we document only the
 
 | Aspect | Detail |
 |--------|--------|
-| **Agent** | Orchestrator |
+| **Agent** | Process Analyst |
 | **Trigger** | Mid-sprint, when progress tracking shows deviation from plan |
 | **Process** | (1) Analyze progress (completed vs. planned at this point, in-progress, not started, blocked stories) → (2) Identify at-risk stories (slow progress, blocked, scope larger than estimated) → (3) Recommend adjustments: defer Could-have if Must/Should at risk, split oversized stories, reprioritize based on learnings, resequence per dependencies → (4) Update sprint plan, recalculate effort |
 | **Output** | Updated `sprint-plan.yaml` + course correction report |
@@ -2511,7 +2516,7 @@ Tier 4 has the **most extensive human involvement** — strategic decisions comp
 Despite Tier 4's interactive nature, the following remain autonomous to avoid bottlenecks:
 
 - **Validator** — technical validation is mechanical, not judgmental
-- **Backend/Frontend Dev (within story)** — executing against validated AI Specs
+- **Backend/Frontend Dev (within story)** — executing against approved REASONS Canvas
 - **All reviewers (report only)** — produce findings, never auto-remediate
 - **Test generation** — generating tests from specs is formulaic
 
@@ -3027,7 +3032,7 @@ All PRAXIS commands grouped by phase, with tier availability:
 | **Architect** | `/architect:design` | System architecture design | — | — | ✅ | ✅ | ✅ |
 | | `/architect:readiness` | Architecture readiness scoring | — | — | ✅ | ✅ | ✅ |
 | **Design** | `/design:ux` | UX flow and wireframe design | — | — | — | ✅ | ✅ |
-| **Stories** | `/stories:breakdown` | Epic/story breakdown with AI Specs | — | — | ✅ | ✅ | ✅ |
+| **Stories** | `/stories:breakdown` | Epic/story breakdown with REASONS Canvas (HITL Gate 6) | — | — | ✅ | ✅ | ✅ |
 | | `/stories:sprint` | Sprint planning and sequencing | — | — | ✅ | ✅ | ✅ |
 | **Build** | `/build:story {id}` | Implement a specific story | — | — | ✅ | ✅ | ✅ |
 | | `/build:review {files}` | Code review specified files | — | ✅ | ✅ | ✅ | ✅ |
@@ -3061,7 +3066,6 @@ Which agents are active at each tier:
 
 | Agent | L0 | L1 | L2 | L3 | L4 | Mode |
 |-------|----|----|----|----|-----|------|
-| Orchestrator | ✅ | ✅ | ✅ | ✅ | ✅ | Interactive |
 | Project Setup | ✅ | ✅ | ✅ | ✅ | ✅ | Interactive |
 | Analyst | — | — | — | ✅ | ✅ | Interactive |
 | Product Manager | — | ⚠️¹ | ✅ | ✅ | ✅ | Interactive |
@@ -3076,6 +3080,7 @@ Which agents are active at each tier:
 | Security Reviewer | — | — | ✅ | ✅ | ✅ | Always Autonomous |
 | Accessibility Checker | — | — | ✅ | ✅ | ✅ | Always Autonomous |
 | Documentation Reviewer | — | — | ✅ | ✅ | ✅ | Interactive |
+| Process Analyst | — | — | — | ✅ | ✅ | Interactive |
 | Builder | — | ✅ | ✅ | ✅ | ✅ | Interactive |
 
 ¹ L1: PM role is handled by the Build agent (spec creation), not standalone
@@ -3235,7 +3240,7 @@ Use this checklist when implementing PRAXIS on a new tool/platform:
 - [ ] Context files loadable per phase (architecture, guidelines, knowledge base)
 - [ ] Validation prompts between phases (gate enforcement)
 - [ ] Pre-commit hook for Gate 7 (formatter + linter + type checker)
-- [ ] Story template with AI Implementation Spec available
+- [ ] Story / canvas template with REASONS sections available
 - [ ] Security review checklist (minimum OWASP Web Top 10) available
 
 **Tier 3+ (Full pipeline):**

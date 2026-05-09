@@ -23,7 +23,7 @@ PRAXIS orchestrates the full product lifecycle — from ideation through deploym
 
 Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from the ground up to leverage Gemini CLI's native features as first-class primitives:
 
-- **Custom commands** (TOML) — 38 slash commands organized by development phase
+- **Custom commands** (TOML) — 41 slash commands organized by development phase (incl. /praxis:next, /spdd:prompt-update, /spdd:sync)
 - **Hooks** — automated security scanning, audit logging, and state restoration
 - **Sandboxing** — Docker/Seatbelt infrastructure isolation
 - **settings.json** — machine-enforced governance (approval modes, tool allowlists)
@@ -33,7 +33,7 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 - **MCP integration** — live data from external systems (Jira, Sonar, GitHub)
 - **ISTQB test design** — formal test techniques (EP, BVA, Decision Tables, State Transition)
 - **Pre-commit quality gates** — formatting, linting, type checking, complexity, coverage
-- **AI Implementation Specs** — detailed technical specs in stories to prevent agent hallucination
+- **REASONS Canvas** — R/E/A/S/O/N/Safeguards binding spec per story; HITL Gate 6 approval; Sync-not-Handoff routing keeps it live with code
 - **Documentation review** — automated docstring, API docs, and contract verification
 
 ---
@@ -77,7 +77,7 @@ Unlike frameworks adapted for Gemini after the fact, PRAXIS was designed from th
 │  (OWASP Web+LLM+Agentic, NIST AI RMF), DoR/DoD.     │
 ├─────────────────────────────────────────────────────┤
 │  LAYER 1: METHODOLOGY ENGINE                         │
-│  10 phases, 16 agents, 38 commands, artifact chain,  │
+│  10 phases, 16 agents, 41 commands, artifact chain,  │
 │  scale adaptation (Level 0-4), Builder, status YAML. │
 ├─────────────────────────────────────────────────────┤
 │  BRIDGE: GEMINI.md                                   │
@@ -118,11 +118,11 @@ Every phase has a quality gate. Passing a gate creates a Gemini checkpoint. Fail
 | 3 | **Validate** | Verify requirement quality | Validator | `/validate:requirements` | Granularity, INVEST, completeness, conflict-free |
 | 4 | **Architect** | Design technical architecture | Architect | `/architect:design`, `/architect:readiness` | Readiness score ≥ 90% |
 | 5 | **Design** | Define user experience | UX Designer | `/design:ux` | All flows covered, WCAG documented |
-| 6 | **Stories** | Break into implementable stories | Scrum Master | `/stories:breakdown`, `/stories:sprint` | All requirements traced, AI Implementation Specs complete |
+| 6 | **Stories** | Break into implementable stories | Scrum Master | `/stories:breakdown`, `/stories:sprint` | All requirements traced, REASONS Canvas approved (HITL Gate 6, HA Skills met) |
 | 7 | **Build** | Implement production code | Backend/Frontend Dev | `/build:story`, `/build:quick`, `/build:spec` | Code compiles, pre-commit passes (format+lint+type+complexity), **full project test suite passes**, ≤500 lines |
 | 8 | **Test** | Generate and execute tests | Test Engineer | `/test:generate`, `/test:gherkin` | **Full project test suite passes**, coverage ≥80%/70%, ISTQB techniques applied |
 | 9 | **Review** | Final quality & security gate | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | No Critical/High findings, docs complete, **efficiency review passed** |
-| 10 | **Retro** | Capture learnings | Orchestrator | `/retro:run` | Retrospective created, actions assigned |
+| 10 | **Retro** | Capture learnings + canvas-churn metrics | Process Analyst | `/retro:run`, `/retro:course-correct` | Three retro outputs created (retro, course-correction, canvas-churn) |
 
 ### Phase 3: Validate — Requirement Quality Gates
 
@@ -294,7 +294,7 @@ PRAXIS aligns with all 7 DORA 2025 AI capabilities:
 | 3 | Healthy Data | 9/10 | SessionStart hook + MCP + artifact chain |
 | 4 | User-Centric | 9/10 | INVEST validation + WCAG + user acceptance criteria |
 | 5 | AI-Accessible Data | 9/10 | GEMINI.md hierarchy + @import + JIT + MCP |
-| 6 | Quality Platforms | 9/10 | 38 commands + 10 gates + hooks + Builder + pre-commit |
+| 6 | Quality Platforms | 9/10 | 41 commands + 10 gates + State Engine + canvas-audit hooks + Builder + pre-commit |
 | 7 | Version Control | 9/10 | Checkpoint-as-gate + commit-per-layer + audit hooks |
 
 ---

@@ -3,7 +3,7 @@
 
 framework:
   name: "PRAXIS"
-  version: "1.0"
+  version: "1.1"
 
 project:
   # Set to auto for automatic level detection, or 0-4 to override

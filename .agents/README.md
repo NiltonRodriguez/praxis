@@ -46,10 +46,10 @@ The `.agents/` directory is the Antigravity-specific integration layer. The meth
 
 | Skill | Purpose |
 |-------|---------|
-| Code Reviewer | Structured code review (SOLID, clean code, security) |
+| Code Reviewer | 9-dimensional code review incl. Canvas-Code Sync (SPDD) |
 | Security Reviewer | 4-domain security assessment (OWASP Web + LLM + Agentic + NIST AI RMF) |
-| Test Engineer | ISTQB-based test generation with coverage targets |
-| Orchestrator | Project status, phase routing, progress tracking |
+| Test Engineer | ISTQB-based test generation with coverage targets; tests derived from canvas §R/§O/§Safeguards |
+| Process Analyst | Phase 10 retrospectives + canvas-churn metrics |
 | Architect | System design, ADRs, readiness assessment |
 
 ---

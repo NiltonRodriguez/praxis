@@ -1,7 +1,7 @@
 # Workflow: Task Classification
 
 > **Phase**: Pre-routing (runs before any implementation phase)
-> **Agent**: Orchestrator
+> **Agent**: Task Classifier (deterministic helper, not a persona — output consumed by the State Engine per `_praxis/governance/orchestration-rules.md` §2)
 > **Command**: `/task:classify {description}`
 
 ## Purpose

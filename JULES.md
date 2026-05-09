@@ -309,10 +309,12 @@ The recommended workflow uses Gemini CLI for planning/governance phases and Jule
                   (interactive, human-reviewed, approve_always)
 
 2. Gemini CLI  → /stories:breakdown
-                  (generates stories with AI Implementation Specs)
+                  (generates stories with REASONS Canvas — embedded at L2,
+                   standalone at L3/L4; HITL Gate 6 approval is binding)
 
 3. Jules       → Implement stories asynchronously
-                  (one task per story, bounded by AGENTS.md rules)
+                  (one task per approved canvas, bounded by AGENTS.md rules
+                   + Sync-not-Handoff: HALT on Safeguards violation, do NOT patch)
 
 4. Human       → Review Jules PRs
                   (code review, approve/request changes)

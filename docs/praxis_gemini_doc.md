@@ -38,12 +38,15 @@
   - [3.2 Builder System](#32-builder-system)
   - [3.3 Knowledge Base Architecture](#33-knowledge-base-architecture)
   - [3.4 Pre-Commit Quality Gates](#34-pre-commit-quality-gates)
-  - [3.5 AI Implementation Specs](#35-ai-implementation-specs)
+  - [3.5 REASONS Canvas (formerly AI Implementation Specs)](#35-reasons-canvas-formerly-ai-implementation-specs)
   - [3.6 Ecosystem Integration Matrix](#36-ecosystem-integration-matrix)
   - [3.7 Green by Design](#37-green-by-design)
   - [3.8 Safe by Design](#38-safe-by-design)
   - [3.9 Refactoring — Guided Code Health](#39-refactoring--guided-code-health)
   - [3.10 Observability — Three-Pillar Telemetry](#310-observability--three-pillar-telemetry)
+  - [3.11 Orchestration as Code (NEW v1.1)](#311-orchestration-as-code)
+  - [3.12 Structured-Prompt Driven Development (SPDD) (NEW v1.1)](#312-structured-prompt-driven-development-spdd)
+  - [3.13 Canvas Audit & Churn Metrics (NEW v1.1)](#313-canvas-audit--churn-metrics)
 - [4. Quick Reference](#4-quick-reference)
   - [4.1 Complete Command Reference](#41-complete-command-reference)
   - [4.2 Agent Activation Matrix](#42-agent-activation-matrix)
@@ -80,7 +83,7 @@ This document covers the complete implementation of PRAXIS on **four Google AI d
 
 | Tool | Role in PRAXIS | Key Mechanism | Governance Layers |
 |------|---------------|---------------|-------------------|
-| **Gemini CLI** | Primary orchestrator | TOML custom commands, `GEMINI.md` context hierarchy, hooks, checkpointing, plan mode | All 4 layers (full enforcement) |
+| **Gemini CLI** | Primary State Engine surface (TOML + hooks; deterministic routing — no LLM persona) | TOML custom commands, `GEMINI.md` context hierarchy, hooks (`gate-verdict`, `sync-check`, `canvas-audit`), checkpointing, plan mode | All 4 layers (full enforcement) |
 | **Gemini Code Assist** | IDE development accelerator | `GEMINI.md` context injection, agent mode, MCP integration | Layers 1–2 (behavioral) |
 | **Google Antigravity** | IDE with native agent framework | `.agents/rules/`, `.agents/workflows/`, `.agents/skills/`, permissions, sandboxing | All 4 layers (via agent config) |
 | **Jules** | Async autonomous agent | `AGENTS.md` inline rules, prompt templates, VM isolation, scheduled tasks | Layers 1–3 (no phase-contextual) |
@@ -114,7 +117,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Enforce, don't advise** | Quality gates block progress on failure; approval modes change per phase |
 | **Scale proportionally** | 5 tiers with automatic phase skipping — no overhead for small tasks |
 | **Trace everything** | Every artifact links to its source requirement; every decision is logged |
-| **Prevent hallucination** | AI Implementation Specs provide exact data models, API contracts, and pseudocode |
+| **Prevent hallucination** | REASONS Canvas (R/E/A/S/O/N/Safeguards) provides exact entities, structure, method-level operations, norms, and safeguards — with HITL approval as the binding Gate 6 verdict |
 | **Human oversight at critical points** | Planning, architecture, and review phases require human approval |
 | **Context efficiency** | Each phase reads ≤500 lines; JIT loading prevents context overflow |
 | **Tool independence** | Core methodology works with any LLM; platform bridges are separate |
@@ -128,14 +131,17 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | Feature | Description |
 |---------|-------------|
 | **10-Phase Pipeline** | Discover → Plan → Validate → Architect → Design → Stories → Build → Test → Review → Retro |
-| **16 Specialized Agents** | Functional roles (Analyst, PM, Validator, Architect, UX Designer, Scrum Master, Backend Dev, Frontend Dev, Test Engineer, Security Reviewer, Code Reviewer, Accessibility Checker, Doc Reviewer, Orchestrator, Builder, Project Setup) |
+| **16 Specialized Agents** | Functional roles (Analyst, PM, Validator, Architect, UX Designer, Scrum Master, Backend Dev, Frontend Dev, Test Engineer, Security Reviewer, Code Reviewer, Accessibility Checker, Doc Reviewer, **Process Analyst**, Builder, Project Setup) — no Orchestrator persona; routing is owned by the State Engine |
+| **State Engine (NEW v1.1)** | Deterministic table-lookup routing via `_praxis/governance/orchestration-rules.md` (§2 transition table, §3 verdict schema, §4 SYNC routing). Zero LLM tokens spent on "what comes next" |
 | **5-Level Scale Adaptation** | Tier 0 (1 file, hotfix) to Tier 4 (>40 files, enterprise) with automatic phase skipping |
 | **4-Layer Governance** | Methodology → Governance Overlay → Infrastructure Enforcement → Phase-Contextual Enforcement |
 | **10 Quality Gates** | One per phase; checkpoint-as-gate pattern with rollback capability |
 | **4-Domain Security** | OWASP Top 10 Web + OWASP LLM Top 10:2025 + OWASP Agentic Top 10:2026 + NIST AI RMF |
 | **Artifact Chain** | Linear context flow — each phase reads only its predecessor's output (max 500 lines) |
 | **JIT Knowledge Base** | Router + tiered catalog system — "file-based RAG without RAG infrastructure" |
-| **AI Implementation Specs** | Stories include exact data models, API contracts, business logic pseudocode, file maps |
+| **REASONS Canvas (NEW v1.1)** | Stories produce a R/E/A/S/O/N/Safeguards canvas — binding implementation spec with HITL Gate 6 approval. Tier-gated rendering: slim embedded (L0/L1), full embedded (L2), standalone (L3/L4) |
+| **Sync-not-Handoff (SPDD, NEW v1.1)** | Logic gaps route to `/spdd:prompt-update` (canvas update + regenerate); refactors route to `/spdd:sync` (mirror to canvas §S). In-place edge-case patches in source code are forbidden |
+| **Canvas Audit & Churn Metrics (NEW v1.1)** | Canvas events (created/updated/synced) tracked as first-class audit entries; Process Analyst produces per-sprint canvas-churn report (`canvas-churn-{N}.md`) — abstraction-quality leading indicator |
 | **Builder System** | Create custom agents, workflows, and templates without modifying core framework |
 | **DORA 2025 Alignment** | 9.0/10 weighted score across all 7 DORA AI capabilities |
 | **ISTQB Test Design** | Equivalence Partitioning, BVA, Decision Tables, State Transition, Pairwise, Use Case testing |
@@ -232,24 +238,26 @@ graph TB
 
 All PRAXIS agents are **functional, not persona-based** — defined by capability, not personality. Each agent has a defined scope boundary (which files/directories it can read/write), specific phase assignments, and autonomy rules.
 
+> **v1.1**: The Orchestrator agent has been **removed**. Routing is owned by the State Engine (see §3.11). The new **Process Analyst** owns Phase 10 (Retro) and produces three retro outputs including a canvas-churn report. The **Scrum Master** now also owns SYNC-1 canvas updates (`/spdd:prompt-update`). The **Code Reviewer** has a 9th dimension: Canvas-Code Sync.
+
 | # | Agent | Lead Phase(s) | Scope Boundary | Key Outputs | Autonomy |
 |---|-------|--------------|----------------|-------------|----------|
-| 1 | **Orchestrator** | All (coordination) / Retro (lead) | `_praxis-output/`, `_praxis/`, all config | `status.yaml`, retro reports | Interactive |
-| 2 | **Project Setup** | Init (Phase 0) | Context files, `_praxis-output/` | Project context, `status.yaml` | Interactive |
-| 3 | **Analyst** | Discover (Phase 1) | `_praxis-output/discovery/` | `research-brief.md` | Interactive |
-| 4 | **Product Manager** | Plan (Phase 2) | `_praxis-output/planning/` | `product-brief.md` or `PRD.md` | Interactive |
-| 5 | **Validator** | Validate (Phase 3) | `_praxis-output/planning/` | Annotated PRD (validation results) | Always Autonomous |
-| 6 | **Architect** | Architect (Phase 4) | `_praxis-output/architecture/` | `architecture.md`, ADRs | Interactive |
-| 7 | **UX Designer** | Design (Phase 5) | `_praxis-output/design/` | `ux-design.md` | Interactive |
-| 8 | **Scrum Master** | Stories (Phase 6) | `_praxis-output/stories/` | Story files, `sprint-plan.yaml` | Interactive |
-| 9 | **Backend Developer** | Build (Phase 7) | `backend/**`, `app/**` | Production backend code | Always Autonomous |
-| 10 | **Frontend Developer** | Build (Phase 7) | `frontend/**`, `src/**` | Production frontend code | Always Autonomous |
-| 11 | **Test Engineer** | Test (Phase 8) | `**/tests/**`, `**/__tests__/**` | Test suites, coverage reports | Interactive |
-| 12 | **Code Reviewer** | Review (Phase 9) | `_praxis-output/reviews/` | `code-review-{date}.md` | Always Autonomous |
-| 13 | **Security Reviewer** | Review (Phase 9) | `_praxis-output/reviews/` | `security-review-{date}.md` | Always Autonomous |
-| 14 | **Accessibility Checker** | Review (Phase 9) | `_praxis-output/reviews/` | `accessibility-review-{date}.md` | Always Autonomous |
-| 15 | **Documentation Reviewer** | Review (Phase 9) | `_praxis-output/reviews/` | `doc-review-{date}.md` | Interactive |
-| 16 | **Builder** | Meta (Framework Extension) | `_praxis/` | Custom agents, workflows, templates | Interactive |
+| 1 | **Project Setup** | Init (Phase 0) | Context files, `_praxis-output/` | Project context, `status.yaml` | Interactive |
+| 2 | **Analyst** | Discover (Phase 1) | `_praxis-output/discovery/` | `research-brief.md` | Interactive |
+| 3 | **Product Manager** | Plan (Phase 2) | `_praxis-output/planning/` | `product-brief.md` or `PRD.md` | Interactive |
+| 4 | **Validator** | Validate (Phase 3) | `_praxis-output/planning/` | Annotated PRD (validation results) | Always Autonomous |
+| 5 | **Architect** | Architect (Phase 4) | `_praxis-output/architecture/` | `architecture.md`, ADRs | Interactive |
+| 6 | **UX Designer** | Design (Phase 5) | `_praxis-output/design/` | `ux-design.md` | Interactive |
+| 7 | **Scrum Master** | Stories (Phase 6) + SYNC-1 (canvas updates) | `_praxis-output/stories/` (canvases included) | Story files, REASONS canvases, `sprint-plan.yaml` | Interactive |
+| 8 | **Backend Developer** | Build (Phase 7) | `backend/**`, `app/**` | Production backend code (from canvas §O) | Always Autonomous |
+| 9 | **Frontend Developer** | Build (Phase 7) | `frontend/**`, `src/**` | Production frontend code (from canvas §O) | Always Autonomous |
+| 10 | **Test Engineer** | Test (Phase 8) | `**/tests/**`, `**/__tests__/**` | Test suites derived from canvas §R/§O/§Safeguards | Interactive |
+| 11 | **Code Reviewer** | Review (Phase 9) + SYNC-2 (canvas mirror) | `_praxis-output/reviews/` | `code-review-{date}.md`; 9-dim review incl. Canvas-Code Sync | Always Autonomous |
+| 12 | **Security Reviewer** | Review (Phase 9) | `_praxis-output/reviews/` | `security-review-{date}.md` | Always Autonomous |
+| 13 | **Accessibility Checker** | Review (Phase 9) | `_praxis-output/reviews/` | `accessibility-review-{date}.md` | Always Autonomous |
+| 14 | **Documentation Reviewer** | Review (Phase 9) | `_praxis-output/reviews/` | `doc-review-{date}.md` | Interactive |
+| 15 | **Process Analyst** | Retro (Phase 10) | `_praxis-output/retro/` | `retro-sprint-{N}.md`, `course-correction-{N}.md`, `canvas-churn-{N}.md` | Interactive |
+| 16 | **Builder** | Meta (Framework Extension) | `_praxis/` | Custom agents, workflows, templates; extends `orchestration-rules.md` | Interactive |
 
 **Always Autonomous agents** (Validator, Backend/Frontend Dev, Security/Code Reviewer, Accessibility Checker) remain autonomous even in Tier 2+ interactive projects because their inputs are already validated by upstream phases. Asking for confirmation during execution adds friction without safety value.
 
@@ -273,7 +281,7 @@ graph TD
     S -->|story files| B["7. BUILD<br/>👤 Backend/Frontend Dev"]
     B -->|source code| T["8. TEST<br/>👤 Test Engineer"]
     T -->|test suites| R["9. REVIEW<br/>👤 Security/A11y/Docs"]
-    R -->|review reports| RE["10. RETRO<br/>👤 Orchestrator"]
+    R -->|review reports| RE["10. RETRO<br/>👤 Process Analyst"]
 
     style D fill:#74c0fc,color:#000
     style P fill:#63e6be,color:#000
@@ -300,7 +308,7 @@ research   PRD/brief  validated    architecture   ux-design
     ┌────────────────────────────────────────────────┘
     ▼
 STORIES ──→ BUILD ───→ TEST ────→ REVIEW ──→ RETRO
-(Scrum M.)  (Devs)    (Test Eng)  (Reviewers) (Orchestrator)
+(Scrum M.)  (Devs)    (Test Eng)  (Reviewers) (Process Analyst)
     │          │          │           │            │
     ▼          ▼          ▼           ▼            ▼
 STORY-NNN  source     test        review       retro-sprint
@@ -320,7 +328,7 @@ STORY-NNN  source     test        review       retro-sprint
 | 7 | **Build** | Backend/Frontend Dev | `/build:story {id}`, `/build:quick {desc}`, `/build:spec {desc}` | `praxis-gate-7-build` |
 | 8 | **Test** | Test Engineer | `/test:strategy`, `/test:generate`, `/test:gherkin`, `/test:performance` | `praxis-gate-8-test` |
 | 9 | **Review** | Security/Accessibility/Docs | `/review:security`, `/review:accessibility`, `/review:docs` | `praxis-gate-9-review` |
-| 10 | **Retro** | Orchestrator | `/retro:run`, `/retro:course-correct` | `praxis-gate-10-retro` |
+| 10 | **Retro** | Process Analyst | `/retro:run`, `/retro:course-correct` | `praxis-gate-10-retro` |
 
 **Gate Protocol**: At every phase boundary, the framework: (1) runs automated criteria evaluation → (2) reports PASS or FAIL with details → (3) on PASS: creates checkpoint, updates `status.yaml`, recommends next phase → (4) on FAIL: reports specific failures with remediation guidance, blocks progress.
 
@@ -775,7 +783,7 @@ graph TD
 | Aspect | Detail |
 |--------|--------|
 | **What it checks** | 3 criteria: (1) Single file change, (2) Clear 1-sentence purpose, (3) No public API/schema/interface changes |
-| **Who checks** | The agent receiving the task self-validates OR the Orchestrator pre-routes via `/task:classify` |
+| **Who checks** | The agent receiving the task self-validates OR the State Engine pre-routes via `/task:classify` (deterministic; no LLM persona) |
 | **On PASS** | Proceed to Step 1 |
 | **On FAIL** | Escalate to Tier 1+ with explanation of which criterion failed |
 | **Key trigger for escalation** | If fix requires >1 file, changes a public API contract, or introduces a new dependency |
@@ -985,7 +993,7 @@ Tier 0 is designed for **speed with safety** — the human confirms the plan bef
 
 This section provides **per-tool implementation details** for executing Tier 0 on each Google AI development tool.
 
-##### A. Gemini CLI — Primary Orchestrator
+##### A. Gemini CLI — Primary State Engine Surface
 
 Gemini CLI is the **recommended tool for Tier 0** due to full 4-layer governance support, TOML custom commands, and automatic context loading.
 
@@ -1795,7 +1803,7 @@ Agent will pause after: spec creation, each file edit, test creation, and code r
 
 #### 2.1.5 Google Ecosystem Implementation — Tier 1
 
-##### A. Gemini CLI — Primary Orchestrator
+##### A. Gemini CLI — Primary State Engine Surface
 
 ###### Command Definition
 
@@ -2066,7 +2074,7 @@ Implement: {feature description}
 > **Gemini CLI Entry**: `/plan:brief`
 > **Use Cases**: Multi-endpoint feature, new module, feature with DB schema, cross-cutting concern
 
-Tier 2 is the **first tier that activates the full governance system** — DoR/DoD checks use the complete criteria, stories include AI Implementation Specs, architecture readiness is scored, and all review agents participate.
+Tier 2 is the **first tier that activates the full governance system** — DoR/DoD checks use the complete criteria, stories carry an embedded **REASONS Canvas** (full inline at L2; standalone at L3/L4 — see §3.5), architecture readiness is scored, and all review agents participate.
 
 #### 2.2.1 Tier Diagram
 
@@ -2095,13 +2103,13 @@ graph TD
 
     Gate4 -->|FAIL| FixArch["Fill gaps → Re-score"]
     FixArch --> Arch
-    Gate4 -->|PASS| Stories["STEP 5: STORIES<br/>👤 Scrum Master<br/>━━━━━━━━━━━━<br/>• /stories:breakdown<br/>• Epics + STORY-NNN.md<br/>• AI Implementation Specs<br/>• Sprint plan"]
+    Gate4 -->|PASS| Stories["STEP 5: STORIES<br/>👤 Scrum Master<br/>━━━━━━━━━━━━<br/>• /stories:breakdown<br/>• Epics + STORY-NNN.md<br/>• REASONS Canvas<br/>• HITL approval (Gate 6)<br/>• Sprint plan"]
 
     Stories --> Gate6{"GATE 6<br/>✓ Reqs traced?<br/>✓ Stories estimated?<br/>✓ Sprint plan?"}
 
     Gate6 -->|FAIL| FixStories["Refine stories"]
     FixStories --> Stories
-    Gate6 -->|PASS| BuildLoop["STEP 6: BUILD (per story)<br/>👤 Backend/Frontend Dev<br/>━━━━━━━━━━━━<br/>• /build:story {id}<br/>• Implement per AI Spec<br/>• ≤500 lines/story"]
+    Gate6 -->|PASS| BuildLoop["STEP 6: BUILD (per story)<br/>👤 Backend/Frontend Dev<br/>━━━━━━━━━━━━<br/>• /build:story {id}<br/>• Implement from canvas §O<br/>• Sync-not-Handoff on logic gaps<br/>• ≤500 lines/story"]
 
     BuildLoop --> Gate7{"GATE 7<br/>Full check per story"}
 
@@ -2258,10 +2266,10 @@ graph TD
 | **Command** | `/stories:breakdown` |
 | **Approval Mode** | `auto_edit` — story generation is formulaic |
 | **Context Loaded** | Architecture + validated requirements + `_praxis/templates/story.md` |
-| **Process** | (1) Map requirements to epics → (2) Break epics into stories → (3) Each story includes AI Implementation Specs (exact data models, API contracts, business logic pseudocode, file maps) → (4) Estimate effort → (5) Create sprint plan |
+| **Process** | (1) Map requirements to epics → (2) Break epics into stories → (3) Each story carries a **REASONS Canvas** (R/E/A/S/O/N/Safeguards — see §3.5) authored in Abstraction-First order → (4) Estimate effort → (5) HITL canvas approval (binding Gate 6) → (6) Create sprint plan |
 | **Output** | `_praxis-output/stories/epics/{epic}/STORY-{NNN}.md` + `sprint-plan.yaml` |
 | **Gate 6 Criteria** | All requirements traced to stories, all stories estimated, sprint plan created |
-| **AI Implementation Specs** | Each story contains: exact data models with field types, API request/response contracts, business logic pseudocode, file map (which files to create/modify), acceptance criteria in Given-When-Then |
+| **REASONS Canvas** | Each story contains: R (problem + AC + DoD), E (entities + invariants), A (approach + JIT-linked patterns), S (file map + blast radius), O (method-level Operations + API contracts), N (JIT-linked Norms), Safeguards (forbidden libs/patterns + edge cases + error codes). HITL approval = binding Gate 6 verdict. |
 
 ##### Step 6: BUILD (Per Story)
 
@@ -2385,7 +2393,7 @@ With `auto_edit`, the workflow prompts for Plan/Architect/Review phases still pr
 
 #### 2.2.5 Google Ecosystem Implementation — Tier 2
 
-##### A. Gemini CLI — Primary Orchestrator
+##### A. Gemini CLI — Primary State Engine Surface
 
 Tier 2 is the **sweet spot for Gemini CLI** — it leverages all 4 governance layers with multiple TOML commands across 7 phases.
 
@@ -2397,7 +2405,7 @@ Tier 2 is the **sweet spot for Gemini CLI** — it leverages all 4 governance la
 | Validate | `/validate:requirements` | `validate_requirements.toml` | 5-step requirement quality check |
 | Architect | `/architect:design` | `architect_design.toml` | System architecture with JIT KB |
 | Architect | `/architect:readiness` | `architect_readiness.toml` | 7-dimension readiness scoring |
-| Stories | `/stories:breakdown` | `stories_breakdown.toml` | Stories with AI Implementation Specs |
+| Stories | `/stories:breakdown` | `stories/breakdown.toml` | Stories with REASONS Canvas (tier-aware: embedded at L2, standalone at L3/L4) |
 | Build | `/build:story {id}` | `build_story.toml` | Implement per story + AI Specs |
 | Test | `/test:strategy` | `test_strategy.toml` | Create test strategy document |
 | Test | `/test:generate` | `test_generate.toml` | Generate tests per ISTQB |
@@ -2574,7 +2582,7 @@ For features with UI components, Antigravity's **browser subagent** can verify r
 1. [Gemini CLI] /plan:brief          ← Human-reviewed requirements
 2. [Gemini CLI] /validate:requirements ← Automated validation
 3. [Gemini CLI] /architect:design     ← Human-approved architecture
-4. [Gemini CLI] /stories:breakdown    ← Generate stories with AI Specs
+4. [Gemini CLI] /stories:breakdown    ← Generate stories with REASONS Canvas (HITL Gate 6)
 5. [Jules] ×N  "Implement STORY-NNN" ← Parallel: one task per story
 6. [Human]     Review Jules PRs       ← Code review
 7. [Gemini CLI] /test:generate        ← Generate comprehensive tests
@@ -2665,7 +2673,7 @@ graph TD
     Test --> Gate8{"GATE 8"}
     Gate8 -->|PASS| Review["PHASE 9: REVIEW<br/>👤 Security + A11y + Docs<br/>• /review:security<br/>• /review:accessibility<br/>• /review:docs"]
     Review --> Gate9{"GATE 9"}
-    Gate9 -->|PASS| Retro["PHASE 10: RETRO<br/>👤 Orchestrator<br/>• /retro:run"]
+    Gate9 -->|PASS| Retro["PHASE 10: RETRO<br/>👤 Process Analyst<br/>• /retro:run<br/>• canvas-churn report"]
     Retro --> Gate10{"GATE 10"}
     Gate10 -->|PASS| Done(["✅ DONE"])
 
@@ -2794,7 +2802,7 @@ graph TD
 | **Agent** | Scrum Master |
 | **Commands** | `/stories:breakdown` → `/stories:sprint` |
 | **Approval Mode** | `auto_edit` (formulaic from validated inputs) |
-| **Template** | `_praxis/templates/story.md` (full template with AI Implementation Specs) |
+| **Template** | `_praxis/templates/story.md` (full template with REASONS Canvas — embedded at L2; wrapper + `_praxis/templates/reasons-canvas.md` at L3/L4) |
 | **Process** | (1) Map requirements to epics → (2) Break into stories → (3) Each story includes AI Impl Specs (data models, API contracts, business logic pseudocode, file maps) → (4) Estimate effort → (5) Sprint plan with dependency graph |
 | **Output** | Story files + `sprint-plan.yaml` |
 | **Gate 6** | All requirements traced, all estimated, sprint plan complete |
@@ -2823,7 +2831,7 @@ Same as Tier 2 for Build (7), Test (8), and Review (9), with additions:
 **Retro** (new at Tier 3):
 | Aspect | Detail |
 |--------|--------|
-| **Agent** | Orchestrator |
+| **Agent** | Process Analyst |
 | **Command** | `/retro:run` |
 | **Process** | (1) Collect sprint metrics → (2) What went well → (3) What to improve → (4) Action items with assignees → (5) Process adjustments |
 | **Output** | `_praxis-output/retro/retro-sprint-{N}.md` |
@@ -2929,7 +2937,7 @@ These agents present findings interactively in Review phase but don't ask for gu
 
 #### 2.3.5 Google Ecosystem Implementation — Tier 3
 
-##### A. Gemini CLI — Primary Orchestrator
+##### A. Gemini CLI — Primary State Engine Surface
 
 ###### Complete Command Flow
 
@@ -3377,7 +3385,7 @@ Tier 4 has the **highest human involvement** — every one-time phase requires a
 
 #### 2.4.5 Google Ecosystem Implementation — Tier 4
 
-##### A. Gemini CLI — Primary Orchestrator
+##### A. Gemini CLI — Primary State Engine Surface
 
 At Tier 4, Gemini CLI serves as the **central governance hub** across sprint cycles.
 
@@ -3673,19 +3681,54 @@ PRAXIS recommends a pre-commit hook that enforces Gate 7 programmatically:
 
 This makes Gate 7 **programmatic** — every file edit triggers formatter + linter + type checker automatically.
 
-### 3.5 AI Implementation Specs
+### 3.5 REASONS Canvas (formerly AI Implementation Specs)
 
-AI Implementation Specs are PRAXIS's **anti-hallucination mechanism**. Every story (Tier 2+) includes detailed technical specifications that leave no room for agent interpretation:
+The **REASONS Canvas** is PRAXIS's primary anti-hallucination mechanism — the binding implementation specification for every story. v1.1 evolves the original "AI Implementation Spec" into a structured 7-section canvas (R/E/A/S/O/N/Safeguards) drawn from SPDD, with explicit HITL approval as the binding gate.
 
-| Spec Component | Content | Purpose |
-|---------------|---------|---------|
-| **Data Models** | Exact field names, types, constraints, relationships | Agent uses exact models, no guessing |
-| **API Contracts** | Request/response shapes, status codes, error formats | Prevents API drift |
-| **Business Logic** | Pseudocode for non-trivial operations | Agent follows exact algorithm |
-| **File Map** | Which files to create/modify, in which directory | No file placement guessing |
-| **Acceptance Criteria** | Given-When-Then format with exact values | Testable by definition |
+> **v1.0 → v1.1 mapping**: Data Model → §E Entities. API Contracts + Business Logic + UI Components → §O Operations. File Map + Blast Radius → §S Structure. Edge Cases + DoD invariants → §Safeguards. AC + Description → §R Requirements. New: §A Approach (strategic direction, JIT-linked patterns) and §N Norms (JIT-linked standards).
 
-**Why This Matters**: Without AI Impl Specs, agents frequently invent field names, create non-standard API responses, place files in wrong directories, or implement incorrect business logic. Specs eliminate these hallucination modes.
+#### What a REASONS Canvas Contains
+
+| Section | Content | Purpose |
+|---|---|---|
+| **R — Requirements** | Problem, AC (Given-When-Then), DoD with testable scenarios | Anchors intent; SPDD Step 2 alignment |
+| **E — Entities** | Domain entities, fields, types, constraints, relationships, invariants | Domain model authored BEFORE Operations (HA-1 Abstraction First) |
+| **A — Approach** | Strategic direction + JIT-linked patterns from `knowledge-base.md` | Names the architectural approach without pasting pattern descriptions |
+| **S — Structure** | File map + dependencies + blast radius merged | Every file Operations write to is enumerated here |
+| **O — Operations** | Method-level signatures + step-by-step bodies + API contracts | Code is generated from these directly — no improvisation |
+| **N — Norms** | JIT-linked standards (parameterized queries, structured logging, complexity ≤10, etc.) | Cross-cutting requirements applicable to this story |
+| **Safeguards** | Forbidden libraries/patterns, hard limits, edge cases with error codes, security rules | Non-negotiable boundaries — violations fail Gate 7 |
+
+#### Hybrid Template Strategy (tier-gated)
+
+| Tier | Canvas location | Template | Rationale |
+|---|---|---|---|
+| L0 / L1 | Slim REASONS embedded in `.gemini/specs/SPEC-{NNN}.md` | `_praxis/templates/story-lite.md` | Single file, fast spec; canvas-churn at this scale is rare |
+| L2 | Full REASONS embedded in `STORY-{NNN}.md` | `_praxis/templates/story.md` (frontmatter `canvas_mode: embedded`) | Single file, low canvas churn at L2 |
+| L3 / L4 | Standalone canvas at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md` | `_praxis/templates/reasons-canvas.md`; story is a thin wrapper | Canvas updates produce isolated git diffs — honors SPDD's "prompts as versioned artifacts" |
+
+The **canvas-location-resolution** rule (`_praxis/helpers.md#canvas-location-resolution`) is a single helper consumed by `/build:story`, `/spdd:prompt-update`, `/spdd:sync`, and Code Reviewer (Canvas-Code Sync dimension). Agents never branch on tier internally.
+
+#### Gemini-specific resolution
+
+| Surface | L0/L1 read | L2 read | L3/L4 read |
+|---|---|---|---|
+| `/build:story` (`build/story.toml`) | Inline REASONS in spec | Inline REASONS in story | Story wrapper → follow `Canvas:` field → standalone canvas |
+| `/spdd:prompt-update` (SYNC-1) | Edit slim REASONS in spec | Edit REASONS sections in story | Edit standalone canvas; bump `canvas_version`; HITL re-approval |
+| `/spdd:sync` (SYNC-2) | Edit Approach & Files line in spec | Edit §S in story | Edit §S in standalone canvas |
+| Code Reviewer (Canvas-Code Sync) | Resolve via helper | Resolve via helper | Resolve via helper |
+
+#### Why It Works
+
+Without a canvas, agents commonly:
+- Invent field names not in the data model
+- Create inconsistent API endpoints
+- Hallucinate business rules
+- Place files in wrong architecture layers
+- Return inconsistent error responses
+- **Patch missing edge cases in code** instead of fixing the underlying spec
+
+With a canvas, the agent has explicit contracts for every technical decision. **Sync-not-Handoff routing (§3.12)** ensures spec drift is caught and fixed in the canvas — not in code.
 
 ### 3.6 Ecosystem Integration Matrix
 
@@ -3710,7 +3753,7 @@ This is the comprehensive **4 tools × 10 phases × feature set** comparison tha
 
 | Feature | Gemini CLI | Code Assist | Antigravity | Jules |
 |---------|-----------|-------------|-------------|-------|
-| **TOML Commands** | ✅ 38 commands | ❌ | ❌ | ❌ |
+| **TOML Commands** | ✅ 41 commands (incl. /praxis:next, /spdd:prompt-update, /spdd:sync) | ❌ | ❌ | ❌ |
 | **GEMINI.md Context** | ✅ Auto-load + hierarchy | ✅ Auto-load | ❌ | ❌ |
 | **AGENTS.md** | ⚠️ Reads but prefers GEMINI | ❌ | ❌ | ✅ Primary |
 | **`@`-imports** | ✅ Resolves file references | ⚠️ Limited | ❌ | ❌ |
@@ -3912,6 +3955,103 @@ See `_praxis/guidelines/observability-guidelines.md` for the full three-pillar r
 
 ---
 
+### 3.11 Orchestration as Code
+
+PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic routing through TOML commands, hooks, and the rulebook at `_praxis/governance/orchestration-rules.md`. No agent decides "what comes next" via LLM judgment.
+
+> Reference content: see `praxis_core_doc.md` §3.11 for the rulebook structure, state variables, transition table, and reason codes (model-agnostic). This section covers the **Gemini-specific implementation**.
+
+#### Implementation surfaces in Gemini
+
+| Component | File | Purpose |
+|---|---|---|
+| Rulebook | `_praxis/governance/orchestration-rules.md` | §2 phase transition table, §3 verdict schema, §4 SYNC routing |
+| Routing query | `.gemini/commands/status.toml` | `/status` — applies §2 by table lookup; emits structured report |
+| Pure router | `.gemini/commands/praxis/next.toml` | `/praxis:next` — single-line output for hooks |
+| Verdict writer | `.gemini/scripts/gate-verdict.sh` + `gate-verdict.ps1` | Writes `gates.gate_{N}` to status.yaml; pure shell + yq |
+| Drift detector | `.gemini/scripts/sync-check.sh` + `sync-check.ps1` | AfterTool hook on source-file writes |
+| Hook config | `.gemini/settings.json` | `AfterTool` entries — `command_unix` + `command_windows` for cross-platform |
+
+#### Antigravity parallel implementation
+
+| Component | File |
+|---|---|
+| Status workflow | `.agents/workflows/status.md` (rewritten — no Orchestrator persona) |
+| Pure router | `.agents/workflows/praxis-next.md` |
+| Process Analyst skill | `.agents/skills/process-analyst/SKILL.md` (replaces deleted `orchestrator/SKILL.md`) |
+
+#### Why deterministic routing matters in Gemini
+
+The `/status` command in v1.0 was prompt-heavy — it loaded the orchestrator agent definition (~500 tokens), applied LLM reasoning over `status.yaml`, and emitted a recommendation. v1.1 makes it a TOML+helper lookup: read the rulebook, match the row, emit. Token savings per `/status` call: ~70%. More importantly, the Engine is **provably correct** for any state in the table, where the v1.0 orchestrator was provably *not* correct (it could re-derive different routing decisions for the same state).
+
+---
+
+### 3.12 Structured-Prompt Driven Development (SPDD)
+
+PRAXIS v1.1 integrates the SPDD methodology — treating the structured prompt as a first-class, versioned implementation artifact. See `praxis_core_doc.md` §3.12 for the full methodology reference (REASONS structure, 6-step workflow → 10-phase mapping, HA Skills, Sync rules).
+
+#### SPDD commands in Gemini
+
+The `.gemini/commands/spdd/` directory contains the canvas-evolution commands. All canvas reads/writes go through `_praxis/helpers.md#canvas-location-resolution` — so the same TOML works regardless of tier.
+
+| Command | TOML | Approval | Agent | When |
+|---|---|---|---|---|
+| `/spdd:prompt-update {story-id}` | `.gemini/commands/spdd/prompt-update.toml` | `approve_always` (re-approval mandatory) | Scrum Master | Gate 7/8 fail with SYNC-class reason |
+| `/spdd:sync {story-id}` | `.gemini/commands/spdd/sync.toml` | `auto_edit` (structural only) | Code Reviewer | After non-behavioral refactor |
+
+#### Existing TOML commands updated in v1.1
+
+| Command | Change |
+|---|---|
+| `.gemini/commands/build/story.toml` | Reads canvas via resolution helper. On SYNC-class Gate 7 fail, emits verdict + STOPS — does NOT patch code. |
+| `.gemini/commands/stories/breakdown.toml` | Generates REASONS canvas in tier-aware mode. HITL approval at end is binding Gate 6. |
+| `.gemini/commands/build/quick.toml`, `build/spec.toml` | Author slim REASONS at L0/L1. |
+| `.gemini/commands/test/generate.toml` | Tests derived strictly from canvas §R/§O/§Safeguards. Failing test for case not in §Safeguards routes to SYNC-1. |
+
+#### Jules Input Contract
+
+Jules consumes an **approved REASONS Canvas** — never a raw user prompt. The contract is enforced via prompt template in `JULES.md`:
+
+1. **Canvas resolution by tier** (per AGENTS.md): L0/L1 inline in spec; L2 inline in story; L3/L4 follow `Canvas:` field to standalone canvas.
+2. **Approval check**: if `approved_by` is null → HALT and PR-comment "Canvas not approved — Gate 6 required first".
+3. **Generation rule**: code generated from §O Operations; Norms applied; Safeguards honored.
+4. **Halting protocol** (Sync-not-Handoff): on Safeguards violation OR edge case not in §Safeguards, **HALT and PR-comment**: `"Canvas needs SYNC-1 — reason: <reason_code>"`. **Do NOT patch the code.**
+5. **PR template**: include "Canvas Events Touched" section listing the `evt-*` IDs paired with the change.
+
+#### Code Assist as the Iterative Review surface
+
+Code Assist is the natural place for HA-3 Iterative Review — refining the canvas before passing it to Gemini CLI / Jules for code generation:
+
+- **Saved prompt**: "Analyze this REASONS Canvas. Check (1) §E completeness vs §O references, (2) §S file map matches §O writes, (3) §N covers cross-cutting concerns, (4) §Safeguards covers all error paths in §O. Report gaps."
+- The developer iterates in Code Assist, then hands off:
+  - To Gemini CLI (`/stories:breakdown` to finalize and capture HITL approval) OR
+  - To Jules (`/build:story` after Gate 6 approval)
+
+This split reserves Gemini CLI for full-flow execution and Code Assist for inline review.
+
+---
+
+### 3.13 Canvas Audit & Churn Metrics
+
+Canvas events (created / updated / synced) are tracked as first-class audit entries, computed by the Process Analyst into per-story and per-sprint canvas-churn metrics. See `praxis_core_doc.md` §3.13 for the full event schema and churn-report shape.
+
+#### Audit pipeline in Gemini
+
+| Component | File | Trigger |
+|---|---|---|
+| Audit writer | `.gemini/scripts/audit-canvas.sh` + `audit-canvas.ps1` | AfterTool hook on `/stories:breakdown`, `/spdd:prompt-update`, `/spdd:sync`, `/build:quick`, `/build:spec` |
+| Hook config | `.gemini/settings.json` AfterTool block | Matcher: `"command": "/stories:breakdown\|/spdd:prompt-update\|..."` |
+| On-disk layout | `_praxis-output/audit/session-{date}.yaml` (canvas_events: block) + optional dedicated dir per `canvas_health.audit_events_dir` |
+| Consumer | Process Analyst — `/retro:run` reads sprint-window session files; renders `canvas-churn-{N}.md` |
+
+The audit writer is **pure shell + sha256** — zero LLM tokens per event. It also bumps `metrics.canvas_updates`, `metrics.sync_1_count`, and `metrics.sync_2_count` in `status.yaml`.
+
+#### Cross-iteration loop in Gemini
+
+`/retro:run` (`retro/run.toml`) writes three artifacts: retrospective, course-correction, canvas-churn. The next sprint's `/stories:breakdown` (`stories/breakdown.toml`) reads only the **summary + "Patterns to Surface" section** of `canvas-churn-{N-1}.md` as JIT context — not the full canvas history. This keeps the context window small while still propagating learning across sprints.
+
+---
+
 ## 4. Quick Reference
 
 ### 4.1 Complete Command Reference
@@ -3959,7 +4099,6 @@ All PRAXIS commands organized by phase, with tier availability:
 
 | Agent | T0 | T1 | T2 | T3 | T4 | Mode | Always Auto? |
 |-------|----|----|----|----|-----|------|-------------|
-| **Orchestrator** | ⚪ | ⚪ | ⚪ | 🟢 | 🟢 | Interactive | No |
 | **Project Setup** | ⚪ | ⚪ | ⚪ | 🟢 | 🟢 | Interactive | No |
 | **Analyst** | — | — | — | 🟢 | 🟢 | Interactive | No |
 | **Product Manager** | — | — | 🟢 | 🟢 | 🟢 | Interactive | No |
@@ -3974,6 +4113,7 @@ All PRAXIS commands organized by phase, with tier availability:
 | **Security Reviewer** | — | — | 🟢 | 🟢 | 🟢 | Autonomous | ✅ |
 | **Accessibility Checker** | — | — | 🟢 | 🟢 | 🟢 | Autonomous | ✅ |
 | **Doc Reviewer** | — | — | 🟢 | 🟢 | 🟢 | Interactive | No |
+| **Process Analyst** | ⚪ | ⚪ | ⚪ | 🟢 | 🟢 | Interactive | No |
 | **Builder** | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Interactive | No |
 
 🟢 = Active | 🟡 = Implicit (runs as part of build) | ⚪ = Available on demand | — = Not used
@@ -4034,7 +4174,10 @@ All PRAXIS commands organized by phase, with tier availability:
 | **Tier / Level** | Scale classification (0–4) determining active phases and governance depth |
 | **Gate** | Quality checkpoint between phases; blocks progress on failure |
 | **Green by Design** | PRAXIS sustainability principle — preventing computational waste through structural enforcement rather than measurement |
-| **AI Implementation Spec** | Detailed technical specification within a story (data models, API contracts, pseudocode, file maps) |
+| **REASONS Canvas** (formerly AI Implementation Spec) | Binding implementation specification (R/E/A/S/O/N/Safeguards) per story; HITL Gate 6 approval. See §3.5. |
+| **State Engine** | Deterministic routing (table lookup) defined in `_praxis/governance/orchestration-rules.md`. Replaces v1.0 Orchestrator agent. See §3.11. |
+| **SYNC-1 / SYNC-2** | Sync-not-Handoff routing: SYNC-1 = canvas update before code regenerate (logic correction); SYNC-2 = canvas mirror after refactor (structural). See §3.12. |
+| **Process Analyst** | Phase 10 owner; produces retrospective + course-correction + canvas-churn report. See `_praxis/agents/process-analyst.md`. |
 | **JIT Loading** | Just-In-Time loading of reference catalogs — loads only what's needed |
 | **Artifact Chain** | Linear context flow where each phase reads only its predecessor's output |
 | **TOML Command** | Custom command definition for Gemini CLI (`.gemini/commands/*.toml`) |
@@ -4057,11 +4200,12 @@ All PRAXIS commands organized by phase, with tier availability:
 | Product Brief | `_praxis/templates/product-brief.md` | PM (Tier 2) | Lightweight planning document |
 | PRD | `_praxis/templates/prd.md` | PM (Tier 3-4) | Full product requirements document |
 | Architecture | `_praxis/templates/architecture.md` | Architect | System architecture template |
-| Story (Full) | `_praxis/templates/story.md` | Scrum Master (Tier 2+) | Full story with AI Implementation Specs |
+| Story (Full) | `_praxis/templates/story.md` | Scrum Master (Tier 2+) | Full story with REASONS Canvas (embedded at L2; wrapper at L3/L4) |
+| REASONS Canvas (standalone) | `_praxis/templates/reasons-canvas.md` | Scrum Master (Tier 3/4) | L3/L4 standalone canvas linked from story wrapper |
 | Story (Lite) | `_praxis/templates/story-lite.md` | Dev (Tier 1) | Lightweight spec for small tasks |
 | Test Strategy | `_praxis/templates/test-strategy.md` | Test Engineer | Test approach document |
 | Security Review | `_praxis/templates/security-review.md` | Security Reviewer | 4-domain security audit template |
-| Retrospective | `_praxis/templates/retrospective.md` | Orchestrator | Sprint retro template |
+| Retrospective | `_praxis/templates/retrospective.md` | Process Analyst | Sprint retro template |
 
 ### C. Google Tool Feature Comparison Matrix
 
@@ -4095,58 +4239,9 @@ Comprehensive comparison of all four Google AI development tools for PRAXIS impl
 
 ---
 
-## v1.1 — State Engine, SPDD, and Canvas Audit (Google Ecosystem)
+## Appendix D — v1.1 Migration Notes (Antigravity .agents/ file changes)
 
-### State Engine Implementation in Gemini
-
-The State Engine is implemented entirely with Gemini CLI primitives — TOML commands + AfterTool hooks + JSON config. No new language or runtime is introduced.
-
-| Component | File | Purpose |
-|---|---|---|
-| Rulebook | `_praxis/governance/orchestration-rules.md` | §2 phase transition table, §3 verdict schema, §4 SYNC routing |
-| Routing query | `.gemini/commands/status.toml` | `/status` — applies §2 by table lookup; emits structured report |
-| Pure router | `.gemini/commands/praxis/next.toml` | `/praxis:next` — single-line output for hooks |
-| Verdict writer | `.gemini/scripts/gate-verdict.sh` + `gate-verdict.ps1` | Writes `gates.gate_{N}` to status.yaml; pure shell + yq |
-| Drift detector | `.gemini/scripts/sync-check.sh` + `sync-check.ps1` | AfterTool hook on source-file writes; detects canvas-vs-code drift |
-| Hook config | `.gemini/settings.json` | `AfterTool` entries — `command_unix` and `command_windows` for cross-platform |
-
-**Tier-mode column** (canvas resolution per surface):
-
-| Surface | L0/L1 canvas | L2 canvas | L3/L4 canvas |
-|---|---|---|---|
-| Gemini CLI (`/build:story`) | Inline in `.gemini/specs/SPEC-*.md` | Inline in story file | Resolved via `Canvas:` frontmatter → standalone `reasons-canvas.md` |
-| Antigravity workflows | Inline | Inline | Standalone (link followed by workflow) |
-| Code Assist | n/a (no story canvas at this tier) | Inline (read-only review) | Standalone (read-only review) |
-| Jules | Inline (slim) | Inline (full) | Standalone (path provided in task prompt) |
-
-### SPDD Commands in Gemini
-
-The `.gemini/commands/spdd/` directory contains the canvas-evolution commands. All canvas reads/writes go through `_praxis/helpers.md#canvas-location-resolution` — so the same TOML works regardless of tier.
-
-| Command | TOML | Approval | Agent |
-|---|---|---|---|
-| `/spdd:prompt-update {story-id}` | `.gemini/commands/spdd/prompt-update.toml` | `approve_always` (re-approval mandatory) | Scrum Master |
-| `/spdd:sync {story-id}` | `.gemini/commands/spdd/sync.toml` | `auto_edit` (structural only) | Code Reviewer |
-
-**Integration with existing commands** (updated in v1.1):
-- `/stories:breakdown` (`stories/breakdown.toml`) — generates REASONS canvas; tier-aware rendering; HITL approval is binding Gate 6 verdict.
-- `/build:story` (`build/story.toml`) — reads canvas via resolution helper; on SYNC-class Gate 7 fail, emits verdict and routes to `/spdd:prompt-update` (no in-place patch).
-- `/build:quick` and `/build:spec` — author slim REASONS at L0/L1.
-- `/test:generate` (`test/generate.toml`) — derives tests strictly from canvas §R/§O/§Safeguards; failing test for case not in §Safeguards routes to SYNC-1.
-- `/retro:run` and `/retro:course-correct` — owned by Process Analyst; consume `canvas_events:` audit blocks.
-
-### Canvas Audit Pipeline in Gemini
-
-| Component | File | Trigger |
-|---|---|---|
-| Audit writer | `.gemini/scripts/audit-canvas.sh` + `audit-canvas.ps1` | AfterTool hook on `/stories:breakdown`, `/spdd:prompt-update`, `/spdd:sync`, `/build:quick`, `/build:spec` |
-| Hook config | `.gemini/settings.json` AfterTool block | Matcher: `"command": "/stories:breakdown\|/spdd:prompt-update\|..."` |
-| On-disk layout | `_praxis-output/audit/session-{date}.yaml` (canvas_events: block) + optional dedicated dir per `canvas_health.audit_events_dir` |
-| Consumer | Process Analyst — `/retro:run` reads all session files in the sprint window and renders `canvas-churn-{N}.md` |
-
-The audit writer is **pure shell + sha256** — zero LLM tokens per event. It also bumps `metrics.canvas_updates`, `metrics.sync_1_count`, and `metrics.sync_2_count` in `status.yaml` for fast reporting.
-
-### Antigravity (.agents/) — v1.1 changes
+> The full v1.1 implementation reference lives in §3.11 (Orchestration as Code), §3.12 (SPDD), and §3.13 (Canvas Audit & Churn Metrics). This appendix is a focused changelog of `.agents/` changes for users migrating an existing Antigravity-configured project from v1.0 → v1.1.
 
 | File | Change |
 |---|---|
@@ -4161,27 +4256,11 @@ The audit writer is **pure shell + sha256** — zero LLM tokens per event. It al
 | `.agents/skills/code-reviewer/SKILL.md` | **Edited** — adds Canvas-Code Sync as a 9th review dimension |
 | `.agents/rules/praxis-core.md` | **Edited** — adds Sections V (State Engine Owns Routing) and VI (REASONS Canvas Is the Spec) |
 
-### Jules Input Contract (v1.1)
-
-Jules consumes an **approved REASONS Canvas** — never a raw user prompt. The contract is enforced via prompt template in `JULES.md`:
-
-1. **Canvas resolution by tier** (per AGENTS.md):
-   - L0/L1: open `.gemini/specs/SPEC-*.md`
-   - L2: open the story file (canvas embedded)
-   - L3/L4: open the story wrapper, follow `canvas_path` to the standalone canvas
-2. **Approval check**: if `approved_by` is null → HALT and PR-comment "Canvas not approved — Gate 6 required first".
-3. **Generation rule**: code is generated from §O Operations; Norms from §N applied; Safeguards from §Safeguards honored.
-4. **Halting protocol** (Sync-not-Handoff): if a §Safeguards rule is violated by the design, OR a case arises not enumerated in §Safeguards, **HALT and PR-comment**: `"Canvas needs SYNC-1 — reason: <reason_code>"`. **Do NOT patch the code.**
-5. **PR template** (recommended): a "Canvas Events Touched" section listing the `evt-*` IDs the change paired with.
-
-### Code Assist as the Iterative Review Surface
-
-Code Assist is positioned as the place where the human refines the canvas (HA-3 Iterative Review):
-
-- **Smart Action / saved prompt**: "Analyze this REASONS Canvas. Check (1) §E completeness vs §O references, (2) §S file map matches §O writes, (3) §N covers cross-cutting concerns, (4) §Safeguards covers all error paths in §O. Report gaps."
-- The developer iterates on the canvas in Code Assist, then hands off to Gemini CLI (`/stories:breakdown` to finalize) or Jules (`/build:story` after Gate 6 approval).
-
-This split keeps Code Assist focused on what it does best (inline AI assist) and reserves Gemini CLI for full-flow execution.
+**Migration steps**:
+1. Pull the new `.agents/` files (or re-copy the framework directory).
+2. Existing `_praxis-output/status.yaml` files keep working — the State Engine treats absent `gates.*` and `routing.*` keys as `unknown` and falls back to artifact-directory inspection.
+3. Existing stories at L2 keep their AI Implementation Spec sections — the canvas-location-resolution rule reads them as inline REASONS sections (Description + AC → §R, Data Model → §E, etc.). To migrate, run `/stories:breakdown --rewrite` (one-shot migration tool — deferred to v1.2).
+4. Existing reviews and retros are unchanged; new sprints automatically use the Process Analyst flow.
 
 ---
 
