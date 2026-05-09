@@ -14,13 +14,36 @@ Every quality gate follows this protocol:
 3. On PASS:
    - Report: "Gate {N} PASSED — {summary}"
    - Recommend creating a checkpoint: `gemini checkpoint "praxis-gate-{N}-{name}"`
-   - Update `_praxis-output/status.yaml`: set phase status to `completed`
-   - Recommend the next phase command
+   - Update `_praxis-output/status.yaml` per `#status-update-protocol`: set phase status to `completed`
+   - The State Engine selects the next command from `_praxis/governance/orchestration-rules.md` §2 — the agent does NOT recommend.
 4. On FAIL:
-   - Report specific failures with remediation instructions
+   - Report specific failures with remediation instructions, mapping each to a reason code from `orchestration-rules.md` §3.
    - Do NOT recommend creating a checkpoint
-   - Update `_praxis-output/status.yaml`: set phase status to `blocked` with reasons
-   - Recommend re-running the current phase after fixes
+   - Update `_praxis-output/status.yaml`: set phase status to `blocked` with the verdict block per `#gate-verdict-schema`
+   - The State Engine determines remediation routing — including SYNC-1 routing for canvas-related failures (see `orchestration-rules.md` §4).
+
+## Gate Verdict Schema
+
+Every gate writes a verdict block to `status.yaml.gates.gate_{N}` and emits a structured report. The schema is the contract between agents (which compute the verdict) and the State Engine (which routes on it). Reason codes are stable strings — see `orchestration-rules.md` §3 for the canonical list.
+
+```yaml
+gates:
+  gate_{N}:
+    status: pass | fail | blocked | unknown
+    score: 0-100 | null               # gates 4 (readiness), 8 (coverage)
+    blocking_findings: integer        # gates 7 / 9 (critical+high count)
+    last_run: "{ISO-8601}"
+    reasons:                          # one entry per failure cause; empty on pass
+      - code: "<reason-code>"
+        detail: "<human-readable detail>"
+        artifact: "<path to evidence>"
+    canvas_drift:                     # populated only when sync-check hook flags drift
+      detected: bool
+      story_id: "STORY-NNN" | null
+      diff_files: ["<paths>"]
+```
+
+When a verdict is computed manually (no script), the agent emits this YAML in its report. The status-update-protocol step writes it to `status.yaml`.
 
 ---
 
@@ -160,6 +183,83 @@ phases:
     completed_at: "{ISO-8601 timestamp}"
     checkpoint: "praxis-gate-{N}-{name}"
     output: "{path to output artifact}"
+
+gates:
+  gate_{N}:                  # see #gate-verdict-schema for full structure
+    status: pass | fail | blocked | unknown
+    last_run: "{ISO-8601}"
+    # ...remaining verdict fields
+
+routing:
+  next_command: "{command emitted by State Engine — advisory}"
 ```
 
-Then recommend running `/status` to see the updated project state.
+The State Engine — not the agent — owns the `routing.next_command` and `gates.*` writes via `.gemini/scripts/gate-verdict.{sh,ps1}`. Agents write `phases.{name}.status` and `output`.
+
+Then run `/status` to see the updated project state — `/status` reads `orchestration-rules.md` §2 and reports the next command by table lookup, not by LLM judgment.
+
+---
+
+## Canvas Location Resolution
+
+The REASONS Canvas lives in different locations by tier. Every command that reads or writes a canvas resolves the location via this rule, not by hardcoded paths.
+
+| Tier (`project.level`) | Canvas location | How to read | How to update |
+|---|---|---|---|
+| 0, 1 | Inline in `.gemini/specs/SPEC-{NNN}.md` (slim REASONS section) | Read the spec file directly; canvas sections are subheadings within | Edit the spec file in place |
+| 2 | Inline in `_praxis-output/stories/epics/{epic}/STORY-{NNN}.md` (full REASONS section) | Read the story file; REASONS sections are top-level subsections | Edit the story file in place |
+| 3, 4 | Standalone at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md` | Read the story file's `Canvas:` frontmatter field, follow the link | Edit the canvas file directly; the wrapper story file is not modified by SPDD updates |
+
+**Resolution algorithm** (used by `/build:story`, `/spdd:prompt-update`, `/spdd:sync`, Code Reviewer):
+
+```
+1. Read project.level from status.yaml (resolve "auto" via #scale-level-detection).
+2. If level <= 1: load .gemini/specs/SPEC-{id}.md → REASONS subheadings inline.
+3. If level == 2: load _praxis-output/stories/epics/*/STORY-{id}.md → REASONS subsections inline.
+4. If level >= 3:
+   a. Load _praxis-output/stories/epics/*/STORY-{id}.md.
+   b. Read the `Canvas:` field from frontmatter.
+   c. Load the file at that path — this is the canvas.
+```
+
+**Rule CANVAS-1:** Agents must NOT branch on tier internally. They call this resolver via `@_praxis/helpers.md#canvas-location-resolution` and operate on the resolved location.
+
+**Rule CANVAS-2:** The output_path template `_praxis-output/stories/epics/{epic}/canvases/{story_id}-canvas.md` is canonical. Do not invent alternative paths.
+
+---
+
+## Canvas Events
+
+Canvas evolution is tracked as first-class audit events (per `_praxis/governance/orchestration-rules.md` §4 and `_praxis/agents/process-analyst.md`). Events are appended to the per-session audit file at `_praxis-output/audit/session-{date}.yaml` under a `canvas_events:` block (additive — does not displace existing audit fields).
+
+### Event schema
+
+```yaml
+canvas_events:
+  - id: "evt-{ulid}"                       # ULID — sortable by time, collision-resistant
+    timestamp: "{ISO-8601}"
+    story_id: "STORY-NNN"
+    canvas_path: "<resolved path from #canvas-location-resolution>"
+    event: "created" | "updated" | "synced"
+    sync_direction: "SYNC-1" | "SYNC-2" | null    # null only for "created"
+    trigger: "stories:breakdown" | "spdd:prompt-update" | "spdd:sync" | "gate-7-fail" | "gate-8-fail" | "manual"
+    sections_changed: ["R", "E", "A", "S", "O", "N", "Safeguards"]   # subset; empty for "created"
+    diff_hash: "sha256:..."                # hash of canonicalized canvas before+after; "created" hashes empty+after
+    actor: "scrum-master" | "code-reviewer" | "human"
+    gate_context:                          # populated only when trigger is a gate failure
+      gate: 7 | 8
+      reason_code: "<from orchestration-rules.md §3>"
+```
+
+### Event triggers
+
+| Command / Event | event | sync_direction | trigger |
+|---|---|---|---|
+| `/stories:breakdown` writes a new canvas | `created` | `null` | `stories:breakdown` |
+| `/spdd:prompt-update` updates a canvas | `updated` | `SYNC-1` | `spdd:prompt-update` (or `gate-{7,8}-fail` when invoked by Engine) |
+| `/spdd:sync` mirrors a refactor into the canvas | `synced` | `SYNC-2` | `spdd:sync` |
+| `sync-check` hook detects drift | `updated` | `SYNC-2` (drift detected) | `manual` (caller is hook) |
+
+### Writer
+
+Events are written by `.gemini/scripts/audit-canvas.{sh,ps1}`. No LLM is in the writer path — pure shell + sha256 hashing. Zero token cost per event. Process Analyst reads these blocks during `/retro:run` to compute canvas-churn metrics.

@@ -36,6 +36,23 @@ When a user invokes a PRAXIS workflow (e.g., `/build-quick`, `/build-spec`, `/re
 - Authorization is limited to the scope declared in the workflow. Writing outside that scope requires explicit user approval.
 - Outside workflows, Section I governs without exception.
 
+### V. State Engine Owns Routing
+
+PRAXIS routing is owned by the **State Engine**, not by any agent persona. The deterministic rulebook is at `_praxis/governance/orchestration-rules.md`. No agent decides "what phase comes next" via LLM judgment.
+
+- `/status` and `/praxis-next` apply the §2 transition table by table lookup, not by inference.
+- Sync-not-Handoff (Rule SYNC-1) is binding: when Gate 7/8 fails with a SYNC-class reason, the agent does NOT patch source code — it routes back to `/spdd:prompt-update`.
+- No new agent named `orchestrator`, `coordinator`, or `router` may be introduced. Custom routing extends `orchestration-rules.md`.
+
+### VI. REASONS Canvas Is the Spec
+
+For every story (L0+), the **REASONS Canvas** (R/E/A/S/O/N/Safeguards) is the binding implementation specification.
+
+- The canvas is HITL-approved at Gate 6. Approval is binding — code generation runs autonomously within the canvas's bounds.
+- Behavioral changes (logic, edge cases, Safeguards) require canvas updates via SYNC-1 (`/spdd:prompt-update`) and re-approval.
+- Refactors require sync-back via SYNC-2 (`/spdd:sync`).
+- Tests are derived strictly from §R AC, §O Operations, and §Safeguards edge cases — improvising tests for cases not in the canvas is forbidden.
+
 ## Batch Limits
 
 - Max 500 lines of generated code per invocation
@@ -65,11 +82,15 @@ When a user invokes a PRAXIS workflow (e.g., `/build-quick`, `/build-spec`, `/re
 
 ## File Map
 
-- `_praxis/agents/` — Agent definitions (16 agents)
+- `_praxis/agents/` — Agent definitions (16 agents — no Orchestrator; Process Analyst owns Phase 10)
 - `_praxis/workflows/` — Workflow definitions (by phase)
-- `_praxis/templates/` — Document templates (story.md, story-lite.md, etc.)
-- `_praxis-output/` — Generated artifacts (PRD, architecture, stories, reviews)
-- `_praxis/governance/` — Golden rules, DORA alignment, DoR/DoD
+- `_praxis/templates/` — Document templates (story.md, story-lite.md, **reasons-canvas.md**)
+- `_praxis-output/` — Generated artifacts (PRD, architecture, stories, canvases, reviews, retro)
+- `_praxis/governance/` — Golden rules, DORA alignment, DoR/DoD, **orchestration-rules.md** (State Engine rulebook)
 - `_praxis/guidelines/` — Standards, security (4 domains), architecture knowledge base
 - `.gemini/context/` — Project architecture, tech stack, domain knowledge
-- `.gemini/specs/` — Lightweight specifications (Level 0-1)
+- `.gemini/specs/` — Lightweight specifications (Level 0-1) with slim REASONS embedded
+- `.gemini/scripts/` — Hook scripts: gate-verdict.{sh,ps1}, sync-check.{sh,ps1}, audit-canvas.{sh,ps1}
+- `_praxis-output/audit/` — Session audit + canvas_events: blocks (SPDD telemetry)
+- `_praxis-output/stories/epics/{epic}/canvases/` — L3/L4 standalone canvases (one per story)
+- `_praxis-output/retro/canvas-churn-{N}.md` — Process Analyst's abstraction-quality reports

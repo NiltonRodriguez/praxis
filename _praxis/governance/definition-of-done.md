@@ -101,3 +101,15 @@
 - [ ] All acceptance criteria verified
 - [ ] `_praxis-output/status.yaml` updated
 - [ ] Review report generated and findings resolved
+
+## Canvas-Code Sync (SPDD)
+
+> Enforcement: `_praxis/governance/orchestration-rules.md` §4 (Rules SYNC-1, SYNC-2).
+> Code Reviewer's 9th dimension verifies these at Gate 7 and Gate 9.
+
+- [ ] Every Operation in §O is implemented (no `OPERATIONS_NOT_IMPLEMENTED` reason from Gate 7).
+- [ ] No Safeguard violations (`SAFEGUARD_VIOLATION`) — forbidden libraries/patterns absent; hard limits respected.
+- [ ] No edge case in tests that lacks a corresponding Safeguards entry (`EDGE_CASE_MISSING_FROM_SAFEGUARDS`).
+- [ ] **Logic corrections were applied via SYNC-1** (`/spdd:prompt-update` → canvas → regenerate). No in-place edge-case patches in source files since canvas approval.
+- [ ] **Refactors were synced back via SYNC-2** (`/spdd:sync`). Canvas §S reflects the current file map; method renames mirrored. No `CANVAS_DRIFT_REFACTOR` reason from Gate 7.
+- [ ] Sync history block in the canvas reflects all `canvas_events:` entries for this story (audit cross-reference).

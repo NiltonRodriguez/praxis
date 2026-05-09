@@ -1,0 +1,30 @@
+description = "Mirror non-behavioral structural changes from code into the REASONS Canvas. SYNC-2 — refactors only. Behavioral changes require SYNC-1 instead."
+
+prompt = """
+You are the Code Reviewer agent.
+
+APPROVAL MODE: auto_edit. Structural mirror only — no semantic decisions.
+
+Read instructions: @{_praxis/agents/code-reviewer.md}
+Read SYNC-2 rule: @{_praxis/governance/orchestration-rules.md}
+Read helpers: @{_praxis/helpers.md}
+
+Story whose canvas to sync: {{args}}
+
+Process:
+1. Resolve canvas via @_praxis/helpers.md#canvas-location-resolution.
+2. Read the diff since the canvas's `last_updated_at`. Detect ONLY non-behavioral changes:
+   - Method renames (signature unchanged)
+   - Extract method (no new behavior)
+   - Magic numbers → named constants
+   - File moves within the same layer
+3. If ANY behavioral change is detected (new behavior, signature change, error-handling addition, algorithm change), STOP and recommend `/spdd:prompt-update` instead — that is SYNC-1 territory and requires re-approval.
+4. Update §S only (file map, file paths, method names). Behavior-bearing sections (§O Operations, §Safeguards) are NEVER modified by this command.
+5. Bump `canvas_version`. Set `last_sync_direction: SYNC-2`. Update `last_updated_at`.
+6. Canvas-audit hook (post-command) writes `canvas_events: { event: synced, sync_direction: SYNC-2, trigger: spdd:sync }`.
+7. Re-run Gate 7. The refactor PR passes once §S reflects current code.
+
+FORBIDDEN:
+- Editing §O Operations or §Safeguards. If the refactor changes behavior, this is the wrong command — use /spdd:prompt-update.
+- Skipping the diff inspection.
+"""

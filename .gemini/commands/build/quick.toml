@@ -16,21 +16,25 @@ Quick task: {{args}}
 
 This is a Level 0 (micro) implementation.
 
-STEP 1 — PLAN (HITL Gate):
+STEP 1 — PLAN (HITL Gate, slim REASONS canvas):
 1. DoR L0 Check: Single file? Clear purpose? No API changes?
    → If ANY criterion fails → STOP and recommend: /task:classify {{args}}
 2. Determine next SPEC-NNN number in .gemini/specs/
 3. Read the affected file and identify dependencies (blast radius)
-4. Create a lightweight spec from the story-lite template (Level 0 sections)
-   at .gemini/specs/SPEC-{NNN}.md with status: draft
-5. PRESENT the plan to the user:
-   - What will change (file + description)
+4. Create a slim REASONS canvas in the spec from story-lite.md template:
+   - R: what + why + 1-3 AC
+   - E: entities/fields touched (skip if config-only)
+   - Approach & Files: pattern fit + ≤1 file row + dependents
+   - O: 1 Operation per touched function (signature + steps)
+   - Safeguards: security quick-check + edge cases (if any)
+   Save to .gemini/specs/SPEC-{NNN}.md with status: draft
+5. PRESENT the plan (slim canvas) to the user:
+   - What will change (Operation + file)
    - Blast radius (affected dependencies)
-   - Proposed approach
-   - Any risks identified
-6. WAIT for user confirmation before proceeding.
+   - Safeguards observed
+6. WAIT for user confirmation. The HITL approval here IS the canvas approval (binding).
    If rejected → revise and re-present.
-   If approved → set spec status to in_progress.
+   If approved → set spec status to in_progress; canvas-audit hook records `canvas_events: { event: created, trigger: build:quick }`.
 
 STEP 2 — TEST BASELINE:
 Run the full project test suite BEFORE any code changes.
@@ -55,7 +59,7 @@ If mini-gate FAILS → report specific failures and remediation steps.
 STEP 4 — ARCHIVE & COMPLETE:
 - Update spec status to completed
 - Recommend commit: git commit -m "fix({scope}): SPEC-{NNN} — {description}"
-- Recommend: /test:generate {scope} to add tests
+- The State Engine — not this command — selects the next workflow per orchestration-rules.md §2.
 - Update _praxis-output/status.yaml:
     specs:
       - id: SPEC-{NNN}

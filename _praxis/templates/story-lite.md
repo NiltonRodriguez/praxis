@@ -5,55 +5,63 @@
 > **Status**: {draft / in_progress / completed}
 > **File**: `.gemini/specs/{SPEC-NNN}.md`
 >
-> ⚠️ For Level 2+, use `_praxis/templates/story.md` with full AI Implementation Spec.
+> ⚠️ For Level 2+, use `_praxis/templates/story.md` (embedded REASONS at L2) or
+> `_praxis/templates/reasons-canvas.md` (linked from story.md at L3+).
 
 ---
 
-## What and Why
+> **Slim REASONS Canvas** (L0 / L1).
+> Sections below are a tighter form of the full canvas in `reasons-canvas.md`:
+> R, E, O, Safeguards stay; A and S collapse into a single line; N is inherited from
+> project Norms (no per-spec list at this tier).
 
-{REQUIRED — 1-2 sentences: what changes and why it is necessary.}
+## R — Requirements
 
-## Affected Files
+**What and why** *(REQUIRED — 1-2 sentences):*
+{What changes and why it is necessary.}
+
+**Acceptance Criteria:**
+- [ ] **AC-1**: Given {precondition}, when {action}, then {expected result}
+- [ ] **AC-2**: *(Level 1 only)* Given {precondition}, when {action}, then {expected result}
+- [ ] **AC-3**: *(Level 1 only)* Given {precondition}, when {action}, then {expected result}
+
+## E — Entities
+
+<!-- Field-level for L0 (1 file usually = 1 entity touched). Skip if no entity touched. -->
+
+| Entity | Field | Type | Constraint | Notes |
+|---|---|---|---|---|
+| {Entity} | {field} | {type} | {required, unique} | {default} |
+
+## Approach & Files *(A + S collapsed)*
 
 <!-- Level 0: max 1 file. Level 1: max 3 files. -->
 
+- **Pattern / fit:** {e.g., layered (router → service → repository); follow existing pattern in `path/to/similar.ext`}
+
 | File Path | Layer | What Changes |
-|-----------|-------|-------------|
+|---|---|---|
 | `{exact/path/to/file.ext}` | {model / service / router / component / config / test} | {what changes} |
 
-## Affected Dependencies
+**Affected dependencies** (full test suite validates these):
+- `{path/to/dependent.ext}` — {imports affected file because...}
 
-<!-- Files that import or depend on the affected files above. The full project test suite validates these are not broken. -->
+## O — Operations
 
-- `{path/to/dependent.ext}` — {imports/uses affected file because...}
+<!-- One per touched function. Stay tight. -->
 
-## Technical Context
+### `{function_name}({params}) -> {return}`
+**File:** `{path}`
+**Body:**
+```
+1. {step}
+2. {step}
+3. {step / return}
+```
 
-<!-- Keep it brief. Just enough for the implementing agent to make correct decisions. -->
+## Safeguards *(security + edge cases)*
 
-- **Architecture pattern**: {e.g., layered (router → service → repository), hexagonal (adapter → port → use case → domain), clean architecture, DDD}
-- **Key constraints**: {e.g., must use existing UserService, response format is JSON:API, auth required}
-- **Related code**: {e.g., similar pattern exists in `path/to/similar.ext`}
-
-## Acceptance Criteria
-
-- [ ] **AC-1**: Given {precondition}, when {action}, then {expected result}
-- [ ] **AC-2**: Given {precondition}, when {action}, then {expected result} *(Level 1 only)*
-- [ ] **AC-3**: Given {precondition}, when {action}, then {expected result} *(Level 1 only)*
-
-## Edge Cases *(Level 1 only)*
-
-<!-- Level 0: skip this section. Level 1: at least 1-2 edge cases. -->
-
-| Scenario | Input | Expected Behavior |
-|----------|-------|-------------------|
-| {e.g., Empty input} | `{null / "" / missing}` | {e.g., Return 400 with validation error} |
-| {e.g., Not found} | `{valid format, no record}` | {e.g., Return 404} |
-
-## Security Quick-Check
-
-<!-- Verify these before marking complete. Mark N/A where not applicable. -->
-
+**Security quick-check** (verify before completing — mark N/A where not applicable):
 - [ ] No hardcoded secrets, tokens, API keys, or connection strings
 - [ ] User input is validated/sanitized before use
 - [ ] No `eval()`, `exec()`, or dynamic code execution with user data
@@ -61,10 +69,19 @@
 - [ ] Sensitive data not logged or exposed in error messages
 - [ ] *(If AI/LLM feature)* LLM outputs are validated before rendering or executing
 
+**Edge cases** *(Level 1 only — at least 1-2):*
+
+| Scenario | Input | Expected Behavior |
+|---|---|---|
+| {Empty input} | `null / "" / missing` | {Return 400 with validation error} |
+| {Not found} | {valid format, no record} | {Return 404} |
+
+---
+
 ## Verification
 
 ```bash
-# Command(s) to verify the change works
+# Commands to verify the change works
 {e.g., pytest tests/unit/test_module.py -v}
 ```
 
@@ -75,12 +92,13 @@
 - [ ] Formatter passes
 - [ ] **Full project test suite passes** (all existing tests still pass)
 - [ ] No hardcoded secrets or credentials
-- [ ] Security Quick-Check above is all PASS or N/A
+- [ ] Safeguards security quick-check above is all PASS or N/A
+- [ ] All Operations honored
 
 ### Level 1 — Small *(all Level 0 criteria plus):*
 - [ ] At least 1 new or existing test covers the change
 - [ ] Linter clean — zero errors
-- [ ] Edge cases from table above are handled in code
+- [ ] Edge cases from Safeguards table are handled in code
 - [ ] Efficient patterns used (no polling where events available; caching for repeated reads)
 - [ ] Spec status updated to `completed` in `.gemini/specs/`
 

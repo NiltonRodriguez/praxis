@@ -1,9 +1,16 @@
 # PRAXIS Framework — Google Ecosystem Implementation Guide
 
-> **Version**: 1.0 | **Date**: April 2026
+> **Version**: 1.1 | **Date**: May 2026
 > **Type**: Google Ecosystem Implementation Manual
 > **Companion**: See `praxis_core_doc.md` for the model-agnostic core reference.
 > **Google Tools Covered**: Gemini CLI, Gemini Code Assist, Google Antigravity IDE, Jules
+>
+> **v1.1 ecosystem changes**:
+> - **State Engine** implemented via TOML commands + AfterTool hooks. New scripts: `gate-verdict.{sh,ps1}`, `sync-check.{sh,ps1}`, `audit-canvas.{sh,ps1}`. New commands: `/praxis:next`, `/spdd:prompt-update`, `/spdd:sync` (41 commands total).
+> - **Antigravity**: orchestrator skill removed; `process-analyst/SKILL.md` added; new workflows `praxis-next.md`, `spdd-prompt-update.md`, `spdd-sync.md`.
+> - **Jules Input Contract**: Jules consumes an approved REASONS Canvas (path resolved by tier); on Safeguard violation it HALTS and PR-comments — never patches.
+> - **Code Assist**: positioned as the "Iterative Review" surface for canvas refinement (HA-3) before passing to Gemini CLI / Jules for code generation.
+> - New sections: §3.6.x State Engine Implementation, §3.7.x SPDD Commands, §3.8.x Canvas Audit Pipeline.
 
 ---
 
@@ -4083,6 +4090,98 @@ Comprehensive comparison of all four Google AI development tools for PRAXIS impl
 | **Governance Layers** | All 4 (full enforcement) | Layers 1-2 (behavioral) | All 4 (via agent config) | Layers 1-3 (no phase-ctx) |
 | **Offline / Local** | Local execution | IDE-based | IDE-based | Cloud VM |
 | **Cost Model** | API tokens | IDE subscription | IDE subscription | Per-task pricing |
+
+---
+
+---
+
+## v1.1 — State Engine, SPDD, and Canvas Audit (Google Ecosystem)
+
+### State Engine Implementation in Gemini
+
+The State Engine is implemented entirely with Gemini CLI primitives — TOML commands + AfterTool hooks + JSON config. No new language or runtime is introduced.
+
+| Component | File | Purpose |
+|---|---|---|
+| Rulebook | `_praxis/governance/orchestration-rules.md` | §2 phase transition table, §3 verdict schema, §4 SYNC routing |
+| Routing query | `.gemini/commands/status.toml` | `/status` — applies §2 by table lookup; emits structured report |
+| Pure router | `.gemini/commands/praxis/next.toml` | `/praxis:next` — single-line output for hooks |
+| Verdict writer | `.gemini/scripts/gate-verdict.sh` + `gate-verdict.ps1` | Writes `gates.gate_{N}` to status.yaml; pure shell + yq |
+| Drift detector | `.gemini/scripts/sync-check.sh` + `sync-check.ps1` | AfterTool hook on source-file writes; detects canvas-vs-code drift |
+| Hook config | `.gemini/settings.json` | `AfterTool` entries — `command_unix` and `command_windows` for cross-platform |
+
+**Tier-mode column** (canvas resolution per surface):
+
+| Surface | L0/L1 canvas | L2 canvas | L3/L4 canvas |
+|---|---|---|---|
+| Gemini CLI (`/build:story`) | Inline in `.gemini/specs/SPEC-*.md` | Inline in story file | Resolved via `Canvas:` frontmatter → standalone `reasons-canvas.md` |
+| Antigravity workflows | Inline | Inline | Standalone (link followed by workflow) |
+| Code Assist | n/a (no story canvas at this tier) | Inline (read-only review) | Standalone (read-only review) |
+| Jules | Inline (slim) | Inline (full) | Standalone (path provided in task prompt) |
+
+### SPDD Commands in Gemini
+
+The `.gemini/commands/spdd/` directory contains the canvas-evolution commands. All canvas reads/writes go through `_praxis/helpers.md#canvas-location-resolution` — so the same TOML works regardless of tier.
+
+| Command | TOML | Approval | Agent |
+|---|---|---|---|
+| `/spdd:prompt-update {story-id}` | `.gemini/commands/spdd/prompt-update.toml` | `approve_always` (re-approval mandatory) | Scrum Master |
+| `/spdd:sync {story-id}` | `.gemini/commands/spdd/sync.toml` | `auto_edit` (structural only) | Code Reviewer |
+
+**Integration with existing commands** (updated in v1.1):
+- `/stories:breakdown` (`stories/breakdown.toml`) — generates REASONS canvas; tier-aware rendering; HITL approval is binding Gate 6 verdict.
+- `/build:story` (`build/story.toml`) — reads canvas via resolution helper; on SYNC-class Gate 7 fail, emits verdict and routes to `/spdd:prompt-update` (no in-place patch).
+- `/build:quick` and `/build:spec` — author slim REASONS at L0/L1.
+- `/test:generate` (`test/generate.toml`) — derives tests strictly from canvas §R/§O/§Safeguards; failing test for case not in §Safeguards routes to SYNC-1.
+- `/retro:run` and `/retro:course-correct` — owned by Process Analyst; consume `canvas_events:` audit blocks.
+
+### Canvas Audit Pipeline in Gemini
+
+| Component | File | Trigger |
+|---|---|---|
+| Audit writer | `.gemini/scripts/audit-canvas.sh` + `audit-canvas.ps1` | AfterTool hook on `/stories:breakdown`, `/spdd:prompt-update`, `/spdd:sync`, `/build:quick`, `/build:spec` |
+| Hook config | `.gemini/settings.json` AfterTool block | Matcher: `"command": "/stories:breakdown\|/spdd:prompt-update\|..."` |
+| On-disk layout | `_praxis-output/audit/session-{date}.yaml` (canvas_events: block) + optional dedicated dir per `canvas_health.audit_events_dir` |
+| Consumer | Process Analyst — `/retro:run` reads all session files in the sprint window and renders `canvas-churn-{N}.md` |
+
+The audit writer is **pure shell + sha256** — zero LLM tokens per event. It also bumps `metrics.canvas_updates`, `metrics.sync_1_count`, and `metrics.sync_2_count` in `status.yaml` for fast reporting.
+
+### Antigravity (.agents/) — v1.1 changes
+
+| File | Change |
+|---|---|
+| `.agents/skills/orchestrator/SKILL.md` | **Deleted** |
+| `.agents/skills/process-analyst/SKILL.md` | **Created** — Phase 10 owner; mirrors `_praxis/agents/process-analyst.md` |
+| `.agents/workflows/status.md` | **Edited** — points at orchestration-rules.md; drops "Orchestrator persona" framing |
+| `.agents/workflows/praxis-next.md` | **Created** — pure router (Antigravity equivalent of `/praxis:next`) |
+| `.agents/workflows/spdd-prompt-update.md` | **Created** — SYNC-1 workflow for Antigravity |
+| `.agents/workflows/spdd-sync.md` | **Created** — SYNC-2 workflow |
+| `.agents/workflows/build-quick.md` | **Edited** — slim REASONS adoption |
+| `.agents/workflows/build-spec.md` | **Edited** — slim REASONS adoption |
+| `.agents/skills/code-reviewer/SKILL.md` | **Edited** — adds Canvas-Code Sync as a 9th review dimension |
+| `.agents/rules/praxis-core.md` | **Edited** — adds Sections V (State Engine Owns Routing) and VI (REASONS Canvas Is the Spec) |
+
+### Jules Input Contract (v1.1)
+
+Jules consumes an **approved REASONS Canvas** — never a raw user prompt. The contract is enforced via prompt template in `JULES.md`:
+
+1. **Canvas resolution by tier** (per AGENTS.md):
+   - L0/L1: open `.gemini/specs/SPEC-*.md`
+   - L2: open the story file (canvas embedded)
+   - L3/L4: open the story wrapper, follow `canvas_path` to the standalone canvas
+2. **Approval check**: if `approved_by` is null → HALT and PR-comment "Canvas not approved — Gate 6 required first".
+3. **Generation rule**: code is generated from §O Operations; Norms from §N applied; Safeguards from §Safeguards honored.
+4. **Halting protocol** (Sync-not-Handoff): if a §Safeguards rule is violated by the design, OR a case arises not enumerated in §Safeguards, **HALT and PR-comment**: `"Canvas needs SYNC-1 — reason: <reason_code>"`. **Do NOT patch the code.**
+5. **PR template** (recommended): a "Canvas Events Touched" section listing the `evt-*` IDs the change paired with.
+
+### Code Assist as the Iterative Review Surface
+
+Code Assist is positioned as the place where the human refines the canvas (HA-3 Iterative Review):
+
+- **Smart Action / saved prompt**: "Analyze this REASONS Canvas. Check (1) §E completeness vs §O references, (2) §S file map matches §O writes, (3) §N covers cross-cutting concerns, (4) §Safeguards covers all error paths in §O. Report gaps."
+- The developer iterates on the canvas in Code Assist, then hands off to Gemini CLI (`/stories:breakdown` to finalize) or Jules (`/build:story` after Gate 6 approval).
+
+This split keeps Code Assist focused on what it does best (inline AI assist) and reserves Gemini CLI for full-flow execution.
 
 ---
 

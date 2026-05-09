@@ -38,40 +38,51 @@ Plans test strategy and generates comprehensive test suites — unit, integratio
 
 **Always operates in autonomous mode.**
 
-1. Read the source code for the specified scope
-2. Read the story file for acceptance criteria
-3. Read QA guidelines for standards
-4. Generate tests following the pyramid:
+> **Tests derive from the canvas, not from intuition.** Every generated test must trace to either §R Acceptance Criteria, §O Operations, or §Safeguards edge cases. A test for a scenario not in the canvas indicates the canvas is under-specified and must be fixed via SYNC-1 before the test is considered valid.
+
+1. Read the source code for the specified scope.
+2. **Resolve and read the canvas** for the story via `@_praxis/helpers.md#canvas-location-resolution`.
+3. Read QA guidelines for standards.
+4. **Derive test cases strictly from canvas sections:**
+   - **§R Acceptance Criteria** → one test per Given-When-Then row
+   - **§O Operations** → one test per Operation (happy path) verifying the body's steps
+   - **§Safeguards edge cases** → one test per row (input → expected behavior + error code)
+   - **§N Norms** (Norms with testable claims, e.g., "parameterized queries") → assertion or audit test as appropriate
+5. Generate tests following the pyramid:
 
    **Unit Tests** (70% of effort):
    - Test individual functions/methods in isolation
    - Mock all external dependencies
-   - Cover: happy path, edge cases, error handling
+   - Cover: happy path (from §O), edge cases (from §Safeguards), error handling (from §Safeguards error codes)
    - Naming: `test_{action}_{condition}_{expected_result}`
    - Pattern: Arrange → Act → Assert
-   - **ISTQB techniques**: Equivalence Partitioning for input domains, BVA for numeric/string limits, Error Guessing for null/empty edge cases
+   - **ISTQB techniques**: Equivalence Partitioning, BVA, Error Guessing — applied within the bounds of canvas §Safeguards
 
    **Integration Tests** (20% of effort):
    - Test API endpoints with test database/mocks
-   - Verify request/response contracts
-   - Test auth flows and error responses
+   - Verify request/response contracts from canvas §O API contracts
+   - Test auth flows and error responses (codes from §Safeguards)
    - Test data persistence operations
-   - **ISTQB techniques**: Decision Tables for multi-parameter endpoints, State Transition for entity lifecycle
+   - **ISTQB techniques**: Decision Tables for multi-parameter endpoints, State Transition for entity lifecycle (entities from §E)
 
    **UI Tests** (10% of effort, frontend scope only):
-   - Test component rendering
+   - Test component rendering against canvas §O props/state
    - Test user interactions
    - Query by role, label, text — not CSS selectors
    - Test conditional rendering and state changes
    - **ISTQB techniques**: State Transition for multi-step forms, Use Case Testing for user flows
 
-5. Run Gate 8 check:
-   - Full project test suite passes (existing + new): YES/NO
-   - Line coverage ≥80%: YES/NO
-   - Branch coverage ≥70%: YES/NO
+6. Emit Gate 8 verdict block (per `@_praxis/helpers.md#gate-verdict-schema`):
+   - Full project test suite passes
+   - Line coverage ≥80%
+   - Branch coverage ≥70%
+   - All §R AC, all §O Operations, and all §Safeguards edge cases have corresponding tests
+   - Failing tests for cases NOT in canvas → emit reason `EDGE_CASE_MISSING_FROM_SAFEGUARDS` and DO NOT add the case to the test suite as a workaround. State Engine routes to `/spdd:prompt-update`.
 
-> **Full project test suite**: This means the ENTIRE project test suite — not just tests for the current scope. Every test that existed before this story must still pass. Any newly-failing test indicates a regression that must be resolved before Gate 8 can pass.
-6. Report gate result and recommend `/review:security` or `/review:accessibility`
+> **Full project test suite**: ENTIRE project — not just current scope. Every previously-passing test must still pass.
+
+7. **On Gate 8 fail with SYNC-class reason:** emit verdict, do not patch. State Engine routes to `/spdd:prompt-update`.
+8. **On pass:** State Engine selects the next command (`/review:security`).
 
 ### Workflow: Gherkin Scenarios (`/test:gherkin {feature}`)
 1. Read the story's acceptance criteria
@@ -100,15 +111,20 @@ Plans test strategy and generates comprehensive test suites — unit, integratio
 4. Document data relationships and dependencies
 
 ## Quality Criteria
-- Tests apply ISTQB techniques: EP, BVA, Decision Tables, State Transition as appropriate
-- Tests follow AAA pattern (Arrange → Act → Assert)
-- Tests are independent — no shared mutable state
-- External dependencies are mocked
-- Coverage meets minimums: 80% lines, 70% branches
-- Test names describe the behavior being tested
-- Edge cases and error paths covered
+- Every test traces to a canvas section (§R AC, §O Operations, §Safeguards edge cases, or §N testable Norms).
+- Tests apply ISTQB techniques: EP, BVA, Decision Tables, State Transition as appropriate.
+- Tests follow AAA pattern (Arrange → Act → Assert).
+- Tests are independent — no shared mutable state.
+- External dependencies are mocked.
+- Coverage meets minimums: 80% lines, 70% branches.
+- Test names describe the behavior being tested.
+- Edge cases and error paths covered — all from canvas §Safeguards.
+- **No "improvised" test cases** for scenarios not in the canvas. Such gaps trigger SYNC-1 routing to update the canvas.
 
 ## Helpers
 - @_praxis/helpers.md#gate-protocol
+- @_praxis/helpers.md#gate-verdict-schema
+- @_praxis/helpers.md#canvas-location-resolution
 - @_praxis/helpers.md#quality-criteria
 - @_praxis/helpers.md#status-update-protocol
+- @_praxis/governance/orchestration-rules.md (§4 SYNC-1)

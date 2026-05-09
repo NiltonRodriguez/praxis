@@ -5,10 +5,13 @@
 **Command**: `/build:story {story-id}`
 
 ## Purpose
-Implement a specific story by generating production code layer by layer, following the project architecture and development guidelines.
+Implement a specific story by generating production code from the **approved REASONS Canvas** — Operations from §O, Norms from §N, Safeguards from §Safeguards. **In-place edge-case patches are forbidden** (Rule SYNC-1, `_praxis/governance/orchestration-rules.md` §4).
 
 ## Input
-- `_praxis-output/stories/epics/**/{story-id}.md`
+- Resolved canvas (per `@_praxis/helpers.md#canvas-location-resolution`):
+  - L0/L1: `.gemini/specs/SPEC-{NNN}.md` (slim REASONS inline)
+  - L2: `_praxis-output/stories/epics/**/STORY-{id}.md` (full REASONS inline)
+  - L3/L4: `_praxis-output/stories/epics/**/canvases/STORY-{id}-canvas.md` (linked from story wrapper)
 - `_praxis-output/architecture/architecture.md`
 - `_praxis-output/project-context.md`
 - JIT context: `backend/GEMINI.md` or `frontend/GEMINI.md`
@@ -18,16 +21,18 @@ Implement a specific story by generating production code layer by layer, followi
 
 ## Steps
 
-### 0. Run Full Test Suite Baseline
+### 0. Run Full Test Suite Baseline + Canvas Approval Check
 
-Before making any changes, run the full project test suite:
-- All tests must pass **before** coding begins
-- If any tests fail before your change: STOP. Report pre-existing failures. Do NOT proceed — you cannot build on broken ground.
-- Record baseline: `{total_tests} tests, {pass_count} passing`
+Before making any changes:
+1. Run the full project test suite. All tests must pass before coding begins. If pre-existing failures exist: STOP and report. Do NOT build on broken ground.
+2. Record baseline: `{total_tests} tests, {pass_count} passing`.
+3. **Resolve and read the canvas** for `{story-id}` per `@_praxis/helpers.md#canvas-location-resolution`.
+4. **Verify canvas is approved** (`approved_by` non-null, `approved_at` set). If unapproved: emit Gate 7 verdict with reason `CANVAS_NOT_APPROVED` and STOP. The State Engine routes back to Phase 6.
 
-### 1. Read Story
-- Read the story file for requirements and acceptance criteria
-- Identify if this is a backend story, frontend story, or full-stack story
+### 1. Read Story / Canvas
+- Read the story file's metadata (priority, sprint, dependencies).
+- Read the canvas's REASONS sections — these are the spec.
+- Identify backend / frontend / full-stack from canvas §S file map.
 
 ### 2. Read Architecture
 - Identify the components affected by this story
@@ -39,7 +44,9 @@ Before making any changes, run the full project test suite:
 - Frontend story → Frontend Developer agent process
 - Full-stack → Backend first, then Frontend
 
-### 4. Implement Component by Component
+### 4. Implement Component by Component — From Canvas §O
+
+The canvas §S file map is **authoritative** for where each component lives. The canvas §O Operations are **authoritative** for what each component does. Generate code from these directly — do not improvise.
 
 Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`. Start from the innermost/core components and work outward.
 
@@ -72,11 +79,13 @@ Layer 5: Styles              → CSS
 
 ### 5. Per-Layer Checklist
 For each layer:
-- [ ] Code follows dev guidelines
+- [ ] Code follows dev guidelines + applicable Norms from canvas §N
 - [ ] Single responsibility maintained
 - [ ] Input validation at entry layer (backend: router; frontend: form)
-- [ ] Error handling with structured responses
+- [ ] Error handling with structured responses (codes from canvas §Safeguards)
 - [ ] No hardcoded secrets or configuration
+- [ ] Every Operation from canvas §O for this layer is implemented
+- [ ] No Safeguards (canvas §Safeguards) violated
 - [ ] Recommend commit: `feat({layer}): {story-id} — {description}`
 
 ### 6. Batch Limit Check
@@ -85,20 +94,29 @@ For each layer:
 - If > 250 lines: FLAG for potential splitting
 - Recommend completing the story in multiple invocations if needed
 
-### 7. Gate 7 Mini-Check
-- Code compiles/passes lint: YES/NO
-- Formatter passes (no style violations): YES/NO
-- Type checker passes (strict mode): YES/NO
-- Cyclomatic complexity ≤10 per function: YES/NO
-- ≤500 lines changed: YES/NO
-- Architecture pattern followed: YES/NO
-- Input validation at entry layer: YES/NO
-- No hardcoded secrets: YES/NO
-- **Full project test suite passes: YES/NO** ← BLOCKING
+### 7. Gate 7 Verdict (per `@_praxis/helpers.md#gate-verdict-schema`)
 
-> **Full test suite**: Run ALL project tests (not just affected scope). Compare against Step 0 baseline. Every test that passed before must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
+Emit machine-readable verdict block. Reason codes from `_praxis/governance/orchestration-rules.md` §3:
 
-### 8. Recommend Next Step
-- `/test:generate {scope}` — to generate tests for the implementation
-- `/build:review {files}` — to run code review
-- `/build:story {next-story-id}` — if the current story is complete
+| Check | Reason code on fail |
+|---|---|
+| Code compiles/passes lint | (no specific code; standard lint failures) |
+| Formatter passes | (standard) |
+| Type checker passes (strict) | (standard) |
+| Cyclomatic complexity ≤10 | (standard) |
+| ≤500 lines changed | `BATCH_LIMIT_EXCEEDED` |
+| Architecture pattern + canvas §S followed | `CANVAS_DRIFT_REFACTOR` |
+| Input validation at entry layer | `INPUT_VALIDATION_MISSING` |
+| No hardcoded secrets | `SECRET_DETECTED` |
+| Every §O Operation implemented | `OPERATIONS_NOT_IMPLEMENTED` |
+| No §Safeguards violated | `SAFEGUARD_VIOLATION` |
+| Full test suite passes (all cases trace to canvas) | `EDGE_CASE_MISSING_FROM_SAFEGUARDS` (when failing test is for a case not in §Safeguards) |
+
+> **Full test suite**: Run ALL project tests (not just affected scope). Compare against Step 0 baseline.
+
+### 8. Routing on Gate 7 verdict (Engine, not agent)
+
+- **PASS** → State Engine routes to `/test:generate {scope}` per `orchestration-rules.md` §2.
+- **FAIL with SYNC-class reason** (`OPERATIONS_NOT_IMPLEMENTED`, `SAFEGUARD_VIOLATION`, `EDGE_CASE_MISSING_FROM_SAFEGUARDS`) → State Engine routes to `/spdd:prompt-update {story-id}` (Rule SYNC-1). **The agent does not patch the code.**
+- **FAIL with `CANVAS_DRIFT_REFACTOR`** → reviewer / user runs `/spdd:sync` (Rule SYNC-2) to mirror the structural change to the canvas.
+- **FAIL with non-SYNC reason** (lint, complexity, batch limit, secret) → fix in place; this is a code-quality issue, not a canvas issue.

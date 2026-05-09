@@ -156,7 +156,41 @@ artifacts:
 templates:
   # Story template selection by project level.
   # The Scrum Master and /stories:breakdown use this mapping.
+  #
+  # Tier-mode rendering (see _praxis/helpers.md#canvas-location-resolution):
+  #   L0/L1 → story-lite.md, slim REASONS embedded inline
+  #   L2    → story.md, full REASONS embedded inline (single file)
+  #   L3/L4 → story.md as a thin wrapper that links to a standalone reasons-canvas.md
+  #
+  # The same story.md file serves L2 and L3/L4 — the agent renders different sections
+  # based on `project.level` resolved from status.yaml.
   story:
     level_0: "_praxis/templates/story-lite.md"
     level_1: "_praxis/templates/story-lite.md"
-    level_2_plus: "_praxis/templates/story.md"
+    level_2: "_praxis/templates/story.md"          # mode: embedded REASONS
+    level_3_plus: "_praxis/templates/story.md"     # mode: wrapper + canvas link
+
+  # REASONS Canvas standalone artifact — L3/L4 only.
+  # At L0/L1/L2 the canvas lives inline in the story file.
+  canvas:
+    level_3_plus: "_praxis/templates/reasons-canvas.md"
+    output_path: "_praxis-output/stories/epics/{epic}/canvases/{story_id}-canvas.md"
+
+# Canvas Health — SPDD-derived telemetry thresholds and audit pipeline configuration.
+# Consumed by the Process Analyst agent (Phase 10) to render canvas-churn-{N}.md.
+# See _praxis/agents/process-analyst.md and _praxis/helpers.md#canvas-events.
+canvas_health:
+  # Stories with canvas_updates_count strictly greater than this threshold
+  # are flagged as high-churn in the canvas-churn report.
+  high_churn_threshold: 2
+
+  # If `safeguards_late_addition_rate` (canvases where Safeguards first appeared
+  # in a gate-triggered update) exceeds this percentage, the churn report flags
+  # an abstraction-debt warning at the sprint level.
+  safeguards_late_max_pct: 30
+
+  # Optional dedicated directory for streaming canvas events.
+  # When set, audit-canvas.{sh,ps1} writes one file per day to this path
+  # in addition to appending to the per-session audit file.
+  # When empty/null, only the per-session audit file is written.
+  audit_events_dir: "_praxis-output/audit/canvas-events/"

@@ -5,11 +5,11 @@
 **Command**: `/test:generate {scope}`
 
 ## Purpose
-Generate unit, integration, and UI test suites for a specified scope, following the test pyramid and QA guidelines.
+Generate unit, integration, and UI test suites strictly derived from the **REASONS Canvas** (§R AC, §O Operations, §Safeguards edge cases). Tests for scenarios not in the canvas indicate canvas under-specification and route to `/spdd:prompt-update` (Rule SYNC-1).
 
 ## Input
 - Source code for the specified scope
-- `_praxis-output/stories/epics/**/{story-id}.md` (acceptance criteria)
+- Resolved canvas (per `@_praxis/helpers.md#canvas-location-resolution`)
 - `_praxis/guidelines/qa-guidelines.md`
 
 ## Output
@@ -17,10 +17,14 @@ Generate unit, integration, and UI test suites for a specified scope, following 
 
 ## Steps
 
-### 1. Analyze Scope
-- Read the source code files for the specified scope
-- Identify testable units (functions, classes, endpoints, components)
-- Map to story acceptance criteria (if applicable)
+### 1. Analyze Scope and Resolve Canvas
+- Read the source code files for the specified scope.
+- Resolve and read the canvas for the story.
+- Map source code to canvas §O Operations and §S file paths.
+- Build the test-case-derivation table:
+  - Each §R Acceptance Criterion → 1 test
+  - Each §O Operation → at least 1 happy-path test verifying the body
+  - Each §Safeguards row → 1 test (input → expected behavior + error code)
 
 ### 2. Generate Unit Tests (70% effort)
 For each function/method:
@@ -55,12 +59,14 @@ For each component:
 - Report: line coverage %, branch coverage %
 - Flag uncovered critical paths
 
-### 6. Gate 8 Check
-- All tests pass: YES/NO
-- Line coverage ≥80%: YES/NO
-- Branch coverage ≥70%: YES/NO
-- Acceptance criteria covered: YES/NO
+### 6. Gate 8 Verdict (per `@_praxis/helpers.md#gate-verdict-schema`)
+- All tests pass.
+- Line coverage ≥80%.
+- Branch coverage ≥70%.
+- Every §R AC, every §O Operation, every §Safeguards row has a corresponding test.
+- A failing test for a scenario NOT in canvas §Safeguards → emit reason `EDGE_CASE_MISSING_FROM_SAFEGUARDS`. **Do NOT add the case to tests as a workaround.** State Engine routes to `/spdd:prompt-update`.
 
-### 7. Recommend Next Step
-- `/review:security` — run security review
-- `/review:accessibility` — run accessibility review (if UI changes)
+### 7. Routing on Gate 8 verdict (Engine, not agent)
+- **PASS** → State Engine routes to `/review:security` per `_praxis/governance/orchestration-rules.md` §2.
+- **FAIL with `EDGE_CASE_MISSING_FROM_SAFEGUARDS`** → State Engine routes to `/spdd:prompt-update {story-id}`. Canvas Safeguards is updated, code regenerated, tests re-derived.
+- **FAIL with coverage shortfall** → emit `COVERAGE_BELOW_THRESHOLD`; add tests within existing canvas scope only.

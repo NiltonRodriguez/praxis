@@ -20,9 +20,9 @@ Task description: `{{input}}`
 
    If ANY criterion fails → STOP. Recommend `/task-classify` to determine the correct level.
 
-2. **Locate** — Identify the target file(s). State the exact file path(s).
+2. **Locate + slim canvas** — Identify the target file(s). State the exact file path(s). Quickly populate a slim REASONS block per @_praxis/templates/story-lite.md (R + Approach & Files + 1 Operation + Safeguards). At L0 this lives inline in the spec file; canvas-audit hook records `canvas_events: { event: created, trigger: build:quick }`.
 
-3. **Implement** — Make the change. Follow @_praxis/guidelines/dev-guidelines.md.
+3. **Implement** — Make the change per the slim canvas's Operation. Follow @_praxis/guidelines/dev-guidelines.md.
 
 4. **Verify**:
    - Code compiles / parses without errors

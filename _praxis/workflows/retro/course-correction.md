@@ -1,20 +1,20 @@
 # Workflow: Course Correction
 
 **Phase**: Retro (Phase 10)
-**Agent**: Orchestrator
+**Agent**: Process Analyst
 **Command**: `/retro:course-correct`
 
 ## Purpose
-Analyze current sprint progress and recommend scope adjustments — deferring, splitting, or re-prioritizing stories — when the sprint is off track.
+Analyze current sprint progress and recommend scope adjustments — deferring, splitting, or re-prioritizing stories — when the sprint is off track. Includes canvas-churn-driven flags (high-churn stories indicate abstraction debt).
 
 ## Input
 - `_praxis-output/stories/sprint-plan.yaml`
 - `_praxis-output/status.yaml`
+- `_praxis-output/audit/session-*.yaml` (canvas_events: for current sprint)
 - All story files in `_praxis-output/stories/epics/`
 
 ## Output
-- Updated `_praxis-output/stories/sprint-plan.yaml`
-- Adjustment report
+- `_praxis-output/retro/course-correction-{N}.md` (recommendations only — does NOT edit sprint-plan.yaml directly; that's the Scrum Master's surface)
 
 ## Steps
 
@@ -26,10 +26,12 @@ Analyze current sprint progress and recommend scope adjustments — deferring, s
 
 ### 2. Identify At-Risk Stories
 A story is at risk if:
-- Started but making slow progress (estimated effort significantly exceeded)
-- Blocked by external dependency
-- Dependencies not yet complete
-- Scope discovered to be larger than estimated
+- Started but making slow progress (estimated effort significantly exceeded).
+- Blocked by external dependency.
+- Dependencies not yet complete.
+- Scope discovered to be larger than estimated.
+- **`canvas_updates_count > config.canvas_health.high_churn_threshold`** — high churn indicates the canvas was under-specified at story creation; signals abstraction debt.
+- **`gate_triggered_updates / canvas_updates_count > 0.5`** — most updates were reactive (Gate 7/8 fail) rather than proactive refinement; the story needs re-templating, not just continuation.
 
 ### 3. Recommend Adjustments
 

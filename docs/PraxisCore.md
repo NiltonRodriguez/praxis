@@ -9,7 +9,7 @@ graph TB
         p7["PHASE 7<br/>BUILD<br/>Step 0: TEST BASELINE<br/>→ Per-layer build<br/>Dev agents<br/>━━<br/>GATE 7 per story<br/>(full test suite)"]
         p8["PHASE 8<br/>TEST<br/>Unit/Integration/E2E<br/>Coverage ≥80%/70%<br/>Test engineer<br/>━━<br/>GATE 8<br/>(all tests pass)"]
         p9["PHASE 9<br/>REVIEW<br/>4-Domain Security<br/>WCAG + Docs<br/>+ EFFICIENCY<br/>Reviewers<br/>━━<br/>GATE 9<br/>(0 Crit/High)"]
-        p10["PHASE 10<br/>RETRO<br/>Metrics + Learnings<br/>Action items<br/>Orchestrator<br/>━━<br/>GATE 10"]
+        p10["PHASE 10<br/>RETRO<br/>Metrics + Learnings<br/>Action items<br/>+ Canvas Churn report<br/>Process Analyst<br/>━━<br/>GATE 10"]
     end
 
     subgraph baseline_gates["Quality Gates with Baseline Testing"]
@@ -74,23 +74,45 @@ graph TB
         sec4["Domain 4: NIST AI RMF<br/>Governance<br/>Transparency<br/>Bias/Fairness"]
     end
 
-    subgraph agents_group["16 Specialized Agents"]
+    subgraph agents_group["16 Specialized Agents (no Orchestrator — State Engine routes)"]
         ag1["Analyst"]
         ag2["Product Manager"]
         ag3["Validator"]
         ag4["Architect"]
         ag5["UX Designer"]
-        ag6["Scrum Master"]
+        ag6["Scrum Master<br/>(canvas authoring +<br/>SYNC-1 updates)"]
         ag7["Backend Developer"]
         ag8["Frontend Developer"]
-        ag9["Code Reviewer"]
+        ag9["Code Reviewer<br/>(9 dims incl.<br/>Canvas-Code Sync)"]
         ag10["Test Engineer"]
         ag11["Security Reviewer"]
         ag12["Doc Reviewer"]
         ag13["Accessibility Checker"]
-        ag14["Builder"]
-        ag15["Orchestrator"]
+        ag14["Builder<br/>(extends<br/>orchestration-rules.md)"]
+        ag15["Process Analyst<br/>(Phase 10:<br/>retro + churn report)"]
         ag16["AI Governance Agent"]
+    end
+
+    subgraph state_engine["State Engine (Layer 3 — Programmatic Routing)"]
+        rules["orchestration-rules.md<br/>§2 Phase Transition Table<br/>§3 Verdict Schema<br/>§4 SYNC routing"]
+        status_yaml["status.yaml<br/>gates.gate_N + routing.next_command"]
+        verdict["gate-verdict.{sh,ps1}<br/>writes verdicts<br/>(zero LLM tokens)"]
+        engine["State Engine<br/>TOML commands + hooks<br/>deterministic table lookup"]
+    end
+
+    subgraph spdd["Structured-Prompt Driven Development (SPDD)"]
+        canvas["REASONS Canvas<br/>R / E / A / S / O / N / Safeguards"]
+        tiers["Hybrid templates:<br/>L0/L1 slim embedded<br/>L2 full embedded<br/>L3/L4 standalone (versioned)"]
+        sync1["SYNC-1<br/>Canvas → Code<br/>(/spdd:prompt-update)<br/>Logic correction"]
+        sync2["SYNC-2<br/>Code → Canvas<br/>(/spdd:sync)<br/>Refactor mirror"]
+        ha_skills["HA Skills<br/>HA-1 Abstraction First<br/>HA-2 Intent Alignment<br/>HA-3 Iterative Review"]
+    end
+
+    subgraph canvas_audit["Canvas Audit & Churn Metrics"]
+        events["canvas_events:<br/>created / updated / synced<br/>(audit-canvas.{sh,ps1})"]
+        audit_dir["_praxis-output/audit/<br/>session-{date}.yaml"]
+        churn["canvas-churn-{N}.md<br/>per-story + per-sprint metrics<br/>'Patterns to Surface'"]
+        feedback["Scrum Master JIT context<br/>(next sprint /stories:breakdown)"]
     end
 
     subgraph state["State & Context"]
@@ -184,6 +206,28 @@ graph TB
     methodology -->|Updates| status
     methodology -->|Maintains| audit_trail
 
+    methodology -->|state writes| status_yaml
+    status_yaml -->|read by| engine
+    rules -->|consulted by| engine
+    engine -->|enforces| baseline_gates
+    verdict -.->|writes verdict to| status_yaml
+
+    a6 -->|is now| canvas
+    tiers -->|configures| canvas
+    canvas -->|drives| p7
+    p7 -.->|on logic fail| sync1
+    sync1 -->|regenerates from| canvas
+    p7 -.->|after refactor| sync2
+    sync2 -->|updates §S of| canvas
+    ha_skills -->|gate criteria| g8_detail
+
+    canvas -->|emits| events
+    events --> audit_dir
+    audit_dir -->|consumed by| ag15
+    ag15 --> churn
+    churn -.->|next sprint| feedback
+    feedback -.->|informs| a6
+
     style methodology fill:#1A73E8,stroke:#0D47A1,stroke-width:3px,color:#fff
     style baseline_gates fill:#FB542B,stroke:#BF360C,stroke-width:2px,color:#fff
     style knowledge fill:#34A853,stroke:#1B5E20,color:#fff
@@ -198,3 +242,6 @@ graph TB
     style refactoring fill:#FF9800,stroke:#E65100,stroke-width:2px,color:#fff
     style observability_group fill:#2196F3,stroke:#0D47A1,stroke-width:2px,color:#fff
     style state fill:#455A64,stroke:#263238,color:#fff
+    style state_engine fill:#5C6BC0,stroke:#283593,stroke-width:2px,color:#fff
+    style spdd fill:#26A69A,stroke:#00695C,stroke-width:2px,color:#fff
+    style canvas_audit fill:#8E24AA,stroke:#4A148C,stroke-width:2px,color:#fff
