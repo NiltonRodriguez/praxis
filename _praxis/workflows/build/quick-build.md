@@ -49,10 +49,11 @@ Verify against `definition-of-ready-L0-L1.md` Level 0 criteria:
 2. **Read the user's description** and locate the affected file.
 3. **Read existing code** in the affected area to understand context.
 4. **Identify affected dependencies** (blast radius): which files import or depend on the affected file. Read existing test files for the affected module (if they exist).
-5. **Generate the lightweight spec** using the `story-lite.md` template (Level 0 sections):
-   - Fill: title, description, affected file (max 1), affected dependencies, technical context, acceptance criteria (1 AC), security quick-check, verification command.
+5. **Generate the lightweight spec** using the `story-lite.md` template (slim REASONS — Level 0 sections):
+   - Fill: title, **R** (what + why + 1 AC), **E** (entity touched, optional at L0), **Approach & Files** (1 file max + pattern fit + dependents), **O** (1 Operation per touched function), **Safeguards** (security quick-check + 1 edge case if applicable), verification command.
    - Set status to `draft`.
    - Save to `.gemini/specs/SPEC-{NNN}.md`.
+   - Canvas-audit hook will write a `canvas_events: { event: created, trigger: build:quick }` entry once approved.
 6. **Present to the user**:
    - What will change (file + description)
    - Blast radius (affected dependencies)

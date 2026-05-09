@@ -21,9 +21,15 @@ Feature description: `{{input}}`
 
    If DoR fails → STOP. Ask clarifying questions or recommend `/task-classify`.
 
-2. **Generate Spec** — Use @_praxis/templates/story-lite.md template:
-   - Fill: Title, Context, File Targets, Acceptance Criteria (Given/When/Then), Verification Commands
+2. **Generate Spec** — Use @_praxis/templates/story-lite.md template (slim REASONS):
+   - **R** — what + why + 1-3 AC (Given/When/Then)
+   - **E** — entities/fields touched (skip if pure config/style change)
+   - **Approach & Files** — pattern fit + ≤3 file rows + dependents
+   - **O** — 1 Operation per touched function (callable signature + steps)
+   - **N** — inherited from project Norms
+   - **Safeguards** — security quick-check + 1-2 edge cases
    - Save to `.gemini/specs/SPEC-{NNN}.md`
+   - Canvas-audit hook records `canvas_events: { event: created, trigger: build:spec }`.
 
 3. **Escalation Check** — Does the spec reveal:
    - More than 3 files affected?

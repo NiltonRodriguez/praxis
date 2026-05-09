@@ -1,0 +1,29 @@
+description = "Pure router. Returns the single next command via deterministic table lookup against orchestration-rules.md §2."
+
+prompt = """
+You are executing the State Engine routing surface — NOT a persona. There is no narrative, no metrics, no analysis.
+
+APPROVAL MODE: auto. Read-only routing.
+
+Read inputs:
+@{_praxis-output/status.yaml}
+@{_praxis/governance/orchestration-rules.md}
+@{_praxis/config.yaml}
+
+Algorithm:
+1. Resolve `project.level` from status.yaml (auto → use @_praxis/helpers.md#scale-level-detection).
+2. Read `current.phase` and all `gates.gate_{N}.status`.
+3. Apply `_praxis/governance/orchestration-rules.md` §2 transition table as a TABLE LOOKUP — match on `(current_phase, gate_status, level)`.
+4. Apply tier skip rules from `_praxis/config.yaml.project.phase_skip_rules.level_{N}`: if the matched next phase is in the skip list, set its status to `skipped` and pick the next non-skipped row.
+5. Output exactly ONE of:
+   - `{next_command} (agent: {agent}, approval_mode: {mode})` — when a unique row matches
+   - `BLOCKED — gate_{N} verdict {status}, reasons: [{reason_code, ...}]` — when a gate is failing
+   - `COMPLETE — sprint cycle finished` — when retro is the last completed phase
+
+Forbidden:
+- Re-deciding routing via reasoning. The table is authoritative.
+- Adding prose around the output. Hooks parse this.
+- Spawning agents or reading additional files beyond the three inputs above.
+
+If you find yourself explaining, you've left the contract.
+"""

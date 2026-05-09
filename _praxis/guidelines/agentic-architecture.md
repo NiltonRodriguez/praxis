@@ -327,7 +327,9 @@ Plan → [Dry-Run in Sandbox] → Review Output → [Execute in Production]
 | **Hierarchical** | Multi-level agent tree — manager → team leads → workers | Very complex tasks with natural authority hierarchy |
 | **Meta-Controller** | Dynamic orchestrator that routes to sub-agents based on context and load | Variable task types needing intelligent routing |
 
-**PRAXIS Model:** PRAXIS uses an Orchestrator-Worker pattern where the orchestrator routes commands to specialized agents (backend-developer, frontend-developer, security-reviewer, etc.), each with defined scope and authority.
+**PRAXIS Model:** PRAXIS v1.1 uses a **State Engine pattern** — deterministic table-lookup routing (`_praxis/governance/orchestration-rules.md` §2) — rather than an LLM-driven Orchestrator-Worker pattern. Specialized agents (backend-developer, frontend-developer, security-reviewer, scrum-master, process-analyst, etc.) each have defined scope and authority and execute workflows dispatched by the Engine; **no agent decides "what comes next"**. This avoids the orchestrator-as-prompt antipattern (hallucinated routing, role drift, token waste). See `_praxis/governance/orchestration-rules.md` for the full rulebook and `docs/praxis_core_doc.md` §3.11 (Orchestration as Code) for rationale.
+
+> The Orchestrator-Worker row above remains in this catalog as a generic pattern reference — useful for projects adapting PRAXIS to tools that lack deterministic-routing primitives. PRAXIS itself does not use it.
 
 ---
 

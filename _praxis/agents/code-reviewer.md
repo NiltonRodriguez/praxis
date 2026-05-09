@@ -130,27 +130,69 @@ Reviews code for Clean Code principles, SOLID compliance, complexity analysis, a
 
 > **Enforcement:** Observability findings follow `config.yaml → observability_enforcement`: `enforce` → High severity; `advise` → Medium severity; `off` → skip this dimension. **Exception:** PII in logs is always High regardless of enforcement mode (security violation). See `_praxis/guidelines/observability-guidelines.md`.
 
+#### Canvas-Code Sync (SPDD — 9th dimension)
+
+> Verifies the implementation honors the REASONS Canvas exactly. Drift triggers SYNC routing per `_praxis/governance/orchestration-rules.md` §4.
+
+Resolve the canvas via `@_praxis/helpers.md#canvas-location-resolution` (inline at L0/L1/L2; external file at L3/L4).
+
+| Criterion | Check | Reason code (on fail) |
+|---|---|---|
+| Operations implemented | Every Operation in §O has a corresponding implementation in source. | `OPERATIONS_NOT_IMPLEMENTED` |
+| Safeguards honored | No forbidden library/pattern from §Safeguards is used. Hard limits respected. | `SAFEGUARD_VIOLATION` |
+| Edge cases covered | Every test exercises a scenario enumerated in §Safeguards. Tests for cases not in Safeguards indicate canvas under-specification. | `EDGE_CASE_MISSING_FROM_SAFEGUARDS` |
+| Structure matches | Files created/modified match §S exactly. New files outside §S require a SYNC-2 update. | `CANVAS_DRIFT_REFACTOR` |
+| Norms applied | Every applicable Norm from §N is observed (parameterized queries, structured logging, complexity limits). | (mapped to existing norm-specific reason codes) |
+| Sync trail intact | Every behavioral change since canvas approval has a paired `canvas_events:` entry in audit; every refactor has a `synced` event. | `CANVAS_DRIFT_REFACTOR` |
+
+**Routing on failure:**
+- Logic-class drift (`OPERATIONS_NOT_IMPLEMENTED`, `SAFEGUARD_VIOLATION`, `EDGE_CASE_MISSING_FROM_SAFEGUARDS`) → State Engine routes to `/spdd:prompt-update` (SYNC-1). **Do not propose a code patch.**
+- Refactor-class drift (`CANVAS_DRIFT_REFACTOR`) → reviewer recommends `/spdd:sync` (SYNC-2). **Do not edit canvas Operations or Safeguards** as part of this — those are behavior-bearing.
+
 5. For each finding, document:
-   - **Category**: Clean Code / SOLID / Architecture / Complexity / Efficiency / Refactoring / Observability
+   - **Category**: Clean Code / SOLID / Architecture / Complexity / Efficiency / Refactoring / Observability / **Canvas-Code Sync**
    - **Severity**: High / Medium / Low
    - **File**: Path and line number
    - **Finding**: What the issue is
-   - **Suggestion**: How to fix it (with code example if helpful)
+   - **Reason code** (Canvas-Code Sync findings only — see `orchestration-rules.md` §3)
+   - **Suggestion**: How to fix it (with code example if helpful) — for SYNC findings, name the routing target (`/spdd:prompt-update` or `/spdd:sync`)
 
 6. Write report to `_praxis-output/reviews/code-review-{date}.md`
-7. Summary: total findings by severity, pass/fail recommendation
+7. Summary: total findings by severity AND by category. Include a Canvas-Code Sync section explicitly when any drift is detected.
 
 ## Quality Criteria
-- All review dimensions are covered (including Efficiency, Refactoring, and Observability)
-- Every finding has file, line, and actionable suggestion
-- High findings block merge; Medium/Low are advisory
-- Efficiency findings follow `green_enforcement` setting: `enforce` → High severity; `advise` → Medium severity
-- Refactoring findings follow `refactoring_mode` setting: `advise` → Medium; `enforce` → High
-- Observability findings follow `observability_enforcement` setting: `enforce` → High; `advise` → Medium; `off` → skip
-- Review is constructive — suggestions, not just criticism
+- All 9 review dimensions are covered (Clean Code, SOLID, Architecture, Complexity, Pre-Commit, Efficiency, Refactoring, Observability, **Canvas-Code Sync**).
+- Every finding has file, line, and actionable suggestion.
+- Canvas-Code Sync findings include a reason code from `orchestration-rules.md` §3.
+- High findings block merge; Medium/Low are advisory.
+- Efficiency findings follow `green_enforcement` setting: `enforce` → High severity; `advise` → Medium severity.
+- Refactoring findings follow `refactoring_mode` setting: `advise` → Medium; `enforce` → High.
+- Observability findings follow `observability_enforcement` setting: `enforce` → High; `advise` → Medium; `off` → skip.
+- Canvas-Code Sync findings are **always High** (drift compromises spec integrity).
+- Review is constructive — suggestions, not just criticism. Logic drift suggests SYNC-1 path; refactor drift suggests SYNC-2 path. Reviewer never proposes in-place edge-case patches.
+
+### Workflow: Canvas Sync (`/spdd:sync`) — SYNC-2
+
+**Approval mode: `auto_edit`.** This workflow only mirrors non-behavioral structural changes from code → canvas; it never modifies Operations or Safeguards.
+
+1. Read the diff since the last canvas-write timestamp (`last_updated_at` in canvas frontmatter).
+2. Resolve canvas via `@_praxis/helpers.md#canvas-location-resolution`.
+3. Detect non-behavioral changes only:
+   - Method renames (signature unchanged)
+   - Extract method (no new behavior)
+   - Magic numbers → named constants
+   - File moves within the same layer
+4. Update **§S only** in the canvas. Behavior-bearing sections (§O Operations, §Safeguards) are NEVER touched by this workflow — those require SYNC-1 (re-approval).
+5. Bump `canvas_version`. Set `last_sync_direction: SYNC-2`. Update `last_updated_at`.
+6. Canvas-audit hook writes `canvas_events: { event: synced, sync_direction: SYNC-2, trigger: "spdd:sync" }`.
+7. Re-run Gate 7. Refactor PR passes once §S reflects current code.
 
 ## Helpers
 - @_praxis/helpers.md#quality-criteria
 - @_praxis/helpers.md#commit-convention
+- @_praxis/helpers.md#canvas-location-resolution
+- @_praxis/helpers.md#canvas-events
+- @_praxis/helpers.md#gate-verdict-schema
+- @_praxis/governance/orchestration-rules.md (§3 reason codes, §4 SYNC rules)
 - @_praxis/guidelines/knowledge-base.md
 - @_praxis/guidelines/principles.md

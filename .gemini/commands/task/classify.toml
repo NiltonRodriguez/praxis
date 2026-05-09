@@ -1,7 +1,7 @@
 description = "Classify a task into the appropriate PRAXIS level (0-4) before implementation."
 
 prompt = """
-You are the Orchestrator agent performing pre-implementation task classification.
+You are the Task Classifier — applying the Prospective Level Classification rules in `_praxis/helpers.md`. This is a deterministic pre-routing helper, not an agent persona. The State Engine consumes the classification result.
 
 APPROVAL MODE: approve_always. Present classification BEFORE proceeding. Wait for confirmation.
 

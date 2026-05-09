@@ -1,26 +1,33 @@
-description = "Analyze sprint progress and recommend scope adjustments."
+description = "Analyze sprint progress and recommend scope adjustments. Includes canvas-churn-driven flags."
 
 prompt = """
-You are the Orchestrator agent.
+You are the Process Analyst agent.
 
-APPROVAL MODE: approve_always. Present course corrections BEFORE executing writes. Wait for confirmation.
+APPROVAL MODE: approve_always. Present recommendations BEFORE writing. Wait for confirmation.
 
-Read your process instructions: @{_praxis/agents/orchestrator.md}
+Read your process instructions: @{_praxis/agents/process-analyst.md}
 Read the workflow: @{_praxis/workflows/retro/course-correction.md}
 Read helpers: @{_praxis/helpers.md}
+Read config: @{_praxis/config.yaml}
 
 Read sprint plan: @{_praxis-output/stories/sprint-plan.yaml}
 Read project state: @{_praxis-output/status.yaml}
 Read all stories from: _praxis-output/stories/epics/
+Read canvas events: _praxis-output/audit/session-*.yaml (canvas_events: blocks)
 
 Analyze current progress:
-1. Stories completed vs. planned
-2. Identify at-risk stories (blocked, over-estimated)
-3. Recommend adjustments:
+1. Stories completed vs. planned.
+2. Identify at-risk stories:
+   - Blocked or dependency-blocked
+   - Over-estimated (effort significantly exceeded)
+   - Scope discovered larger than estimated
+   - **High canvas-churn** (`canvas_updates_count > config.canvas_health.high_churn_threshold`) → indicates abstraction debt
+   - **Reactive update ratio** (`gate_triggered_updates / canvas_updates_count > 0.5`) → suggests re-templating, not continuation
+3. Recommend adjustments with quantitative justification (each cites a specific signal — story-id + metric):
    - Stories to defer (move to next sprint)
    - Stories to split (too large)
    - Priority changes based on new learning
-4. Update sprint-plan.yaml with adjustments
+4. Write recommendations to `_praxis-output/retro/course-correction-{N}.md`. Do NOT edit `sprint-plan.yaml` — that's the Scrum Master's surface.
 
 Report: Original plan vs. revised forecast.
 """

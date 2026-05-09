@@ -1,38 +1,53 @@
-description = "Show project state, what's been completed, and recommend the next workflow to run."
+description = "Report project state and the next command via deterministic table lookup against orchestration-rules.md §2."
 
 prompt = """
-You are the Orchestrator agent.
+This command applies the State Engine routing — NO LLM judgment in routing.
 
-APPROVAL MODE: approve_always. Present status report BEFORE any state changes. Wait for confirmation.
+APPROVAL MODE: approve_always. Read-only. Present the report and wait for confirmation before any state writes.
 
-Read your process instructions: @{_praxis/agents/orchestrator.md}
-Read helpers: @{_praxis/helpers.md}
+Read inputs:
+@{_praxis-output/status.yaml}
+@{_praxis/governance/orchestration-rules.md}
+@{_praxis/config.yaml}
 
-Read the current project state: @{_praxis-output/status.yaml}
+Process:
+1. Read the orchestration rulebook. §2 is the routing table; §3 is the gate verdict schema; §4 is the SYNC routing.
+2. Read status.yaml. Resolve `project.level` (auto → @_praxis/helpers.md#scale-level-detection).
+3. Verify phase progress by inspecting `_praxis-output/` directories — update `phases.{name}.status` if state has diverged from actual files (write only this; the gate verdicts and routing.next_command are owned by the gate-verdict script).
+4. Check `.gemini/specs/` for in-progress lightweight specs (Level 0-1).
+5. Compute the next command by TABLE LOOKUP: match `(current.phase, gates.gate_{N}.status, project.level)` against orchestration-rules.md §2. Apply tier skip rules from `config.yaml.project.phase_skip_rules.level_{N}`.
 
-Inspect the project to determine what exists:
-1. Check _praxis-output/discovery/ — any files? → Phase 1 done
-2. Check _praxis-output/planning/ — PRD.md or product-brief.md? → Phase 2 done
-3. Check _praxis-output/planning/ — annotated with validation results? → Phase 3 done
-4. Check _praxis-output/architecture/ — architecture.md? → Phase 4 done
-5. Check _praxis-output/design/ — ux-design.md? → Phase 5 done
-6. Check _praxis-output/stories/ — epics/ with story files? → Phase 6 done
-7. Check source code directories — implementation matches stories? → Phase 7 in progress
-8. Check test directories — tests exist + pass? → Phase 8 done
-9. Check _praxis-output/reviews/ — security + accessibility reports? → Phase 9 done
-10. Check _praxis-output/retro/ — retrospective? → Phase 10 done
+Report format:
+```
+PROJECT STATUS
+==============
+Project: {name}
+Level: {N} — {level_name}
+Current Phase: {phase}
 
-Auto-detect project level if set to 'auto'.
+Phase Progress:
+  ✓ {phase} completed ({YYYY-MM-DD})
+  ◐ {phase} in progress
+  ○ {phase} not started
+  ⊘ {phase} skipped (per phase_skip_rules.level_{N})
 
-Report:
-- Current project level
-- Phases completed (with dates if available)
-- Current phase
-- Blockers (if any gate is failing)
-- Story progress (total/completed/remaining)
-- Sprint status (if sprint-plan.yaml exists)
-- Last checkpoint name
-- **Next recommended command** with full invocation syntax
+Gate Verdicts:
+  gate_4: pass (score: 92)
+  gate_6: pass (canvas approved by {name} at {ts})
+  gate_7: fail — reasons: [EDGE_CASE_MISSING_FROM_SAFEGUARDS]
 
-Update _praxis-output/status.yaml if state has diverged from actual files.
+Story Progress: {completed}/{total}
+Active Canvases: {count} (modes: L0/L1=slim, L2=embedded, L3+=linked)
+Quick Tasks: {count} completed
+Active Specs: {count} in progress
+
+STATE ENGINE → NEXT COMMAND
+  {next_command} (agent: {agent}, approval: {mode})
+  ↳ Matched rule: orchestration-rules.md §2 row "{from_phase} + {gate_status} → {to_command}"
+  ↳ SYNC routing applied: {SYNC-1 | SYNC-2 | none}
+```
+
+If a gate is failing with a SYNC-class reason, the next command is `/spdd:prompt-update {story-id}` — never propose a code patch.
+
+The gate-verdict script (`.gemini/scripts/gate-verdict.{sh,ps1}`) — invoked by the AfterTool hook — is what writes `gates.*` and `routing.next_command` to status.yaml. Do not write those keys from this prompt.
 """

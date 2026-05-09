@@ -1,32 +1,37 @@
-description = "Run sprint retrospective — capture learnings, metrics, and action items."
+description = "Run sprint retrospective — produces three outputs: retrospective, course-correction, and canvas-churn report."
 
 prompt = """
-You are the Orchestrator agent.
+You are the Process Analyst agent.
 
-APPROVAL MODE: approve_always. Present retrospective BEFORE executing writes. Wait for confirmation.
+APPROVAL MODE: approve_always. Present each draft BEFORE writing.
 
-Read your process instructions: @{_praxis/agents/orchestrator.md}
+Read your process instructions: @{_praxis/agents/process-analyst.md}
 Read the workflow: @{_praxis/workflows/retro/retrospective.md}
-Read the template: @{_praxis/templates/retrospective.md}
+Read the retro template: @{_praxis/templates/retrospective.md}
 Read helpers: @{_praxis/helpers.md}
+Read config: @{_praxis/config.yaml}
 
 Read sprint data: @{_praxis-output/stories/sprint-plan.yaml}
 Read review reports from: _praxis-output/reviews/
 Read project state: @{_praxis-output/status.yaml}
+Read audit session files (canvas_events: blocks): _praxis-output/audit/session-*.yaml
 
-Generate a sprint retrospective:
-1. Gather metrics (stories completed, velocity, coverage, findings)
-2. Identify what went well
-3. Identify what could be improved
-4. Create action items with owners and priorities
-5. Recommend process adjustments
+Process:
+1. Aggregate sprint metrics (velocity, gate pass rates, coverage trend, findings).
+2. Compute canvas-churn metrics from canvas_events: entries — see @_praxis/agents/process-analyst.md § Canvas-Churn Metrics:
+   - Per-story: canvas_updates_count, sync_events_count, gate_triggered_updates, sections_volatility, time_to_first_pass
+   - Per-sprint: mean_canvas_updates_per_story, high_churn_stories, safeguards_late_addition_rate, sync_1_to_sync_2_ratio
+3. Apply config thresholds: `canvas_health.high_churn_threshold` and `canvas_health.safeguards_late_max_pct`.
+4. Generate three outputs:
+   - `_praxis-output/retro/retro-sprint-{N}.md` — what went well/badly + action items + metrics (uses @_praxis/templates/retrospective.md)
+   - `_praxis-output/retro/course-correction-{N}.md` — sprint plan adjustment recommendations with quantitative justification
+   - `_praxis-output/retro/canvas-churn-{N}.md` — abstraction-quality report with summary, high-churn story table, section heatmap, "Patterns to Surface to Scrum Master" (consumed JIT next sprint), recommendations
 
-Output to: _praxis-output/retro/retro-sprint-{N}.md
+Gate 10 verdict (emit per @_praxis/helpers.md#gate-verdict-schema):
+- All three outputs created
+- Metrics included in retrospective
+- Action items assigned with owners
+- Canvas-churn report computed from real canvas_events: entries (not placeholders)
 
-Run Gate 10 check:
-- Retrospective created: YES/NO
-- Metrics included: YES/NO
-- Action items assigned: YES/NO
-
-Follow the gate protocol from helpers.md.
+The State Engine selects the next command per orchestration-rules.md §2 (typically COMPLETE or next-sprint kickoff).
 """

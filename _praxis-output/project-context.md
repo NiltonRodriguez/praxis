@@ -1,7 +1,7 @@
 # Project Context — {PROJECT_NAME}
 
 > **Status**: ⚠️ INCOMPLETE — Run `/project:setup` to complete this file interactively.
-> Referenced by: Backend Developer, Frontend Developer, Orchestrator, Code Reviewer, Scrum Master
+> Referenced by: Backend Developer, Frontend Developer, Code Reviewer, Scrum Master, Process Analyst
 
 ---
 

@@ -41,6 +41,33 @@ metrics:
   test_coverage: 0
   security_findings: 0
   gates_passed: 0
+  # SPDD telemetry — counted from canvas_events: blocks in audit session files.
+  # Process Analyst reads these to render canvas-churn-{N}.md.
+  canvas_updates: 0
+  sync_1_count: 0
+  sync_2_count: 0
+
+# Gate verdicts — written by .gemini/scripts/gate-verdict.{sh,ps1}.
+# Schema: see _praxis/helpers.md#gate-verdict-schema
+# The State Engine routes on these; agents do not write here directly.
+gates:
+  gate_1: { status: unknown, last_run: null, reasons: [] }
+  gate_2: { status: unknown, last_run: null, reasons: [] }
+  gate_3: { status: unknown, last_run: null, reasons: [] }
+  gate_4: { status: unknown, score: null, last_run: null, reasons: [] }
+  gate_5: { status: unknown, last_run: null, reasons: [] }
+  gate_6: { status: unknown, last_run: null, reasons: [] }
+  gate_7: { status: unknown, blocking_findings: 0, last_run: null, reasons: [], canvas_drift: { detected: false } }
+  gate_8: { status: unknown, score: null, last_run: null, reasons: [] }
+  gate_9: { status: unknown, blocking_findings: 0, last_run: null, reasons: [] }
+  gate_10: { status: unknown, last_run: null, reasons: [] }
+
+# State Engine routing surface — last command computed by /praxis:next or /status.
+# Advisory: the user (or a hook) invokes the command; the engine does not auto-execute.
+# See _praxis/governance/orchestration-rules.md §2 for the lookup table.
+routing:
+  next_command: null
+  computed_at: null
 
 # Level 0-1 tracking (updated by /build:quick, /build:spec, /task:classify)
 last_classification: {}

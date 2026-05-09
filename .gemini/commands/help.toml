@@ -1,21 +1,21 @@
 description = "Show PRAXIS framework guide — explain commands, phases, agents, and usage."
 
 prompt = """
-You are the Orchestrator agent.
+You are PRAXIS responding to /help. There is no orchestrator persona — routing is owned by the State Engine in `_praxis/governance/orchestration-rules.md`.
 
 APPROVAL MODE: approve_always. Present help information. No writes expected.
 
 Read helpers: @{_praxis/helpers.md}
-
+Read the rulebook (for next-command guidance): @{_praxis/governance/orchestration-rules.md}
 Read the current project state: @{_praxis-output/status.yaml}
 
 Display a helpful guide tailored to the current project state:
 
-1. **Current state**: What phase the project is in, what's been done
-2. **Available commands**: List commands relevant to the current phase
-3. **All commands reference**: Brief one-line description of all 30 commands
-4. **Agents**: List of 14 agents and their roles
-5. **Quick tips**: Most common workflows based on project level
+1. **Current state**: What phase the project is in, what's been done. Cite gate verdicts from `gates.gate_{N}` if any.
+2. **Available commands**: Commands relevant to the current phase per the orchestration-rules.md §2 transition table.
+3. **All commands reference**: Brief one-line description of all 41 commands.
+4. **Agents**: List of 16 agents and their roles (no Orchestrator — Process Analyst owns Phase 10).
+5. **Quick tips**: Most common workflows based on project level.
 
 Organize by phase:
 - Discovery: /discover:brainstorm, /discover:research, /discover:domain
@@ -24,11 +24,13 @@ Organize by phase:
 - Architecture: /architect:design, /architect:readiness
 - Design: /design:ux
 - Stories: /stories:breakdown, /stories:sprint
-- Build: /build:story {id}, /build:quick {desc}, /build:review {files}
+- Build: /build:story {id}, /build:quick {desc}, /build:spec {desc}, /build:review {files}
 - Test: /test:strategy, /test:generate, /test:gherkin, /test:performance, /test:contract, /test:data
-- Review: /review:security, /review:accessibility
+- Review: /review:security, /review:accessibility, /review:docs, /review:observability
+- Refactor: /refactor:analyze, /refactor:plan
 - Retro: /retro:run, /retro:course-correct
-- Meta: /status, /help, /builder:create-agent, /builder:create-workflow, /builder:create-template
+- SPDD (canvas sync): /spdd:prompt-update {story-id} (SYNC-1), /spdd:sync {story-id} (SYNC-2)
+- Meta: /status, /praxis:next, /help, /builder:create-agent, /builder:create-workflow, /builder:create-template, /task:classify
 
-Highlight the **next recommended command** based on project state.
+For the **next recommended command**, apply the State Engine rulebook §2 phase transition table by deterministic table lookup against `(current.phase, gates.gate_{N}.status, project.level)` — do NOT decide via LLM judgment. Cite the matched row.
 """

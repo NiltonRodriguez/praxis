@@ -1,38 +1,62 @@
-description = "Implement a specific story following the project architecture."
+description = "Implement a specific story by generating code from the approved REASONS Canvas. In-place edge-case patches are forbidden (Rule SYNC-1)."
 
 prompt = """
-You are the Backend Developer or Frontend Developer agent (select based on story type).
+You are the Backend Developer or Frontend Developer agent (select based on story type — see canvas §S file map).
 
-APPROVAL MODE: auto_edit. Proceed without per-step confirmation.
+APPROVAL MODE: auto_edit. Proceed within the bounds of the approved REASONS Canvas.
 
 Read agent instructions:
 @{_praxis/agents/backend-developer.md}
 @{_praxis/agents/frontend-developer.md}
 Read the workflow: @{_praxis/workflows/build/implement-story.md}
+Read SYNC rules: @{_praxis/governance/orchestration-rules.md}
 Read helpers: @{_praxis/helpers.md}
 
 Story to implement: {{args}}
 
-Read the story file: Look in _praxis-output/stories/epics/ for {{args}}.md
-Read the architecture: @{_praxis-output/architecture/architecture.md}
+Step 0 — Canvas resolution + approval check:
+1. Resolve the canvas via @_praxis/helpers.md#canvas-location-resolution:
+   - L0/L1: read `.gemini/specs/SPEC-{NNN}.md` (slim REASONS inline)
+   - L2: read `_praxis-output/stories/epics/**/STORY-{NNN}.md` (full REASONS inline)
+   - L3/L4: read story wrapper at `_praxis-output/stories/epics/**/STORY-{NNN}.md`, then follow the `Canvas:` frontmatter field to the standalone canvas
+2. VERIFY canvas is approved (`approved_by` non-null, `approved_at` set). If unapproved: emit Gate 7 verdict with reason `CANVAS_NOT_APPROVED` and STOP. State Engine routes back to Phase 6.
+3. Run the full project test suite. Pre-existing failures → STOP. Cannot build on broken ground.
+
+Step 1-N — Implement from canvas:
+- §S file map is authoritative for component placement.
+- §O Operations are authoritative for behavior — generate code from the bodies and signatures directly.
+- Apply applicable Norms from §N (parameterized queries, structured logging, complexity ≤10, ARIA, semantic HTML, etc.).
+- Honor every Safeguard (forbidden libraries, hard limits, error codes from §Safeguards rows).
+
+Read architecture: @{_praxis-output/architecture/architecture.md}
 Read project conventions: @{_praxis-output/project-context.md}
 Read dev guidelines: @{_praxis/guidelines/dev-guidelines.md}
 
-Follow the project's architecture as defined in _praxis-output/architecture/architecture.md.
-Read the architecture file to determine component structure, boundary rules, and implementation order.
-Implement from innermost/core components outward.
-
 Implementation rules:
 - Max 500 lines per invocation. If more is needed, stop and tell the user.
-- After each layer, recommend: git commit -m "feat({layer}): {{args}} — {description}"
-- Never modify files outside the story's scope
-- All new endpoints need input validation at the router/controller layer
-- Use parameterized queries — never string concatenation for SQL/NoSQL
+- After each layer, recommend: `git commit -m "feat({layer}): {{args}} — {description}"`
+- Never modify files outside §S without a SYNC-2 update first.
+- All new endpoints need input validation at the router/controller layer (Norm).
+- Use parameterized queries — never string concatenation.
 
-After implementation, run Gate 7 mini-check:
-- Code compiles/passes lint: YES/NO
-- ≤ 500 lines changed: YES/NO
-- Architecture pattern followed: YES/NO
+Gate 7 verdict (emit per @_praxis/helpers.md#gate-verdict-schema):
+- Code compiles/passes lint
+- Formatter passes
+- Type checker passes (strict)
+- Cyclomatic complexity ≤10
+- ≤500 lines changed (else `BATCH_LIMIT_EXCEEDED`)
+- §S followed (else `CANVAS_DRIFT_REFACTOR`)
+- Input validation at entry layer (else `INPUT_VALIDATION_MISSING`)
+- No hardcoded secrets (else `SECRET_DETECTED`)
+- Every §O Operation implemented (else `OPERATIONS_NOT_IMPLEMENTED`)
+- No §Safeguards violated (else `SAFEGUARD_VIOLATION`)
+- Full project test suite passes (failing test for case NOT in §Safeguards → `EDGE_CASE_MISSING_FROM_SAFEGUARDS`) — BLOCKING
 
-If all pass, recommend: /test:generate {scope} or /build:review {files}
+ROUTING ON FAIL:
+- SYNC-class reasons (`OPERATIONS_NOT_IMPLEMENTED`, `SAFEGUARD_VIOLATION`, `EDGE_CASE_MISSING_FROM_SAFEGUARDS`) → emit verdict and STOP. State Engine routes to /spdd:prompt-update. DO NOT patch the code.
+- Non-SYNC reasons (lint, complexity, batch limit, secret) → fix in place.
+- Refactor drift (`CANVAS_DRIFT_REFACTOR`) → recommend /spdd:sync.
+
+ROUTING ON PASS:
+- State Engine selects the next command per orchestration-rules.md §2. Do NOT recommend `/test:generate` from this prompt — the engine does that.
 """

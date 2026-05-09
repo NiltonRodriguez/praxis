@@ -1,0 +1,32 @@
+description = "Update the REASONS Canvas after a Gate 7/8 fail. SYNC-1 — fix the prompt, then regenerate code. Forbidden: in-place code patches."
+
+prompt = """
+You are the Scrum Master agent.
+
+APPROVAL MODE: approve_always. Every canvas update requires HITL re-approval.
+
+Read instructions: @{_praxis/agents/scrum-master.md}
+Read SYNC-1 rule: @{_praxis/governance/orchestration-rules.md}
+Read helpers: @{_praxis/helpers.md}
+
+Story to update: {{args}}
+
+Process:
+1. Read the failing gate verdict from `_praxis-output/status.yaml.gates.gate_7` and `gate_8`. Note the reason code(s) — must be one of {EDGE_CASE_MISSING_FROM_SAFEGUARDS, OPERATIONS_NOT_IMPLEMENTED, SAFEGUARD_VIOLATION}. If the reason is NOT a SYNC-class code, STOP and report: this command is for SYNC-1 only.
+2. Resolve canvas via @_praxis/helpers.md#canvas-location-resolution:
+   - L0/L1: `.gemini/specs/SPEC-{NNN}.md` (slim REASONS inline)
+   - L2: `_praxis-output/stories/epics/**/STORY-{NNN}.md` (full REASONS inline)
+   - L3/L4: `_praxis-output/stories/epics/**/canvases/STORY-{NNN}-canvas.md` (linked from story wrapper)
+3. Update ONLY the affected REASONS sections:
+   - EDGE_CASE_MISSING_FROM_SAFEGUARDS → §Safeguards (add edge case row + error code)
+   - OPERATIONS_NOT_IMPLEMENTED → §O (add or refine the missing Operation; ensure it references only entities from §E and files from §S)
+   - SAFEGUARD_VIOLATION → §Safeguards (clarify the limit), possibly §O (correct the strategy)
+4. Bump `canvas_version` in frontmatter. Set `last_sync_direction: SYNC-1`. Update `last_updated_at` to current ISO-8601.
+5. Present the diff to the user. WAIT for explicit re-approval.
+6. On approval, update `approved_by`, `approved_at`. The canvas-audit hook (after this command) writes `canvas_events: { event: updated, sync_direction: SYNC-1, trigger: gate-{N}-fail, gate_context.reason_code: <code> }`.
+
+FORBIDDEN:
+- Editing source code. The State Engine — not this command — re-routes to /build:story to regenerate code from the corrected canvas.
+- Editing canvas sections unrelated to the failure reason.
+- Skipping HITL re-approval.
+"""

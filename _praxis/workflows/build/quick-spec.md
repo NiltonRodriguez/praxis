@@ -37,9 +37,16 @@ List files in `.gemini/specs/` to find the highest `SPEC-NNN` number.
 ### Step 2 — Generate Lightweight Spec
 
 Use the `story-lite.md` template to create the spec:
-- Fill: title, description, affected files, acceptance criteria, verification command
+- Fill slim REASONS sections per `_praxis/templates/story-lite.md`:
+  - **R** — what + why + 1-3 AC
+  - **E** — entities/fields touched (skip if pure config/style change)
+  - **Approach & Files** — pattern fit + ≤3 file rows + dependents
+  - **O** — 1 Operation per touched function (callable signature + steps)
+  - **N** — inherited from project Norms (no per-spec list at this tier)
+  - **Safeguards** — security quick-check + 1-2 edge cases
 - Set status to `draft`
 - Save to `.gemini/specs/SPEC-{NNN}.md`
+- Canvas-audit hook writes `canvas_events: { event: created, trigger: build:spec }` once approved.
 
 ### Step 3 — DoR Level 1 Check
 

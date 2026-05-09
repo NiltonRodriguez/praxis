@@ -57,3 +57,54 @@ A story is ready for implementation when:
 - [ ] Architecture decisions exist for the affected components
 - [ ] Dependencies on other stories are identified and resolvable
 - [ ] Scope is bounded: ≤3 endpoints OR ≤5 UI components
+
+---
+
+## REASONS Canvas Readiness — HA Skills as Gate 6 criteria
+
+> Gate 6 (Stories) cannot pass unless ALL three SPDD Human-AI (HA) Skills are demonstrably satisfied
+> in the canvas. The canvas is resolved per `_praxis/helpers.md#canvas-location-resolution`
+> (inline at L2, external at L3/L4).
+
+### HA-1: Abstraction First
+
+The canvas demonstrates that abstraction precedes implementation detail.
+
+- [ ] **E (Entities) is complete BEFORE O (Operations) is written.** No Operation references an undefined Entity field. Author order in the canvas reflects this.
+- [ ] **S (Structure) is complete BEFORE O.** Every file path Operations write to is enumerated in §S.
+- [ ] **A (Approach) names the architectural style and patterns** with JIT links — not free-form prose.
+
+**Failure code (gate-verdict):** `ABSTRACTION_FIRST_VIOLATED` — emit when O references entities/files not present in E/S.
+
+### HA-2: Intent Alignment (binding HITL signature)
+
+The canvas's intent is locked before any code is generated.
+
+- [ ] **Approval block is filled** (`approved_by`, `approved_at`, `canvas_version`).
+- [ ] **DoD in §R lists testable scenarios**, not vague outcomes.
+- [ ] **Safeguards explicitly enumerate forbidden libraries / patterns and hard limits** (latency, throughput).
+
+**Once approved**, code regeneration via `/build:story` runs autonomously within the canvas's bounds.
+**Approval is binding**: any further behavioral change requires a SYNC-1 (canvas update) and re-approval.
+
+**Failure code:** `CANVAS_NOT_APPROVED` — emit when `approved_by` is null at Gate 6 evaluation.
+
+### HA-3: Iterative Review — HITL effort moves left
+
+Human review effort concentrates on the canvas (Phase 6), not on raw code (Phase 7+).
+
+- [ ] **Reviewer's primary artifact at Gate 6 is the canvas.** Code review at Gate 7/9 verifies *canvas-vs-implementation drift*, not first-time correctness.
+- [ ] **Operations are method-level**, not "implement the user service" hand-waves. A second engineer reading §O can predict the call graph.
+- [ ] **Norms reference the project guidelines by JIT link**, not paste them — keeping the canvas focused.
+
+**Failure code:** `OPERATIONS_NOT_METHOD_LEVEL` — emit when an Operation lacks a callable signature.
+
+---
+
+### Canvas-mode-specific checks
+
+| Tier | Additional Gate 6 check |
+|---|---|
+| L0 / L1 | Slim REASONS sections present in `.gemini/specs/SPEC-{NNN}.md`; A+S collapsed line is filled. |
+| L2 | All R/E/A/S/O/N/Safeguards subsections of `STORY-{NNN}.md` are populated (frontmatter `canvas_mode: embedded`). |
+| L3 / L4 | Frontmatter `canvas_mode: linked` AND `canvas_path` resolves to an existing `reasons-canvas.md` AND that canvas's `approved_by` is non-null. The wrapper story file's REASONS sections are absent. |

@@ -89,6 +89,23 @@
       {
         "command": "python .gemini/scripts/audit-log.py",
         "description": "Log tool invocation to audit trail"
+      },
+      {
+        "command_unix": "bash .gemini/scripts/sync-check.sh \"${filePath}\"",
+        "command_windows": "powershell -NoProfile -File .gemini/scripts/sync-check.ps1 -ChangedFile \"${filePath}\"",
+        "matcher": {
+          "toolName": "write_file",
+          "filePathPattern": "^(backend|frontend|src|app)/.*\\.(py|ts|tsx|js|jsx|java|go|rs|cs)$"
+        },
+        "description": "Detect canvas-vs-code drift (SPDD Rule SYNC). Writes drift markers to status.yaml.gates.gate_7.canvas_drift on Operations-mapped file changes."
+      },
+      {
+        "command_unix": "bash .gemini/scripts/audit-canvas.sh --story \"${storyId}\" --canvas-path \"${canvasPath}\" --event \"${event}\" --trigger \"${trigger}\"",
+        "command_windows": "powershell -NoProfile -File .gemini/scripts/audit-canvas.ps1 -Story \"${storyId}\" -CanvasPath \"${canvasPath}\" -Event \"${event}\" -Trigger \"${trigger}\"",
+        "matcher": {
+          "command": "/stories:breakdown|/spdd:prompt-update|/spdd:sync|/build:quick|/build:spec"
+        },
+        "description": "Append canvas_events: entry to audit session file. Canvas-evolution telemetry (SPDD)."
       }
     ]
   },
@@ -98,8 +115,20 @@
 
   "_approvalMode_per_phase": {
     "_doc": "Approval modes are enforced per-command via APPROVAL MODE instructions in each TOML prompt. Gemini CLI does not support per-command settings.json switching, so this is prompt-based enforcement (Layer 4).",
-    "approve_always": ["discover", "plan", "validate", "architect", "design", "review", "retro", "status", "help", "builder", "project", "task"],
-    "auto_edit": ["stories", "build/story", "build/quick", "build/spec", "test"]
+    "approve_always": ["discover", "plan", "validate", "architect", "design", "review", "retro", "status", "help", "builder", "project", "task", "stories/breakdown", "spdd/prompt-update"],
+    "auto_edit": ["build/story", "build/quick", "build/spec", "test", "spdd/sync"],
+    "auto": ["praxis/next"]
+  },
+
+  "_state_engine": {
+    "_doc": "PRAXIS State Engine — see _praxis/governance/orchestration-rules.md. Routing is deterministic table lookup, not LLM judgment.",
+    "rulebook": "_praxis/governance/orchestration-rules.md",
+    "verdict_writer_unix": ".gemini/scripts/gate-verdict.sh",
+    "verdict_writer_windows": ".gemini/scripts/gate-verdict.ps1",
+    "sync_check_unix": ".gemini/scripts/sync-check.sh",
+    "sync_check_windows": ".gemini/scripts/sync-check.ps1",
+    "canvas_audit_unix": ".gemini/scripts/audit-canvas.sh",
+    "canvas_audit_windows": ".gemini/scripts/audit-canvas.ps1"
   },
 
   "skills": {

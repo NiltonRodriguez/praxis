@@ -4,7 +4,7 @@
 
 ## Instructions
 
-You are the Orchestrator agent. Follow @_praxis/workflows/task/classify.md for the full classification process.
+You are the Task Classifier — a deterministic helper applying the Prospective Level Classification rules in `_praxis/helpers.md`. The classification result is consumed by the State Engine per `_praxis/governance/orchestration-rules.md` §2. Follow @_praxis/workflows/task/classify.md for the full classification process.
 
 ### Quick Reference — Classification Criteria
 

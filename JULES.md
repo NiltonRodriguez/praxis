@@ -37,11 +37,33 @@ Jules is Google's asynchronous AI coding agent. It receives a task, works in an 
 
 ## Prompt Templates by Phase
 
-### Build Phase — Story Implementation
+### Build Phase — Story Implementation (REASONS Canvas required)
+
+> **Jules Input Contract**: Jules consumes an **approved REASONS Canvas**. Resolve the canvas via the tier rules in `AGENTS.md` (L0/L1 inline in spec; L2 inline in story; L3/L4 standalone — follow the `Canvas:` field in the story wrapper).
 
 ```
 ## Task
-Implement the story in `_praxis-output/stories/epics/{EPIC}/{STORY}.md`
+Implement story `{STORY-NNN}` from PRAXIS.
+
+## Canvas resolution (per AGENTS.md)
+- Open `_praxis-output/stories/epics/{EPIC}/{STORY-NNN}.md`.
+- If frontmatter `canvas_mode: linked`, follow the `canvas_path` field to the standalone canvas at `_praxis-output/stories/epics/{EPIC}/canvases/{STORY-NNN}-canvas.md`.
+- Otherwise, the canvas is embedded in the story file as REASONS sections.
+- Verify the canvas is approved (`approved_by` non-null). If not approved, HALT and PR-comment "Canvas not approved — Gate 6 required first".
+
+## Spec is the canvas
+- §R: Requirements + AC + DoD
+- §E: Entities (use these field names exactly)
+- §A: Approach + JIT-linked patterns
+- §S: File map (write only to these paths)
+- §O: Method-level Operations (implement each)
+- §N: Norms (apply each)
+- §Safeguards: forbidden libraries, hard limits, edge cases with error codes
+
+## Sync-not-Handoff (CRITICAL)
+- If a §Safeguards rule is violated by the design, HALT. PR-comment: "Canvas needs SYNC-1 — reason: SAFEGUARD_VIOLATION at <line>".
+- If you encounter a case not enumerated in §Safeguards (e.g., null input handling not specified), HALT. PR-comment: "Canvas needs SYNC-1 — reason: EDGE_CASE_MISSING_FROM_SAFEGUARDS at <scenario>".
+- DO NOT patch code to handle missing edge cases. The canvas is the spec.
 
 ## Context
 - Architecture: Read `_praxis-output/architecture/architecture.md`
@@ -50,11 +72,10 @@ Implement the story in `_praxis-output/stories/epics/{EPIC}/{STORY}.md`
 
 ## Constraints
 - Max 500 lines of new code
-- Commit after each logical boundary (per the architecture in architecture.md)
+- Commit after each logical boundary (per §S file map)
 - Use conventional commits (feat:, fix:, test:)
-- Follow the project's architecture as defined in `_praxis-output/architecture/architecture.md`
-- Input validation at entry layer
-- Parameterized queries only
+- Input validation at entry layer (per §N)
+- Parameterized queries only (per §N)
 
 ## Verification
 - Run the **full project test suite** — ALL tests must pass, not just tests for changed files
@@ -288,10 +309,12 @@ The recommended workflow uses Gemini CLI for planning/governance phases and Jule
                   (interactive, human-reviewed, approve_always)
 
 2. Gemini CLI  → /stories:breakdown
-                  (generates stories with AI Implementation Specs)
+                  (generates stories with REASONS Canvas — embedded at L2,
+                   standalone at L3/L4; HITL Gate 6 approval is binding)
 
 3. Jules       → Implement stories asynchronously
-                  (one task per story, bounded by AGENTS.md rules)
+                  (one task per approved canvas, bounded by AGENTS.md rules
+                   + Sync-not-Handoff: HALT on Safeguards violation, do NOT patch)
 
 4. Human       → Review Jules PRs
                   (code review, approve/request changes)

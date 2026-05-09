@@ -21,21 +21,29 @@ STEP 1 — Determine next spec number:
 List files in .gemini/specs/ to find the highest SPEC-NNN number. Next = highest + 1.
 If no specs exist, start at SPEC-001.
 
-STEP 2 — Generate lightweight spec:
-Use the story-lite template to create the spec. Save to .gemini/specs/SPEC-{NNN}.md
+STEP 2 — Generate slim REASONS canvas:
+Use the story-lite template to author a slim REASONS canvas:
+- R: what + why + 1-3 AC (Given/When/Then)
+- E: entities/fields touched (skip if pure config/style change)
+- Approach & Files: pattern fit + ≤3 files + dependents
+- O: 1 Operation per touched function (callable signature + steps)
+- Safeguards: security quick-check + 1-2 edge cases
+Save to .gemini/specs/SPEC-{NNN}.md.
 
 STEP 3 — DoR Level 1 check:
-Verify: ≤3 files affected, clear purpose, no contract change, files identified, ≥1 AC.
+Verify: ≤3 files affected, clear purpose, no contract change, files identified, ≥1 AC, slim canvas Operations defined.
 If DoR FAILS → STOP. Report which criteria failed. Do NOT implement.
 If scope exceeds Level 1 limits → STOP. Recommend: /plan:brief instead.
 
-STEP 4 — Implement:
-Follow dev guidelines. Max 500 lines. Recommend commit after each logical unit.
+STEP 4 — HITL Approval (binding):
+Present the slim canvas. Wait for user approval. Once approved, fill `approved_by`, `approved_at`, set status to `in_progress`. Canvas-audit hook records `canvas_events: { event: created, trigger: build:spec }`.
 
-STEP 5 — DoD Level 1 check:
-Verify: compiles, formatted, tests pass, no secrets, ≥1 test covers change, linter clean.
+STEP 5 — Implement from canvas:
+Generate code from the slim canvas's Operations. Honor Safeguards. Apply project Norms. Max 500 lines. Recommend commit after each logical unit.
 
-STEP 6 — Archive:
-Update spec status to completed. Update _praxis-output/status.yaml.
-Recommend: /test:generate {scope} for additional coverage.
+STEP 6 — Gate 7 verdict + DoD Level 1:
+Emit verdict per @_praxis/helpers.md#gate-verdict-schema. SYNC-class failures (`OPERATIONS_NOT_IMPLEMENTED`, `SAFEGUARD_VIOLATION`, `EDGE_CASE_MISSING_FROM_SAFEGUARDS`) → STOP and route to /spdd:prompt-update; do NOT patch the code.
+
+STEP 7 — Archive:
+Update spec status to completed. The State Engine selects the next workflow.
 """

@@ -1,8 +1,8 @@
 # Lightweight Specifications
 
 > Specs for Level 0 (Micro) and Level 1 (Small) tasks live here.
-> Created by `/build:spec` using the `_praxis/templates/story-lite.md` template.
-> Level 2+ stories use the full AI Implementation Spec in `_praxis-output/stories/epics/`.
+> Each spec carries a **slim REASONS Canvas** (R + Approach & Files + O + Safeguards) embedded inline — see `_praxis/templates/story-lite.md`.
+> Level 2+ stories use the full REASONS Canvas (embedded at L2 in story.md; standalone at L3/L4 in `_praxis-output/stories/epics/{epic}/canvases/`) — see `_praxis/helpers.md#canvas-location-resolution`.
 
 ## Naming Convention
 

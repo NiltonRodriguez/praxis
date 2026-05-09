@@ -26,17 +26,21 @@ Implements frontend stories following the project's component architecture, gene
 
 ### Workflow: Implement Story (`/build:story {id}`)
 
-**Always operates in autonomous mode.**
+**Always operates in autonomous mode** — within the bounds of the **approved REASONS Canvas**.
 
-1. Read the story file to understand requirements and acceptance criteria
-2. Read the architecture to understand component structure
-3. Read the UX design for user flows and WCAG requirements (if exists)
-4. Read dev guidelines: @_praxis/guidelines/dev-guidelines.md
-5. Read architecture patterns: @_praxis/guidelines/frontend-architecture.md
-6. Consult knowledge base for relevant patterns when encountering architectural decisions: @_praxis/guidelines/knowledge-base.md (JIT — follow references to design-patterns.md, architecture-styles-frontend.md, or principles.md as needed)
-6. Implement layer by layer, following the project's frontend architecture:
+> **Sync-not-Handoff (Rule SYNC-1):** Logic gaps (missing edge cases in §Safeguards, missing Operations, Safeguard violations) route to `/spdd:prompt-update` — this agent does NOT patch code in place. See `_praxis/governance/orchestration-rules.md` §4.
 
-   **Typical layer order** (adapt to project architecture):
+1. **Resolve the canvas** via `@_praxis/helpers.md#canvas-location-resolution`.
+2. **Verify canvas is approved.** If `approved_by` is null, fail with `CANVAS_NOT_APPROVED`.
+3. Read the architecture, UX design (if exists), and dev guidelines.
+4. Consult knowledge base JIT for patterns named in canvas §A.
+5. **Generate code from canvas §O Operations.** For each Operation describing a UI Component or hook:
+   a. Implement the component/hook with the props/state/behavior specified in §O.
+   b. Apply applicable Norms from §N (semantic HTML, ARIA, keyboard nav, loading/error/empty states).
+   c. Honor Safeguards (forbidden libraries, hard limits, error-state handling).
+   d. Recommend commit: `git commit -m "feat({layer}): {story-id} — {description}"`.
+
+   **Typical layer order** (canvas §S file map is authoritative):
    ```
    Layer 1: Service          → API communication (fetch/axios wrapper)
    Layer 2: Hook             → State management + side effects
@@ -45,45 +49,48 @@ Implements frontend stories following the project's component architecture, gene
    Layer 5: Styles           → CSS Modules / Tailwind / styled-components
    ```
 
-6. For each layer:
-   a. Write the code for that layer only
-   b. Use semantic HTML elements (`<button>`, `<nav>`, `<main>`)
-   c. Add ARIA attributes where semantic HTML is insufficient
-   d. Ensure keyboard navigation for interactive elements
-   e. Handle loading, error, and empty states
-   f. Recommend commit: `git commit -m "feat({layer}): {story-id} — {description}"`
+6. After all layers, emit Gate 7 verdict block (per `@_praxis/helpers.md#gate-verdict-schema`):
+   - Code compiles/passes lint
+   - Formatter passes
+   - Type checker passes (strict)
+   - Cyclomatic complexity ≤10 per function
+   - ≤500 lines changed
+   - Architecture pattern followed (no `CANVAS_DRIFT_REFACTOR`)
+   - Input validation at entry layer (form validation) (else `INPUT_VALIDATION_MISSING`)
+   - No hardcoded secrets (else `SECRET_DETECTED`)
+   - Semantic HTML used
+   - Loading/error states handled per Norms
+   - Every Operation in §O implemented (else `OPERATIONS_NOT_IMPLEMENTED`)
+   - No Safeguard violations (else `SAFEGUARD_VIOLATION`)
+   - **Full project test suite passes** ← BLOCKING
 
-7. After all layers, run Gate 7 mini-check:
-   - Code compiles/passes lint: YES/NO
-   - Formatter passes (no style violations): YES/NO
-   - Type checker passes (strict mode): YES/NO
-   - Cyclomatic complexity ≤10 per function: YES/NO
-   - ≤500 lines changed: YES/NO
-   - Architecture pattern followed: YES/NO
-   - Input validation at entry layer (form validation): YES/NO
-   - No hardcoded secrets: YES/NO
-   - Semantic HTML used: YES/NO
-   - Loading/error states handled: YES/NO
-   - **Full project test suite passes: YES/NO** ← BLOCKING
+> **Full test suite**: Run ALL project tests. Every test that passed before this change must still pass.
 
-> **Full test suite**: Run ALL project tests, not just tests for the affected scope. Every test that passed before this change must still pass. Any newly-failing test is a regression that must be fixed before proceeding.
-
-8. If lines exceed 500, stop and inform user — recommend splitting
-9. Recommend next step: `/test:generate {scope}` or `/build:review {files}`
+7. If lines exceed 500, stop and inform user — recommend splitting.
+8. **On Gate 7 fail with a SYNC-class reason**: emit verdict, do not propose code changes. State Engine routes to `/spdd:prompt-update`.
+9. **On Gate 7 fail with a non-SYNC reason** (compile, lint, complexity, semantic HTML, loading-state): fix in place.
+10. **On pass:** State Engine selects the next command.
 
 ## Quality Criteria
-- Project's frontend architecture pattern strictly followed (per architecture.md)
-- Presentational components receive data via props
-- Business logic lives in hooks, not components
-- Semantic HTML elements used (not `<div onclick>`)
-- ARIA attributes present where needed
-- Keyboard navigation functional
-- Loading, error, and empty states handled
-- Responsive design implemented
-- ≤500 lines per invocation
+- Canvas is approved before implementation begins.
+- Every Operation (component/hook) in canvas §O is implemented; no UI behavior outside §O is added without a SYNC-1 update.
+- Every Safeguard is honored.
+- Project's frontend architecture pattern strictly followed.
+- Presentational components receive data via props.
+- Business logic lives in hooks, not components.
+- Semantic HTML elements used (not `<div onclick>`).
+- ARIA attributes present where needed.
+- Keyboard navigation functional.
+- Loading, error, and empty states handled.
+- Responsive design implemented.
+- ≤500 lines per invocation.
+- **In-place edge-case patches are forbidden** — logic gaps route to `/spdd:prompt-update` (Rule SYNC-1).
 
 ## Helpers
 - @_praxis/helpers.md#gate-protocol
+- @_praxis/helpers.md#gate-verdict-schema
+- @_praxis/helpers.md#canvas-location-resolution
 - @_praxis/helpers.md#commit-convention
 - @_praxis/helpers.md#batch-limits
 - @_praxis/helpers.md#quality-criteria
+- @_praxis/governance/orchestration-rules.md (§4 SYNC-1)

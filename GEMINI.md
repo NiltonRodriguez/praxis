@@ -1,6 +1,6 @@
 # PRAXIS — {Project Name}
 
-> Framework: PRAXIS v1.0 | AI-driven development with enterprise governance
+> Framework: PRAXIS v1.1 | AI-driven development with enterprise governance + State Engine + SPDD
 > Toolchain: Google Gemini (CLI, Code Assist, Jules) + Antigravity IDE
 
 ## Project Summary
@@ -11,8 +11,10 @@
 
 This project uses PRAXIS for AI-driven development.
 - 10 phases: Discover → Plan → Validate → Architect → Design → Stories → Build → Test → Review → Retro
-- Type `/status` to see current state and next recommended action
-- Type `/help` for full command reference
+- **State Engine owns routing** (no orchestrator agent). Routing is deterministic table lookup against `_praxis/governance/orchestration-rules.md` §2 — never LLM judgment. Type `/status` or `/praxis:next` to see the engine's verdict.
+- **Stories produce REASONS Canvases** (R/E/A/S/O/N/Safeguards). At L0/L1 the canvas is slim and embedded in the spec; at L2 it's embedded in the story; at L3/L4 it's a standalone file linked from the story wrapper.
+- **Sync-not-Handoff (SPDD)**: when Gate 7/8 fails because of a missing edge case, missing Operation, or Safeguard violation, the engine routes to `/spdd:prompt-update` (canvas update + re-approval + regenerate). Code is NOT patched in place.
+- Type `/help` for full command reference.
 
 ## Golden Rules
 
@@ -70,7 +72,8 @@ This project uses PRAXIS for AI-driven development.
 | Review | `/review:security`, `/review:accessibility`, `/review:docs`, `/review:observability` |
 | Refactor | `/refactor:analyze`, `/refactor:plan` |
 | Retro | `/retro:run`, `/retro:course-correct` |
-| Meta | `/status`, `/help`, `/builder:create-agent` |
+| **SPDD (canvas sync)** | `/spdd:prompt-update {story-id}` (SYNC-1), `/spdd:sync {story-id}` (SYNC-2) |
+| Meta | `/status`, `/praxis:next`, `/help`, `/builder:create-agent` |
 
 ## Batch Limits
 
@@ -85,11 +88,13 @@ This project uses PRAXIS for AI-driven development.
 
 Before code leaves the Build phase, the developer agent MUST verify:
 
-**Backend (9 checks):** compiles, formatter, type checker, CC ≤10, ≤500 lines, architecture followed, input validation, no secrets, **full project test suite passes**.
+**Backend (10 checks):** compiles, formatter, type checker, CC ≤10, ≤500 lines, architecture followed (no `CANVAS_DRIFT_REFACTOR`), input validation, no secrets, every §O Operation implemented, no §Safeguards violated, **full project test suite passes**.
 
-**Frontend (11 checks):** all backend checks + semantic HTML, loading/error states handled.
+**Frontend (12 checks):** all backend checks + semantic HTML + loading/error states handled.
 
 > **"Full project test suite passes"** means every test in the project — not just tests for the changed scope. This is a **blocking** gate: if any test fails, the code does not proceed.
+>
+> **Gate 7 also blocks in-place patches when canvas drift is detected.** Failing tests for cases not in canvas §Safeguards emit `EDGE_CASE_MISSING_FROM_SAFEGUARDS`; the State Engine routes to `/spdd:prompt-update` (Rule SYNC-1). The developer never patches the code to handle a missing edge case.
 
 ### Gate 8 (Test)
 
@@ -130,3 +135,32 @@ Three-pillar telemetry (metrics, logs, traces) is evaluated across backend, fron
 - `off` — skip observability checks entirely — for prototypes and spikes
 
 Use `/review:observability {scope}` to evaluate telemetry coverage across all three pillars.
+
+## Orchestration as Code
+
+Routing is owned by the **State Engine**, defined in `_praxis/governance/orchestration-rules.md`. No agent decides what comes next — the engine matches `(current.phase, gate verdict, project.level)` to a single row in §2 Phase Transition Table and emits the next command. Reason codes (§3) are stable strings used by `gate-verdict.{sh,ps1}`. SYNC routing (§4) handles canvas/code synchronization automatically.
+
+## Structured-Prompt Driven Development (SPDD)
+
+Stories produce a **REASONS Canvas** (R/E/A/S/O/N/Safeguards) — the binding implementation specification. Tier-mode renders:
+- **L0/L1**: slim canvas embedded in `.gemini/specs/SPEC-{NNN}.md` (story-lite.md template)
+- **L2**: full canvas embedded in `STORY-{NNN}.md` (story.md template)
+- **L3/L4**: standalone canvas at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md` (reasons-canvas.md template); the story file is a thin wrapper
+
+The L3/L4 split honors the SPDD principle of "prompts as version-controlled artifacts that travel with code" — at scale, canvas updates produce isolated git diffs.
+
+**Sync-not-Handoff** (Rule SYNC-1): Logic gaps route to `/spdd:prompt-update` (canvas update + re-approval + regenerate code). **In-place edge-case patches are forbidden.**
+
+**Sync-back** (Rule SYNC-2): Refactors mirror to canvas §S only via `/spdd:sync` (no behavioral changes). Refactor PRs without paired canvas update fail Gate 7.
+
+## Canvas Audit & Churn Metrics
+
+Canvas events (created / updated / synced) are tracked as first-class audit entries in `_praxis-output/audit/session-{date}.yaml`. The Process Analyst (Phase 10 owner) computes per-story and per-sprint canvas-churn metrics — see `_praxis-output/retro/canvas-churn-{N}.md`. High-churn stories indicate abstraction debt; the report's "Patterns to Surface" section feeds the next sprint's `/stories:breakdown` as JIT context (closed-loop iterative review).
+
+## Templates
+
+| Template | Tier | Used by |
+|---|---|---|
+| `_praxis/templates/story-lite.md` | L0 / L1 | `/build:quick`, `/build:spec` (slim REASONS embedded) |
+| `_praxis/templates/story.md` | L2 / L3 / L4 | `/stories:breakdown` (mode-aware: embedded at L2, wrapper at L3/L4) |
+| `_praxis/templates/reasons-canvas.md` | L3 / L4 | `/stories:breakdown` (standalone canvas, linked from story wrapper) |

@@ -1,7 +1,7 @@
 # Sprint Retrospective — Sprint {N}
 
 **Date**: {YYYY-MM-DD}
-**Facilitator**: Orchestrator Agent
+**Facilitator**: Process Analyst
 **Sprint Duration**: {start date} — {end date}
 
 ---
