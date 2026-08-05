@@ -4,7 +4,7 @@
 
 ## Methodology
 
-PRAXIS (Production-Ready AI eXtensible Intelligence System).
+PRAXIS — from *prâxis* (πρᾶξις), action informed by reflection. Not an acronym.
 Every feature follows: DISCOVER → PLAN → VALIDATE → ARCHITECT → DESIGN → STORIES → BUILD → TEST → REVIEW → RETRO.
 
 ## Rules

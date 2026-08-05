@@ -5,7 +5,7 @@
 
 ## Methodology
 
-This project uses PRAXIS (Production-Ready AI eXtensible Intelligence System).
+This project uses PRAXIS — from *prâxis* (πρᾶξις), action informed by reflection. Not an acronym.
 Every feature follows: DISCOVER → PLAN → VALIDATE → ARCHITECT → DESIGN → STORIES → BUILD → TEST → REVIEW → RETRO.
 
 ## Golden Rules (Always Active — Cannot Be Overridden)

@@ -1,3 +1,6 @@
+%% Reference diagram — Gemini CLI implementation (v1.1).
+%% Superseded in part by docs/design/antigravity-migration.md.
+
 graph TB
     subgraph methodology["10-Phase Pipeline (LLM-Agnostic Core)"]
         p1["PHASE 1<br/>DISCOVER<br/>Problem space<br/>Analyst agent<br/>━━<br/>GATE 1"]

@@ -5,7 +5,7 @@
 
 ## AI Governance Stance
 
-This project uses AI agents governed by the PRAXIS framework to accelerate software development while maintaining enterprise-grade quality and security controls.
+This project uses AI agents governed by the PRAXIS framework. Quality and security controls are applied per phase: mandatory human approval gates, a four-domain security review, and a full regression suite before every change.
 
 ### AI Decision Authority
 
