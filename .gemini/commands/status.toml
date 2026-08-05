@@ -49,5 +49,5 @@ STATE ENGINE → NEXT COMMAND
 
 If a gate is failing with a SYNC-class reason, the next command is `/spdd:prompt-update {story-id}` — never propose a code patch.
 
-The gate-verdict script (`.gemini/scripts/gate-verdict.{sh,ps1}`) — invoked by the AfterTool hook — is what writes `gates.*` and `routing.next_command` to status.yaml. Do not write those keys from this prompt.
+The gate-verdict script (`.gemini/scripts/gate-verdict.{sh,ps1}`) — invoked explicitly by each gate-bearing workflow, see @_praxis/helpers.md#gate-verdict-schema — is what writes `gates.*` to status.yaml. Do not write those keys from this prompt. If a gate reads `unknown`, report it as unknown; do not infer a verdict.
 """

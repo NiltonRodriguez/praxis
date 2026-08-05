@@ -80,15 +80,7 @@
       },
       {
         "command": "python .gemini/scripts/audit-log.py",
-        "matcher": {
-          "toolName": "write_file",
-          "filePathPattern": "\\.gemini/specs/.*"
-        },
-        "description": "Log spec writes to audit trail"
-      },
-      {
-        "command": "python .gemini/scripts/audit-log.py",
-        "description": "Log tool invocation to audit trail"
+        "description": "Log tool invocation to audit trail (covers spec writes — do not add a second scoped entry)"
       },
       {
         "command_unix": "bash .gemini/scripts/sync-check.sh \"${filePath}\"",
@@ -121,7 +113,7 @@
   },
 
   "_state_engine": {
-    "_doc": "PRAXIS State Engine — see _praxis/governance/orchestration-rules.md. Routing is deterministic table lookup, not LLM judgment.",
+    "_doc": "PRAXIS State Engine — see _praxis/governance/orchestration-rules.md. Routing is a table lookup rather than a judgment call, but the lookup is performed by the model reading the table, not by code. The verdict writer below is NOT a hook: it is argument-driven and is invoked explicitly by each gate-bearing workflow via run_terminal_command (see _praxis/helpers.md#gate-verdict-schema, Rule VERDICT-WRITE-1). Moving both the lookup and the verdict computation into code is the subject of docs/design/deterministic-engine.md.",
     "rulebook": "_praxis/governance/orchestration-rules.md",
     "verdict_writer_unix": ".gemini/scripts/gate-verdict.sh",
     "verdict_writer_windows": ".gemini/scripts/gate-verdict.ps1",
