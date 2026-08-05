@@ -22,8 +22,8 @@ PRAXIS: What should this agent do?
 User: Review database migrations for safety — data loss, long-running
       locks, backwards compatibility.
 
-→ _praxis/agents/migration-reviewer.md
-→ .gemini/commands/review/migration.toml
+→ writes the agent definition   as _praxis/agents/{name}.md
+→ writes the invocation wrapper as .gemini/commands/review/{name}.toml
 ```
 
 The generated agent follows the standard definition format (Role, Phases, Input Artifacts,
