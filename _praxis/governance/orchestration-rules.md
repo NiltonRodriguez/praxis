@@ -52,10 +52,20 @@ Routing is a pure lookup. `IF (current_phase, gate_status, project.level)` THEN 
 | `build` | gate_7 = fail (logic) | any | `/spdd:prompt-update {story-id}` | scrum-master | `approve_always` |
 | `test` | gate_8 = pass | any | `/review:security` | security-reviewer | `approve_always` |
 | `test` | gate_8 = fail (logic) | any | `/spdd:prompt-update {story-id}` | scrum-master | `approve_always` |
-| `review` | gate_9 = pass | any | `/retro:run` | process-analyst | `approve_always` |
-| `retro` | gate_10 = pass | any | (sprint complete) | — | — |
+| `review` | gate_9 = pass | L3+ | `/retro:run` | process-analyst | `approve_always` |
+| `review` | gate_9 = pass | L1, L2 | (cycle complete — `retro` is in `phase_skip_rules`) | — | — |
+| `retro` | gate_10 = pass | L3+ | (sprint complete) | — | — |
 
-**Rule TIER-1:** Tier-aware skips are resolved via `_praxis/config.yaml` → `project.phase_skip_rules.{level_N}`. The Engine consults; it never invents skip decisions.
+**Rule TIER-1:** Tier-aware skips are resolved via `_praxis/config.yaml` → `project.phase_skip_rules.{level_N}`. The Engine consults; it never invents skip decisions. `config.yaml` is the single source of truth: where a row in this table appears to disagree with `phase_skip_rules`, the config wins and the row is a defect.
+
+**Tier filters in this table are derived from `phase_skip_rules`, not independent of them.** For reference, the skip sets are:
+
+| Level | Phases skipped | Phases that run |
+|---|---|---|
+| L0 | discover, validate, architect, design, stories, review, retro | plan, build, test |
+| L1 | discover, validate, architect, design, stories, retro | plan, build, test, review |
+| L2 | discover, design, retro | plan, validate, architect, stories, build, test, review |
+| L3, L4 | — | all ten |
 
 **Rule TIER-2:** When a phase is in `phase_skip_rules` for the active tier, its `phases.{name}.status` is set to `skipped` and the next non-skipped phase is selected from this table.
 
@@ -141,7 +151,10 @@ After every workflow command and gate:
 2. Engine sets `phases.{current}.status` per the verdict.
 3. Engine sets `routing.next_command` from §2 lookup.
 4. Engine appends an audit entry to `_praxis-output/audit/session-{date}.yaml`.
-5. **The agent never owns these writes.** Hooks and the gate-verdict script perform them.
+5. **The agent computes the verdict; it does not own the write.** It invokes the gate-verdict
+   script, which owns the write format, the phase-status side effect and the metric increment.
+   See `helpers.md#gate-verdict-schema` → Rule VERDICT-WRITE-1. Steps 1 and 3 are performed by
+   the script and by `/status` respectively; step 4 by the audit hook.
 
 For status update payload format see `helpers.md#status-update-protocol`.
 

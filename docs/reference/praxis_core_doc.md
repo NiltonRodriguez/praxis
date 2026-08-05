@@ -1,3 +1,15 @@
+> **Reference manual — Gemini CLI implementation (v1.1).**
+> Retained in full for completeness. Google retired Gemini CLI for free/Pro/Ultra tiers on
+> 2026-06-18; the parts of this document that describe TOML commands, `GEMINI.md` context
+> loading and `.gemini/settings.json` hooks are superseded by
+> [`../design/antigravity-migration.md`](../design/antigravity-migration.md).
+>
+> This document has **not** been rewritten. Self-assigned alignment scores were removed from it,
+> but statements elsewhere in the text may still overstate what is wired up. Where it disagrees
+> with [`../../README.md`](../../README.md), the README is current.
+
+---
+
 # PRAXIS Framework — Core Reference Manual
 
 > **Version**: 1.1 | **Date**: May 2026
@@ -57,7 +69,7 @@
 
 ### 1.1 What is PRAXIS
 
-**PRAXIS** — **Production-Ready AI eXtensible Intelligence System** — is a complete AI-driven software development framework that orchestrates the full product lifecycle from ideation through deployment using 16 specialized AI agents, governed by enterprise-grade security and compliance controls.
+**PRAXIS** — from *prâxis* (πρᾶξις), action informed by reflection — is a spec-driven development framework for coding agents. It covers the product lifecycle from ideation through deployment using 16 functional agents, with governance and security controls applied per phase. The name is not an acronym.
 
 PRAXIS is **not** a single tool, plugin, or library. It is:
 
@@ -126,7 +138,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Sync-not-Handoff (SPDD, NEW v1.1)** | Logic gaps route to `/spdd:prompt-update` (canvas update + regenerate); refactors route to `/spdd:sync` (mirror to canvas §S). In-place edge-case patches in source code are forbidden |
 | **Canvas Audit & Churn Metrics (NEW v1.1)** | Canvas events (created/updated/synced) tracked as first-class audit entries; Process Analyst produces per-sprint canvas-churn report (`canvas-churn-{N}.md`) — abstraction-quality leading indicator |
 | **Builder System** | Create custom agents, workflows, and templates without modifying core framework |
-| **DORA 2025 Alignment** | 9.0/10 weighted score across all 7 DORA AI capabilities |
+| **DORA 2025 Alignment** | Each of the 7 DORA AI capabilities mapped to a mechanism and a verifiable file. No score claimed — see `_praxis/governance/dora-alignment.md` |
 | **ISTQB Test Design** | Equivalence Partitioning, BVA, Decision Tables, State Transition, Pairwise, Use Case testing |
 | **Batch Limits** | Max 500 lines per invocation, ≤3 endpoints per story, ≤5 UI components per story |
 | **Dual-Mode Agents** | Autonomous (Tier 0–1) or Interactive (Tier 2+) with per-agent overrides |
@@ -500,19 +512,22 @@ A story is "Done" when ALL criteria are met. DoD scales with level:
 
 #### 1.9.4 DORA 2025 AI Alignment
 
-PRAXIS implements all 7 DORA 2025 AI capabilities:
+PRAXIS maps each of the 7 DORA 2025 AI capabilities to an implemented mechanism:
 
-| # | Capability | Score | Implementation |
-|---|-----------|-------|----------------|
-| 1 | Clear AI Stance | 9/10 | `ai-governance-stance.md` + machine-enforced rules |
-| 2 | Small Batches | 9/10 | 500-line batch limits, ≤3 endpoints per story |
-| 3 | Healthy Data | 9/10 | Session validation, `status.yaml` as source of truth, JIT loading |
-| 4 | User-Centric | 9/10 | INVEST validation, WCAG, acceptance criteria |
-| 5 | AI-Accessible Data | 9/10 | Hierarchical context, modular imports, JIT context discovery, MCP integration |
-| 6 | Quality Platforms | 9/10 | Commands, gates, hooks, extensible Builder system |
-| 7 | Version Control | 9/10 | Checkpoint-as-gate, conventional commits, audit logs, rollback |
+| # | Capability | Mechanism | Where to verify |
+|---|-----------|-----------|-----------------|
+| 1 | Clear AI Stance | Governance stance document + approval modes and tool allowlists | `ai-governance-stance.md`, `.gemini/settings.json` |
+| 2 | Small Batches | Batch limits (500 lines / invocation), ≤3 endpoints per story | `_praxis/config.yaml` → `batch_limits` |
+| 3 | Healthy Data | Session validation, `status.yaml` as single source of truth, JIT loading | `.gemini/scripts/session-restore.py` |
+| 4 | User-Centric | INVEST validation, WCAG 2.2 AA, Given-When-Then acceptance criteria | `_praxis/workflows/validate/`, `_praxis/templates/story.md` |
+| 5 | AI-Accessible Data | Hierarchical context, modular imports, JIT context discovery, MCP | `GEMINI.md`, `AGENTS.md` |
+| 6 | Quality Platforms | 41 commands, 10 gates, hooks, extensible Builder system | `.gemini/commands/`, `orchestration-rules.md` |
+| 7 | Version Control | Checkpoint-as-gate, conventional commits, audit logs | `.gemini/scripts/gate-checkpoint.py` |
 
-**Weighted Score: 9.0/10** — PRAXIS IS a DORA-aligned AI development platform.
+**No score is given.** A self-assigned score on a framework the author also wrote is not
+evidence — the file path is. Each capability's stated limitations are documented in full in
+`_praxis/governance/dora-alignment.md`; several are material, in particular that batch limits
+are advisory text that nothing computes.
 
 ---
 
@@ -2237,7 +2252,7 @@ With 10 phases producing artifacts, context management becomes critical:
 > **Typical Duration**: Weeks to months
 > **Use Cases**: Greenfield product, platform rebuild, multi-service system, enterprise product launch
 
-Tier 4 extends Tier 3 with **enterprise-grade additions**: strategic planning (PRFAQ), multi-sprint management, performance testing, contract testing, mid-sprint course correction, and comprehensive scheduled maintenance.
+Tier 4 extends Tier 3 with: strategic planning (PRFAQ), multi-sprint management, performance testing, contract testing, mid-sprint course correction, and scheduled maintenance.
 
 #### 2.4.1 Tier Diagram
 

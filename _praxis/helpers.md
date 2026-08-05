@@ -43,7 +43,39 @@ gates:
       diff_files: ["<paths>"]
 ```
 
-When a verdict is computed manually (no script), the agent emits this YAML in its report. The status-update-protocol step writes it to `status.yaml`.
+### How the verdict reaches `status.yaml`
+
+The agent **computes** the verdict; the verdict-writer script **persists** it. These are two
+separate responsibilities and the split is deliberate: the script owns the write format, the
+`phases.{name}.status` side effect and the `metrics.gates_passed` increment, so those cannot
+drift between agents.
+
+The writer is **not** a hook. It is argument-driven and must be invoked explicitly, because a
+tool-event hook has no way to know which gate ran or what the verdict was. Every gate-bearing
+workflow ends by calling it via `run_terminal_command`:
+
+```bash
+# Unix
+bash .gemini/scripts/gate-verdict.sh --gate 7 --status fail \
+  --blocking-findings 2 \
+  --reason-code OPERATIONS_NOT_IMPLEMENTED \
+  --reason-detail "createUser not implemented" \
+  --reason-artifact "_praxis-output/reviews/gate-7-STORY-003.md"
+```
+
+```powershell
+# Windows
+powershell -NoProfile -File .gemini/scripts/gate-verdict.ps1 -Gate 7 -Status fail `
+  -BlockingFindings 2 -ReasonCode OPERATIONS_NOT_IMPLEMENTED
+```
+
+**Rule VERDICT-WRITE-1:** an agent never hand-edits `gates.*` in `status.yaml`. It either
+invokes the script, or — if the script's dependency is unavailable (`yq` on Unix,
+`powershell-yaml` on Windows) — it reports the verdict block in its output and states plainly
+that state was **not** persisted. It must not report a gate as recorded when it was not.
+
+Agents still write `phases.{name}.status` and `output` directly per `#status-update-protocol`;
+the script overwrites `phases.{name}.status` when it runs.
 
 ---
 

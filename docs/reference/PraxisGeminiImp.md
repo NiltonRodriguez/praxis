@@ -1,3 +1,6 @@
+%% Reference diagram — Gemini CLI implementation (v1.1).
+%% Superseded in part by docs/design/antigravity-migration.md.
+
 graph TB
     subgraph gemini["🔷 GOOGLE GEMINI CLI (Core Runtime)"]
         gemini_cli["Gemini CLI<br/>Slash commands<br/>Model routing<br/>Plan mode"]
