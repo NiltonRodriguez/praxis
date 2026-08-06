@@ -657,7 +657,81 @@ not technical.
 
 ---
 
+## The acceptance criterion — and the kill criterion
+
+"A real cycle of the observability project" is too weak on its own. A cycle that completes says
+nothing about whether it cost twice what a lighter tool would have. The MVP is accepted or
+rejected against a **comparative benchmark**, using the methodology that produced the finding
+behind [`design/interaction-model.md`](design/interaction-model.md).
+
+Same task. PRAXIS against a lightweight spec-driven baseline. Four dimensions:
+
+| Dimension | Measured how |
+|---|---|
+| **Cost** | Tokens and USD, from the telemetry. Both runs |
+| **Time** | Wall clock, from the trace |
+| **Quality** | 4R + architecture, scored by a reviewer that built neither output |
+| **Survivability** | Below |
+
+### Survivability — the fifth dimension, and the one that is new
+
+*Production-ready* was removed from this framework as a claim, deliberately, and it does not come
+back as one. It returns as a **question asked of the output**: would this survive production and
+the change that follows it, or is it correct and fragile?
+
+Quality scores the artifact at a moment. Survivability asks about time, and its sub-questions are
+the ones a code review does not see:
+
+| Question | Evidence |
+|---|---|
+| Can you tell what it is doing when it misbehaves? | Logs, metrics and traces at the boundaries — not the framework's telemetry, the product's |
+| Can a different person change it in six months? | Cognitive complexity, duplication, and **mutation score** — a suite that does not kill mutants cannot protect a change |
+| Does it degrade or does it fall over? | Timeouts, retries, resource release, error mapping |
+| What is its dependency posture? | Vulnerable and unmaintained dependencies |
+| Can a bad release be undone? | Rollback, migration reversibility, idempotency |
+
+Scored on both outputs by the same rubric. **Neither framework grades itself.**
+
+### The kill criterion
+
+> If PRAXIS costs more than **1.5×** the baseline and the quality difference is less than
+> **+0.5**, the MVP has failed. Scope is cut — starting with the phases whose artifacts do not
+> pass the test in [`design/interaction-model.md`](design/interaction-model.md) § Artifacts must
+> earn their place — until the ratio inverts.
+
+Survivability does not enter the kill criterion as a threshold, because there is no prior
+distribution to set one against and inventing a number here would be the exact failure this
+refoundation removed. It is reported, and a large gap in PRAXIS's favour is an argument for
+tolerating a worse cost ratio — an argument to be made explicitly, in writing, not assumed.
+
+---
+
+## Decisions
+
+### D-0044 · The MVP is accepted by comparative benchmark, with a kill criterion — accepted · 2026-08-06
+**Context** — a benchmark of a heavyweight spec-driven framework against a lightweight one found
+>2× cost for +0.3 of quality on 4R plus architecture: the heavy framework bought documentation, not
+software quality. PRAXIS has the heavyweight shape. Its differentiators — computed gates,
+determinism, tiering, telemetry — are a hypothesis until measured, and "a real cycle completed" is
+not a measurement.
+**Decision** — the MVP is accepted against the same task run on a lightweight baseline, scored on
+cost, wall-clock, 4R+architecture quality and survivability, by a reviewer that produced neither
+output. If cost exceeds 1.5× for less than +0.5 quality, scope is cut until it does not.
+**Rejected** — (a) accepting on "it runs end to end": that is how the framework being compared
+against passed its own review for however long; (b) benchmarking against nothing and reporting
+absolute numbers: absolute cost is uninterpretable, and the whole question is comparative; (c) a
+survivability threshold: no prior distribution exists, and a number invented here would be exactly
+the unsupported figure this refoundation removed.
+**Consequences** — the project's central claim becomes falsifiable by its own instrumentation, and
+a cut, if it comes, is directed by evidence rather than by taste. Against it: the result depends on
+which baseline and which task are chosen, so both must be fixed and written down **before** the
+MVP is built, or the benchmark becomes a search for a task PRAXIS happens to win.
+
+---
+
 ## Related
+
+- [`design/interaction-model.md`](design/interaction-model.md) — the benchmark that motivated this, and the user-facing surface
 
 - [`roadmap.md`](roadmap.md) — what v2 is and why, in dependency order
 - [`design/harness-adapters.md`](design/harness-adapters.md) — Phase 0 in full

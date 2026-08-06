@@ -76,10 +76,20 @@ with **verification only and no validation** — see [`guardrails.md`](guardrail
 Plus a Mermaid diagram of the route, because the shape of a pipeline is read faster than a
 table.
 
-### 4. Human approval is Gate 0
+### 4. Gate 0 — always recorded, conditionally blocking
 
-The plan is approved before any phase runs. The approval is recorded in the artifact's
-frontmatter, exactly as canvas approval is recorded at Gate 6.
+The plan is written before any phase runs, always, with every decision attributed to whoever made
+it. Whether it **blocks** depends on one thing: at L2, a plan identical to the tier default is
+recorded and the loop continues; a plan that **departs** from it needs a human signature.
+
+Nothing is skipped in silence — the artifact exists either way, and a departure without a
+signature cannot happen. What disappears is signing a form to confirm a default. At L3 and L4 Gate
+0 always blocks, because at those tiers the plan is a decision somebody should be making
+deliberately.
+
+The signature is recorded in the artifact's frontmatter, exactly as canvas approval is at Gate 6.
+See [`interaction-model.md`](interaction-model.md) § Approval is conditional — it refines D-0034,
+which required a signature on every cycle.
 
 ### 5. Routing follows the approved plan
 
