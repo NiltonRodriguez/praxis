@@ -3,6 +3,12 @@
 Where PRAXIS is going, and in what order. Each item links to its design document. Nothing here
 is implemented; the README's status table is the authority on what is.
 
+> **For execution order, read [`mvp.md`](mvp.md).** This document states what v2 is and why.
+> That one states how much of it to build first — the slice of each track that delivers most of
+> its value, the surface consolidation that goes with it, and the full priority ladder from 1%
+> to 100%. It also puts the Antigravity migration first, because Gemini CLI is gone and nothing
+> can be validated until a harness works.
+
 ---
 
 ## The through-line

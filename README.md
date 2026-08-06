@@ -158,9 +158,10 @@ design. See [`docs/green-and-efficiency.md`](docs/green-and-efficiency.md).
 
 ## Where this is going
 
-Five tracks in dependency order: deterministic engine → Antigravity migration → per-cycle
-Plan-Do-Check-Learn → adaptive execution plans → brownfield delta specs. Rationale and sequencing in
-[`docs/roadmap.md`](docs/roadmap.md).
+Five tracks: Antigravity migration → deterministic engine → adaptive execution plans → per-cycle
+Plan-Do-Check-Learn → brownfield delta specs. Rationale in [`docs/roadmap.md`](docs/roadmap.md);
+execution order, the MVP slice of each, and the surface consolidation the migration carries —
+41 commands to 17, 16 agents to 11, gates unchanged — in [`docs/mvp.md`](docs/mvp.md).
 
 ## Documentation
 
@@ -168,11 +169,9 @@ Plan-Do-Check-Learn → adaptive execution plans → brownfield delta specs. Rat
 [Agents and commands](docs/agents-and-commands.md) · [REASONS Canvas](docs/reasons-canvas.md) ·
 [SPDD](docs/spdd.md) · [Governance and security](docs/governance.md) ·
 [Efficiency and sustainability](docs/green-and-efficiency.md) · [Builder system](docs/builders.md) ·
-[Roadmap](docs/roadmap.md) · [Design documents](docs/design/) · [Reference manuals](docs/reference/)
+[Roadmap](docs/roadmap.md) · [MVP plan](docs/mvp.md) · [Design docs](docs/design/) · [Reference](docs/reference/)
 
-## Lineage
-
-PRAXIS is a synthesis, and the borrowings are named rather than absorbed.
+## Lineage — a synthesis, with the borrowings named rather than absorbed
 
 - **[SPDD](https://martinfowler.com/articles/structured-prompt-driven.html)** (Zhang & Xia) — the spine
   of v1.1: the structured prompt as a versioned artifact (the REASONS Canvas), the HA skills as Gate 6
