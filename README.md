@@ -64,7 +64,7 @@ The framework is mid-rebuild. This table is the authority on what runs today.
 | Hooks: secret scan, audit, canvas events, drift | **Works** | `.gemini/scripts/` |
 | State Engine — verdict persistence | **Partially wired** | The writer is argument-driven and was never invoked. Invocation is now contracted in [`helpers.md`](_praxis/helpers.md); reliability needs the engine |
 | Routing determinism | **Partially wired** | A table lookup performed by the model, not by code |
-| Antigravity CLI support | **In migration** | [`docs/design/antigravity-migration.md`](docs/design/antigravity-migration.md) |
+| Antigravity CLI support | **In migration** | [`docs/design/harness-adapters.md`](docs/design/harness-adapters.md) |
 | Deterministic engine (Python) | **Designed, not built** | [`docs/design/deterministic-engine.md`](docs/design/deterministic-engine.md) |
 | Plan-Do-Check-Learn per cycle | **Designed, not built** | [`docs/design/pdcl-loop.md`](docs/design/pdcl-loop.md) |
 | Cost / token / retry ledger | **Designed, not built** | Prerequisite for any efficiency claim — [`docs/design/deterministic-engine.md`](docs/design/deterministic-engine.md) |

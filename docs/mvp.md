@@ -660,7 +660,7 @@ not technical.
 ## Related
 
 - [`roadmap.md`](roadmap.md) — what v2 is and why, in dependency order
-- [`design/antigravity-migration.md`](design/antigravity-migration.md) — Phase 0 in full
+- [`design/harness-adapters.md`](design/harness-adapters.md) — Phase 0 in full
 - [`design/deterministic-engine.md`](design/deterministic-engine.md) — Phase 1 in full
 - [`design/adaptive-plan.md`](design/adaptive-plan.md) — Phase 2 in full
 - [`design/pdcl-loop.md`](design/pdcl-loop.md) — Phase 3 in full

@@ -132,7 +132,7 @@ exceeds roughly 1,200 lines.
 
 This is file-based retrieval without retrieval infrastructure — it keeps the framework
 tool-independent, which is also what makes the harness adapters in
-[`design/antigravity-migration.md`](design/antigravity-migration.md) possible.
+[`design/harness-adapters.md`](design/harness-adapters.md) possible.
 
 ---
 
@@ -184,7 +184,7 @@ project-root/
 
 The target structure separates these further, so that harness directories contain translation
 only and never methodology — see
-[`design/antigravity-migration.md`](design/antigravity-migration.md).
+[`design/harness-adapters.md`](design/harness-adapters.md).
 
 ---
 

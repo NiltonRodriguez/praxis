@@ -78,4 +78,4 @@ ties the output to Gemini CLI. In the target structure the workflow is harness-n
 Builder emits one thin invocation wrapper per configured adapter. Any methodology content that
 ends up inside an adapter directory is a defect.
 
-See [`design/antigravity-migration.md`](design/antigravity-migration.md).
+See [`design/harness-adapters.md`](design/harness-adapters.md).

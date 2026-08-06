@@ -127,4 +127,4 @@ defined as workflows but not automated.
 - Audit hooks log tool invocations with timestamps
 
 **Limitation**: checkpointing is a Gemini CLI feature and does not port to other harnesses.
-Decoupling it is part of the harness-adapter work in `docs/design/antigravity-migration.md`.
+Decoupling it is part of the harness-adapter work in `docs/design/harness-adapters.md`.

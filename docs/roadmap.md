@@ -47,7 +47,7 @@ framework against itself and would have caught every internal defect found in th
 `doctor` lands early on purpose — it is what stops the rest of this programme introducing new
 drift.
 
-### 2 · Antigravity migration — [`design/antigravity-migration.md`](design/antigravity-migration.md)
+### 2 · Antigravity migration — [`design/harness-adapters.md`](design/harness-adapters.md)
 
 Forced by the retirement of Gemini CLI on 2026-06-18, but scoped so it is not a straight port.
 

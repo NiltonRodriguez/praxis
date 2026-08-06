@@ -1,5 +1,5 @@
 %% Reference diagram — Gemini CLI implementation (v1.1).
-%% Superseded in part by docs/design/antigravity-migration.md.
+%% Superseded in part by docs/design/harness-adapters.md.
 
 graph TB
     subgraph gemini["🔷 GOOGLE GEMINI CLI (Core Runtime)"]

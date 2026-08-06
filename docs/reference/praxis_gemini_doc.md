@@ -2,7 +2,7 @@
 > Retained in full for completeness. Google retired Gemini CLI for free/Pro/Ultra tiers on
 > 2026-06-18; the parts of this document that describe TOML commands, `GEMINI.md` context
 > loading and `.gemini/settings.json` hooks are superseded by
-> [`../design/antigravity-migration.md`](../design/antigravity-migration.md).
+> [`../design/harness-adapters.md`](../design/harness-adapters.md).
 >
 > This document has **not** been rewritten. Self-assigned alignment scores were removed from it,
 > but statements elsewhere in the text may still overstate what is wired up. Where it disagrees

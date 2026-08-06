@@ -137,7 +137,7 @@ Each is a TOML file with a `description` and a `prompt` heredoc containing an ex
 
 **These do not survive the harness migration.** Antigravity CLI has no TOML command format —
 commands become Markdown skills with YAML frontmatter. The conversion is mechanical and is
-specified in [`design/antigravity-migration.md`](design/antigravity-migration.md).
+specified in [`design/harness-adapters.md`](design/harness-adapters.md).
 
 ---
 

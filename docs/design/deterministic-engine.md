@@ -146,7 +146,7 @@ not scale and does not repeat. Checks:
 3. Referenced template, workflow and agent paths exist
 4. Every declared reason code has a producer
 5. Relative links in `README.md` and `docs/` resolve
-6. Adapters contain no methodology (see [`antigravity-migration.md`](antigravity-migration.md))
+6. Adapters contain no methodology (see [`harness-adapters.md`](harness-adapters.md))
 7. Every `Works` row in the README status table names a verifiable file; every
    `Designed, not built` row links a document that exists
 
@@ -210,5 +210,5 @@ migration: `doctor` is what stops the migration itself introducing new drift.
 
 - [`pdcl-loop.md`](pdcl-loop.md) — the ledger's consumer
 - [`adaptive-plan.md`](adaptive-plan.md) — `plan` as the seed of a negotiated proposal
-- [`antigravity-migration.md`](antigravity-migration.md) — why the engine must be harness-neutral
+- [`harness-adapters.md`](harness-adapters.md) — why the engine must be harness-neutral
 - [`../green-and-efficiency.md`](../green-and-efficiency.md) — determinism as an efficiency mechanism
