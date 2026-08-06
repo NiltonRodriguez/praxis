@@ -68,10 +68,12 @@ trace = one cycle (a story, or a quick task)          ← FRAMEWORK LEVEL
  │       │                                         cyclomatic_max, cognitive_max, duplication_pct
  │       └─ span guardrail.batch            attrs: lines, limit
  ├─ span phase.test
- │   ├─ span gate.8                    attrs: coverage_lines, coverage_branches
+ │   ├─ span gate.8a                   attrs: coverage_lines, coverage_branches
  │   ├─ span guardrail.mutation        attrs: score, threshold, delta_vs_baseline, killed, survived
  │   ├─ span guardrail.acceptance      attrs: scenarios_total, scenarios_failing
- │   └─ span guardrail.property_based  attrs: properties, falsifying_examples
+ │   ├─ span guardrail.property_based  attrs: properties, falsifying_examples
+ │   └─ span gate.8b                   attrs: praxis.exploratory.charter_id, .minutes,
+ │                                            .findings, .findings_routed_to_canvas
  └─ span phase.review
      └─ span gate.9       attrs: findings_critical, findings_high, findings_by_pillar,
                                  praxis.review_intensity, refuted_findings
@@ -193,6 +195,9 @@ Claims that are currently asserted become checkable, which is the point:
 - Whether SPDD's "patching costs several times more than regenerating" holds. It is the
   justification for the framework's highest-leverage rule (SYNC-1) and has never been verified.
 - Whether `skipped_env` guardrails correlate with later gate failures.
+- Whether the canvas process is improving — exploratory findings per cycle should trend down if
+  canvas §R is getting better, and a flat line says it is not.
+- Whether a model tier downgrade paid for itself, or just moved the cost into gate attempts.
 - Whether adaptive tiering saves work or just skips it — phases skipped against rework.
 
 Until then, none of these are published as numbers. That constraint is

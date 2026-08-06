@@ -1,7 +1,8 @@
 # Design — Guardrails, the Deterministic Floor
 
-**Status: designed, not built.** What tools can compute and enforce without a model: three test
-layers, a per-project toolchain profile, computed maintainability, and tamper resistance.
+**Status: designed, not built.** What can be enforced without a model's opinion: four test layers,
+a per-project toolchain profile, computed maintainability, and tamper resistance. Three of the four
+layers are automated; the fourth is the human, and it is the only validation the framework has.
 
 This is the floor. What a reviewer does *on top of* the floor — and only what the floor cannot
 reach — is [`review-rubric.md`](review-rubric.md). Neither half works alone: a floor without a
@@ -58,16 +59,21 @@ grep -riE "cognitive complexity"                                          → 0 
 
 ---
 
-## Three test layers
+## Four test layers
 
 The answer to "the developer who writes their own tests has an incentive to soften them" is not to
-trust them harder. It is to make the other two layers structurally out of reach.
+trust them harder. It is to make the other layers structurally out of reach.
 
 | Layer | Written by | Derived from | Frozen | Can the developer touch it? |
 |---|---|---|---|---|
 | **1 · Unit / TDD** | developer, red-green-refactor | their own design | never — evolves with the code | **Yes.** It is theirs |
 | **2 · Adversarial** | test-engineer | canvas §O and §Safeguards, property-based, mutation analysis over layer 1 | Phase 8 | **No** — write scoping |
 | **3 · Acceptance** | **nobody: it is compiled** from canvas §R | human-approved Given-When-Then | **at Gate 6, before code exists** | **No** — immutable |
+| **4 · Exploratory** | **the human**, in a chartered session | *nothing* — that is the point | n/a: a session, not a suite | n/a: there is no file |
+
+Layers 1–3 are **verification**: they establish that the code does what the canvas said. Layer 4 is
+**validation**: it establishes whether the canvas said the right thing. The distinction is ISTQB's
+and it is not academic here — see § Layer 4 below.
 
 Layer 1 stays mutable on purpose. A TDD test that cannot change with the design is not a TDD test;
 freezing it would produce refactor-hostile tests, which is a worse defect than the bias it guards
@@ -95,6 +101,59 @@ Today `gherkin-scenarios.md` has a *model* write the acceptance scenarios in Pha
 after the human approved the criteria — the same loop that writes the code also phrases the
 standard it is judged by. Compiling at Gate 6 is not a scheduling optimisation; it corrects an
 inversion of authority.
+
+## Layer 4 — the only validation in the framework
+
+Layer 3 is compiled from canvas §R. That is what makes it untamperable, and it is also its
+ceiling: **a suite derived from the specification cannot detect that the specification was wrong.**
+It is tautologically satisfiable. With layers 1–3 green, an incomplete canvas yields an incomplete
+product that is perfectly conformant.
+
+Every automated layer answers *"are we building it right?"*. Nothing in the framework answered
+*"are we building the right thing?"* — and in agentic development that gap is where the risk
+concentrates, because the agent implements exactly what the canvas said and nothing else. Layer 4
+is the only input to the system that does not descend from the canvas.
+
+**Ordering is the guardrail.** The human session starts only when layers 1–3 are green. Human
+attention is the scarcest and least replaceable resource in the loop; spending it on a red suite
+means a person finding defects a gate would have found for free. Expressed as a gate dependency
+rather than a new gate:
+
+| | Gate 8a — computed | Gate 8b — human |
+|---|---|---|
+| **Condition** | Suite green, coverage, mutation score, acceptance scenarios, property-based presence | Chartered exploratory session completed, findings recorded |
+| **Blocks** | 8b | Phase 9 |
+| **Verdict by** | `engine verdict --gate 8a` | The human, recorded by `engine verdict --gate 8b` |
+
+Two conditions keep this from decaying into a rubber stamp:
+
+1. **A charter, not a browse.** The session declares up front what it is probing — session-based
+   test management, in ISTQB terms. Without one, "I tried it" is unfalsifiable and the gate becomes
+   a signature.
+2. **A recorded output.** What was explored, what was found, how long it took. It goes to the
+   ledger, so a session that finds nothing is *data* rather than an absence.
+
+**The timebox is declared in the project profile, not prescribed by the framework.** Any number
+this document invented would be exactly the kind of unsupported figure the refoundation removed.
+What the framework does provide is the profile field and the telemetry to calibrate it.
+
+### Exploratory findings are canvas defects by default
+
+This is the part that makes layer 4 pay for itself twice. A defect found in exploration is, by
+construction, behaviour that canvas §R did not specify — otherwise layer 3 would have caught it.
+So the default route is **SYNC-1: canvas first, then code.** Fix §R, re-approve at Gate 6,
+recompile layer 3, and the scenario that a human found once becomes a test that runs forever.
+
+That also produces a metric the framework did not have: **exploratory findings per cycle measures
+the quality of the canvas process itself.** A canvas process that works converges toward
+exploration finding little. One that does not keeps generating findings, and the number says so
+without anyone having to form an opinion. It is the sibling of the canvas-churn report already
+owned by the Process Analyst in Phase 10.
+
+Recorded as `praxis.exploratory.findings`, `praxis.exploratory.minutes` and
+`praxis.exploratory.charter_id` — see [`observability.md`](observability.md).
+
+---
 
 ## Anti-tampering, in four mechanisms
 
@@ -205,6 +264,8 @@ The review-side codes are in [`review-rubric.md`](review-rubric.md).
 | `GHERKIN_SCENARIO_FAILING` | 8 | A compiled acceptance scenario does not pass |
 | `PROPERTY_TEST_MISSING` | 8 | A module below `min_properties_per_module` |
 | `ACCEPTANCE_DRIFT` | 6, 7, 8 | `.feature` modified with no paired canvas §R change |
+| `EXPLORATORY_SESSION_MISSING` | 8b | Layers 1–3 green, no chartered session recorded |
+| `EXPLORATORY_FINDING_UNRESOLVED` | 8b | A session finding with no §R update and no explicit dismissal |
 | `TEST_SCOPE_VIOLATION` | 7 | An agent attempted a write outside its layer. Denied by the harness, recorded here |
 | `FORMAT_VIOLATIONS` | 7 | Formatter reports pending changes |
 | `LINT_ERRORS` | 7 | Errors above `guardrails.linting.errors` |
@@ -294,6 +355,26 @@ happened, and a check that runs after the damage is a report, not a guardrail.
 **Consequences** — the guarantee is real rather than declared, and it is the cleanest demonstration
 of what an adapter does. Against it: the guarantee is now harness-dependent, so any third harness
 must reproduce it or lose the property — and that must be stated, not assumed.
+
+### D-0027 · A fourth layer: chartered human exploration, gated on a green suite — accepted · 2026-08-06
+**Context** — layers 1–3 are all verification, and layer 3 is compiled from canvas §R, so it cannot
+detect that §R was wrong. With everything green, an incomplete canvas produces a conformant,
+incomplete product. The framework had no validation step and no independent source of information
+about correctness.
+**Decision** — layer 4 is a chartered, timeboxed human exploratory session, gated on layers 1–3
+being green (8a blocks 8b). It requires a declared charter and a recorded output. Findings route
+through SYNC-1 as canvas defects by default, so each one becomes a permanent layer-3 scenario. The
+timebox lives in the project profile; the framework prescribes no number.
+**Rejected** — (a) human review of the Gherkin at Gate 6 as the only human validation: that reviews
+the specification against itself, which is the tautology being escaped; (b) free-form "try the
+feature" with no charter and no record: unfalsifiable, and it degrades into a signature; (c)
+delegating exploration to a model: a model derives its expectations from the same canvas, so it
+brings no independent information.
+**Consequences** — the framework gains its only validation step, human attention is spent only on
+green builds, and exploratory findings per cycle becomes a measure of canvas-process quality.
+Against it: it adds a human gate to every cycle, which is real friction and a real bottleneck; the
+gate can be skipped by tier, and if it habitually is, the framework is back to pure verification —
+visible only in aggregate, which is why the session is recorded even when it finds nothing.
 
 ---
 

@@ -74,8 +74,18 @@ Three rules keep it that way:
   `/status`. It never guesses.
 - **DISPATCH-1** — agents never invoke other agents. If a workflow needs another agent's
   output, it reads the artifact.
+- **DISPATCH-2** — a subagent receives artifacts and returns artifacts. Never conversation
+  history in, never a routing decision out. See
+  [`design/harness-adapters.md`](design/harness-adapters.md).
 - **Builder constraint** — the Builder may add rows to the transition table and reason codes to
   the verdict schema. It may not create an `orchestrator`, `coordinator` or `router` agent.
+
+**"No orchestrator" means no model decides the sequence. It does not mean no delegation.**
+That distinction was invisible while Gemini CLI had no subagents, so an "agent" was a context
+configuration loaded into one accumulating context rather than a process. Both target harnesses
+now support subagents, and judging phases run in isolated ones — deciding *what runs next* stays
+a lookup either way. See [`design/harness-adapters.md`](design/harness-adapters.md) § Execution
+modes.
 
 **What "deterministic" does and does not mean here.** The *decision surface* is constrained to
 a table with an explicit no-reasoning clause. The *lookup itself* is still performed by the

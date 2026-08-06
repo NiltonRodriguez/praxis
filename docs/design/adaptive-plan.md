@@ -56,9 +56,10 @@ Level: 2 (tier default)   ·   Proposed: 2 phases skipped, 1 added against defau
 | Design | skip | skip | No user-facing surface | No changes under `frontend/` |
 | Stories | run | run | — | — |
 | Build | run | run | — | — |
-| Test | run | run | — | — |
+| Test 8a | run | run | — | — |
+| Test 8b — exploratory | skip | **run** | Money movement; the canvas is new and untested by use | `charter-cycle-7.md` |
 | Review | run | run | — | — |
-| Retro | skip | skip | Cycle-level Learn covers this at L2 | `learn/ledger.yaml` |
+| Retro | skip | skip | Cycle-level Learn covers this at L2 | telemetry projection |
 
 ## Extensions
 | Extension | Opted in | Why |
@@ -67,6 +68,10 @@ Level: 2 (tier default)   ·   Proposed: 2 phases skipped, 1 added against defau
 | testing/property-based | yes | Reconciliation arithmetic is invariant-heavy |
 | resiliency/baseline | no | Single-node batch job, no availability requirement |
 ```
+
+Gate 8b appears as its own row because the human exploratory session is skippable by tier and, of
+everything in the plan, it is the skip most worth making visible. Skipping it means the cycle ran
+with **verification only and no validation** — see [`guardrails.md`](guardrails.md) § Layer 4.
 
 Plus a Mermaid diagram of the route, because the shape of a pipeline is read faster than a
 table.
@@ -96,23 +101,49 @@ _praxis/extensions/
   security/baseline/
     security-baseline.md          ← the rules
     security-baseline.opt-in.md   ← the question asked during Plan
-  testing/property-based/
+  security/threat-model/          ← MITRE ATLAS techniques as Phase 4 input
+  testing/property-based/         ← minimum properties per module
+  testing/mutation/               ← mutation score threshold and baseline
+  testing/exploratory/            ← gate 8b charter and timebox
   resiliency/baseline/
   accessibility/wcag-aa/
+  performance/budget/
 ```
 
 Two rules that make this work rather than becoming a way to opt out of everything:
 
-1. **An extension with no opt-in file is always enforced.** The non-negotiable core — no
-   secrets in source, no PII in logs, human approval before code generation — has no opt-in
-   file and cannot be declined.
+1. **An extension with no opt-in file is always enforced.** The non-negotiable core has no opt-in
+   file and cannot be declined: no secrets in source, no PII in logs, human approval before code
+   generation, **dependency scanning, and architecture reasoning during review**. The last two are
+   named explicitly because they are the exception that a reader of this document will otherwise
+   assume is opt-in like everything else — see [`review-rubric.md`](review-rubric.md) § Two things
+   always run.
 2. **Once opted in, an extension is blocking.** Its checks are gate criteria, not advice. The
-   choice happens at the start of the cycle; after that the constraint is real.
+   choice happens at the start of the cycle; after that the constraint is real. An advisory
+   extension is a comment, and the framework already has enough of those.
 
 This maps onto machinery that already exists: `green_enforcement`, `refactoring_mode` and
 `observability_enforcement` in `config.yaml` are already per-project enforcement switches. The
 change is moving them from a config file nobody revisits to a decision made per cycle, recorded
 with a reason.
+
+### Extensions and the toolchain profile answer different questions
+
+`toolchain-profile.yaml` from [`guardrails.md`](guardrails.md) and the extensions here overlap by
+name — `testing/property-based` appears in both — and it is worth being precise about why that is
+not a duplication:
+
+| | Answers | Lifetime | Set at |
+|---|---|---|---|
+| **Toolchain profile** | *Can we?* Which tool, which threshold, is it installed | Per project, stable | `/project:setup` |
+| **Extension opt-in** | *Should we, here?* Does this cycle's work warrant it | Per cycle, justified | Gate 0 |
+
+Tool availability does not change per story; applicability does. Two lifetimes, two artifacts.
+
+**The constraint that keeps them honest:** an extension cannot be opted into when its profile entry
+is `skipped_env`. Choosing property-based testing on a project where the library is not installed
+is a plan that cannot execute, and `engine plan` rejects it at Gate 0 rather than letting it fail
+at Gate 8. The reverse is fine and common — a tool installed and available, not needed this cycle.
 
 ---
 
@@ -172,8 +203,8 @@ phases with "not needed" in every row, rubber-stamped. Three mitigations, none o
 - Departures from the tier default require evidence — a file path or an artifact reference —
   not just prose. `doctor` can check that the evidence field is non-empty and that referenced
   paths exist.
-- The plan is a versioned artifact, so a pattern of over-skipping is visible in the ledger
-  rather than invisible in habit.
+- The plan is a versioned artifact and `phases_skipped` is a span attribute, so a pattern of
+  over-skipping is a query rather than a habit nobody notices.
 - Cycles whose skipped phases correlate with later gate failures surface in the Learn step —
   which is the loop doing exactly what it exists for.
 
@@ -182,9 +213,62 @@ can honestly offer.
 
 ---
 
+## Decisions
+
+### D-0034 · An approved execution plan replaces fixed tier skipping — accepted · 2026-08-06
+**Context** — `phase_skip_rules` decides rigour by table. It cannot distinguish an L2 project in a
+familiar domain from an L2 project in one nobody has worked in, and a skip driven by a table leaves
+no trace. Fixed rigour fails in both directions: applied where unneeded it is ceremony teams route
+around; skipped where it was needed nobody notices.
+**Decision** — `engine plan` computes the tier default as a *seed*; the agent proposes per-phase
+departures with stated evidence; the plan is written to `execution-plan.md` and approved by a human
+at **Gate 0** before anything runs. `engine route` then follows the approved plan.
+**Rejected** — (a) keeping fixed tier rules and tuning the tiers: it makes the table more accurate
+without making any individual decision visible; (b) letting the agent skip phases at will without
+an approved artifact: that is the same silence with less predictability.
+**Consequences** — work can be skipped but not skipped silently, and over-skipping becomes
+detectable in telemetry. Against it: every cycle gains a human approval before it starts, which is
+friction on exactly the small tasks that least tolerate it — mitigated only by the plan being
+mostly pre-filled, never by making Gate 0 optional.
+
+### D-0035 · The profile answers "can we"; the extension answers "should we, here" — accepted · 2026-08-06
+**Context** — `toolchain-profile.yaml` and `_praxis/extensions/` overlap by name. Two artifacts
+appearing to govern one concept is the defect class the refoundation spent its time removing.
+**Decision** — they answer different questions with different lifetimes. The profile is per project
+and declares tool and threshold; the extension is per cycle and declares applicability with a
+justification. An extension cannot be opted into when its profile entry is `skipped_env`, and
+`engine plan` rejects that combination at Gate 0.
+**Rejected** — merging them into one file: it forces a per-project concern (is the tool installed)
+and a per-cycle concern (does this story need it) into one lifetime, so either tool configuration
+gets re-decided every cycle or applicability gets frozen at setup.
+**Consequences** — the two questions stay separable and the impossible combination is caught before
+the cycle starts rather than at Gate 8. Against it: two files a reader must understand together,
+which is why the distinction is stated in both documents rather than in one.
+
+### D-0036 · An opted-in extension is blocking; the always-on core has no opt-in file — accepted · 2026-08-06
+**Context** — uniform governance is how governance gets ignored: every project receiving the full
+four-domain security review regardless of what it touches trains teams to skim. But per-cycle
+choice, done badly, becomes a way to decline everything.
+**Decision** — an extension with no opt-in file is always enforced and cannot be declined: no
+secrets in source, no PII in logs, human approval before code generation, dependency scanning, and
+architecture reasoning. Anything with an opt-in file is chosen per cycle, and once chosen its
+checks are gate criteria rather than advice.
+**Rejected** — (a) advisory extensions that report without blocking: an advisory check is a comment,
+and the framework already has enough text nothing enforces; (b) making dependency scanning and
+architecture opt-in for consistency with the rest: both fail silently until they are structural,
+and both are cheap at any tier.
+**Consequences** — rigour concentrates where it was chosen, and the floor cannot be argued away.
+Against it: the framework now has a category of thing that looks configurable and is not, so the
+always-on list must be named wherever opt-in is described or it reads as an inconsistency.
+
+---
+
 ## Related
 
 - [`deterministic-engine.md`](deterministic-engine.md) — `engine plan` and `engine route`
+- [`guardrails.md`](guardrails.md) — the toolchain profile these extensions sit beside
+- [`review-rubric.md`](review-rubric.md) — the two checks that are never opt-in
 - [`pdcl-loop.md`](pdcl-loop.md) — the Plan step this specifies
 - [`../phases.md`](../phases.md) — the tier system being softened
 - [`../governance.md`](../governance.md) — the governance layer becoming opt-in
+- [`../decisions.md`](../decisions.md) — global decision index

@@ -172,6 +172,10 @@ When the Engine selects `(next_command, agent, approval_mode)`:
 
 **Rule DISPATCH-1:** Agents do not call other agents. If a workflow needs another agent's output, it reads the artifact from the artifact chain, not by invocation.
 
+**Rule DISPATCH-2:** A subagent receives artifacts and returns artifacts. It never receives conversation history, and never returns a routing decision. The execution mode — `inline` or `delegated` — is a column of the transition table, not a choice the model makes.
+
+DISPATCH-1 forbids agents *negotiating* with each other; DISPATCH-2 governs how the Engine *delegates* to one. Producing phases run inline because production accumulates state. Judging and verifying phases run delegated, in a clean context, because a judge that inherited the producer's reasoning inherited its conclusions too. See `docs/design/harness-adapters.md` § Execution modes.
+
 ---
 
 ## 7. HITL Gate Anchors

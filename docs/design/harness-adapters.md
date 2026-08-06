@@ -172,20 +172,116 @@ enforce.
 
 ---
 
-## Subagents
+## Execution modes
 
-Both harnesses support subagents. This is genuine new capability and deserves a caution.
+Both harnesses support subagents. Gemini CLI did not, which is why an "agent" in PRAXIS is
+currently **a context configuration rather than a process**: `orchestration-rules.md` §6 has the
+command load an agent definition into the main context. Every phase therefore runs in one
+accumulating context, and the artifact chain — each phase reads only its predecessor's output —
+controls the *inputs* without controlling that accumulation.
 
-The natural temptation is to give each agent a subagent and let them collaborate. **That would
-reintroduce exactly the failure mode v1.1 removed.** Rule DISPATCH-1 exists because agents invoking
-agents produces emergent routing nobody controls; the fact that both harnesses now make it easy
-does not make it correct.
+The temptation is to give each agent a subagent and let them collaborate. **That would reintroduce
+exactly the failure mode v1.1 removed.** Rule DISPATCH-1 exists because agents invoking agents
+produces emergent routing nobody controls; both harnesses making it easy does not make it correct.
 
-Where subagents are legitimate: parallelising work already independent under the current design.
-The three Phase 9 reviewers read the same inputs, write to separate files and do not depend on one
-another. Running them concurrently is a latency win with no routing implication.
+What v1.1 rejected was **a model deciding the sequence**. It did not reject delegation, which was
+never available. The distinction matters because the two costs are different: peer agents that must
+*agree* pay a negotiation cost, while a subagent that receives a closed task and returns an
+artifact negotiates with nobody. DISPATCH-1 — read the artifact, do not invoke the agent — is the
+anti-negotiation rule, written before the mechanism that makes it cheap existed.
 
-Where they are not: anything that lets one agent decide what another does next.
+| Mode | When | Who runs it |
+|---|---|---|
+| **inline** | The phase produces, accumulates state, has wide inputs, or has a human in the loop | Main context, agent definition loaded — today's behaviour |
+| **delegated** | The phase judges or verifies: closed inputs, deep independent work, returns an artifact | Subagent, clean context. `parallel: true` when several are independent |
+
+**Delegate judgement; inline the making.** A phase that produces runs in the main context because
+production accumulates state — splitting one story across negotiating agents is the failure mode
+above. A phase that judges runs isolated, because judgement must not inherit the producer's
+reasoning.
+
+That second half is a **correctness** requirement, not a performance one. A test-engineer that
+shared the context in which the developer reasoned *"this edge case cannot happen, the input is
+always validated"* is already compromised — even with no write access (D-0010) and a different
+model (D-0014). It inherited the conclusion without the scrutiny. Context isolation is the third
+independent leg the three-layer test architecture in [`guardrails.md`](guardrails.md) rests on.
+
+**Rule DISPATCH-2:** a subagent receives artifacts and returns artifacts. It never receives
+conversation history, and never returns a routing decision. The execution mode is set by
+`transitions.yaml`, not chosen by the model.
+
+**The heuristic, when a new phase appears:** delegate when inputs are narrow and the work is deep;
+do not delegate when inputs are wide and the work is shallow. A subagent re-reads its inputs, so
+delegating a wide-input task pays twice for the same context. This is a green question as much as
+an architectural one, and the telemetry in [`observability.md`](observability.md) measures it
+directly.
+
+**The honest cost:** `delegated` duplicates input tokens the main context already paid. The bet is
+that an uncontaminated judgement is worth more than the re-read. If telemetry refutes it, the fix
+is to narrow the subagent's input set — not to return to inline, which would give the bias back.
+
+---
+
+## Model tiers
+
+Tiering by task class is standard practice. The question is what decides the class, and for this
+framework there is a principled answer rather than a preference:
+
+> **The tier a task needs is inversely proportional to the strength of the check that follows it,
+> and proportional to the cost of a retry.**
+
+A strong automated gate downstream makes a cheaper model safe: a worse output is caught and the
+loop retries for the price of one retry. Where the only check is a human, or where there is no
+check at all because the task *is* the check, a miss is silent and the retry is expensive.
+
+This means the deterministic floor pays twice. It does not only catch defects — **it licenses
+cheaper models upstream of itself.** Which is also why the framework's cheapest worker is not a
+small model at all: `engine` already absorbed the lookups, comparisons, counts and schema
+validation, and it costs zero tokens.
+
+| Tier | The task's property | Not the name |
+|---|---|---|
+| **heavy** | A wrong answer is structural, silent, or checked only by a human | Deep reasoning, key decisions |
+| **executor** | The output is immediately checked by the deterministic floor | Production under a gate |
+| **light** | The answer is closed and a failure is obvious | Search, extraction, presence checks |
+
+### Assignment
+
+| Work | Check that follows it | Tier |
+|---|---|---|
+| Discover · Plan · Architect · Design · Canvas §R | Human at the gate. Errors propagate to everything downstream | **heavy** |
+| Build — code | Gate 7: compile, lint, types, complexity, full suite. Automated, cheap retry | **executor** |
+| Test authoring — layer 2 | Gate 8 + mutation score. Automated | **executor** |
+| Acceptance — layer 3 | *No model at all* | **engine** |
+| Review — ① Architecture, ② Risk, threat modelling | **Nothing. The review is the check** | **heavy** |
+| Review — ✳ Consistency, ③ readability nits | Largely tool-checkable | **executor** |
+| Exploration, locating code, extraction | Closed answer, obvious failure | **light** |
+| Retro aggregation | Reads a structured ledger; the engine does the arithmetic | **light** |
+| Routing | — | **engine, no model** |
+
+Two consequences worth naming. The reviewer sits at **heavy** because the review is the last line,
+not because it is delegated — and since the author sits at **executor**, D-0014's "reviewer differs
+from author" is satisfied by construction rather than by configuration. And exploration sits at
+**light**: running a search at frontier tier is paying reasoning prices for retrieval.
+
+### Tier → model is profile, not framework
+
+The framework declares tiers. The harness profile maps them to concrete models, the same pattern as
+the per-language toolchain matrix in [`guardrails.md`](guardrails.md): the framework ships a
+reference table, the profile is what binds. Model names age in months; a tier does not.
+
+Reference mapping, **as of 2026-08** — a suggestion, and dated so its staleness is visible:
+
+| Tier | Anthropic | OpenAI | Google |
+|---|---|---|---|
+| heavy | Opus 5 | GPT-5.6 Sol | Gemini 3.1 Pro |
+| executor | Sonnet 5 | GPT-5.6 Terra | Gemini 3.5 / 3.6 Flash |
+| light | Haiku 4.5 | GPT-5.6 Luna | Gemini Flash-lite |
+
+`praxis.model_tier` goes on every LLM span, so "attempts per gate by tier" is a query. **The first
+experiment is concrete:** run Build at executor tier and watch Gate 7 attempts. If the extra
+retries cost more than the tier saved, the downgrade was a loss and the data says so. No tier
+assignment is published as a saving before that is measured.
 
 ---
 
@@ -267,6 +363,47 @@ written while the first is fresh.
 **Consequences** — portability becomes a tested property, and write scoping is demonstrated on two
 different mechanisms. Against it: every surface change now costs two edits, and the MVP carries a
 second adapter's maintenance from day one.
+
+### D-0025 · Judgement is delegated to isolated subagents; production stays inline — accepted · 2026-08-06
+**Context** — v1.1 removed the orchestrator agent because a model asked to dispatch models
+hallucinates routing. Gemini CLI had no subagents, so "agent" became a context configuration and
+every phase ran in one accumulating context. Both harnesses now have subagents, and two recent
+lessons pull in apparently opposite directions: multiple agents are a token bottleneck, and clean
+isolated context evaluates more reliably than a saturated one.
+**Decision** — the two lessons measure different costs. Peer agents that must *agree* pay
+negotiation; a subagent that receives a closed task and returns an artifact does not. Producing
+phases run inline; judging and verifying phases run delegated in a clean context. The mode is data
+in `transitions.yaml`, not a model decision. Rule DISPATCH-2 forbids passing conversation history
+into a subagent or accepting a routing decision out of one.
+**Rejected** — (a) keeping everything inline: the judge inherits the producer's reasoning, which
+defeats D-0010 and D-0014 even when both hold; (b) a subagent per agent that collaborates: that is
+the orchestrator antipattern with new packaging; (c) a main agent that *reasons* about which
+subagent runs next, rather than dispatching what `engine route` computed.
+**Consequences** — context isolation becomes the third independent leg of the three-layer test
+architecture, and Phase 9's three reviewers parallelise for free. Against it: a delegated subagent
+re-reads inputs the main context already paid for, so isolation costs duplicated tokens; if
+telemetry shows the trade is bad, the fix is narrowing the subagent's inputs, never returning to
+inline.
+
+### D-0026 · Model tier is set by the strength of the downstream check — accepted · 2026-08-06
+**Context** — tiering by task class is standard, but "which class" is usually decided by taste. An
+early framing here — delegated work gets the heavier model because delegated work is judgement —
+was wrong on two counts: it used delegation status as the axis, and it collapsed light verification
+(search, extraction) together with deep judgement (architectural review).
+**Decision** — tier is inversely proportional to the strength of the check that follows the task
+and proportional to the cost of a retry. Strong automated gate → executor tier is safe. Human-only
+check, or the task *is* the check → heavy. Closed answer with obvious failure → light. The
+framework declares tiers; the harness profile maps tier to model, with a dated reference table.
+`praxis.model_tier` is recorded on every LLM span.
+**Rejected** — (a) frontier model everywhere: pays reasoning prices for retrieval and for work a
+gate would catch anyway; (b) light models for all delegated work: it puts the cheapest model on the
+review, which is the one task with no check after it; (c) naming concrete models in the framework:
+they age in months, a tier does not.
+**Consequences** — the deterministic floor pays twice, catching defects *and* licensing cheaper
+models above itself, and D-0014 is satisfied by construction since the author sits at executor and
+the reviewer at heavy. Against it: tier assignments are currently reasoned, not measured, and a
+wrong one shows up as extra gate attempts rather than as a visible error — which is why no saving
+is published before the Gate 7 experiment runs.
 
 ---
 

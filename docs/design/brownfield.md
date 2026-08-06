@@ -182,11 +182,69 @@ change starts from what the change touches, not from a tier default.
 
 ## Sequencing
 
-Last of the four design tracks. It depends on the engine for the fold and on the adaptive plan
-for the entry point, and it is the largest change to existing artifacts. There is also a
-sequencing argument on its own merits: `specs/` is far more useful once the Learn ledger exists,
-because "which capabilities generate the most rework" is a question worth asking of a system,
-and it needs both.
+Last of the design tracks, and **entirely outside the MVP**. It depends on the engine for the
+fold and on the adaptive plan for the entry point, and it is the largest change to existing
+artifacts. There is also a sequencing argument on its own merits: `specs/` is far more useful once
+per-cycle telemetry exists, because "which capabilities generate the most rework" is a question
+worth asking of a system, and it needs both.
+
+The bootstrap step is gated on something further out still — see D-0038.
+
+---
+
+## Decisions
+
+### D-0037 · Adopt OpenSpec's delta-spec model; `specs/` becomes persistent truth — accepted · 2026-08-06
+**Context** — every PRAXIS artifact describes what is being built and none describes what is
+already there, so a canvas for a change to a running system either restates the surrounding system
+or loses the context that made the change safe. Most software work is brownfield; this is the
+largest scope gap in the framework. Earlier documentation listed OpenSpec as an influence when a
+repository search found zero references to it — the influence is now being added deliberately and
+named accurately.
+**Decision** — separate `_praxis-output/specs/` (current behaviour, by capability) from
+`_praxis-output/changes/` (in flight). The REASONS Canvas is reframed as a **delta against
+`specs/`**, and `engine specs-fold` merges it at cycle close — a structured merge of structured
+sections, no model.
+**Rejected** — (a) restating the full system in every canvas: it grows with the system and nobody
+reads it twice; (b) a hand-maintained architecture document: it is the artifact that always goes
+stale first, because nothing forces it to change when the code does.
+**Consequences** — §Safeguards can carry existing invariants that must not break, which is the
+first anti-regression mechanism in the framework that does not reduce to "run the suite and hope
+it covered that". Against it: the canvas stops being self-contained, so reading one requires
+reading its baseline, and `specs-fold` becomes a piece of infrastructure whose correctness the
+whole record depends on.
+
+### D-0038 · Brownfield is deferred past the MVP; its bootstrap waits for Code Memory — accepted · 2026-08-06
+**Context** — brownfield is the largest gap and it is tempting to treat that as a reason to build
+it first. But generating a useful `specs/` from an existing repository needs structural
+understanding of code — symbols, call graphs, module boundaries — which is a separate project
+(tree-sitter plus a graph store) and not something to improvise inside this one.
+**Decision** — the whole track sits after the MVP validation milestone, and the bootstrap step
+(step 38 on the ladder) waits for Code Memory specifically. The MVP is greenfield and small-change
+work, which is what the validation project actually is.
+**Rejected** — (a) building brownfield inside the MVP because it is the biggest gap: biggest is not
+the same as first, and it depends on the engine, the plan and the telemetry that the MVP builds;
+(b) shipping a naive bootstrap based on file listing and regex: it would produce a `specs/` that
+looks authoritative and is not, which is worse than none.
+**Consequences** — the MVP stays achievable and the largest track starts with its hardest
+dependency solved. Against it: the framework remains greenfield-shaped for the whole MVP, which is
+the honest limitation to state in the README rather than a gap to imply is closing.
+
+### D-0039 · Inferred specs are labelled unverified, never presented as known — accepted · 2026-08-06
+**Context** — adopting `specs/` on a real codebase requires a `specs/` that does not exist, and
+writing one by hand for a large system will not happen. Whatever is generated will be partly wrong.
+**Decision** — `/project:setup` generates a partial `specs/` from what can be read and marks every
+inferred behaviour **unverified**, with what it was inferred from and how much of it has covering
+tests. A capability upgrades to verified when a human confirms it or when a cycle touches it and
+the human approves the delta.
+**Rejected** — (a) requiring a complete human-written `specs/` before the framework can be used on
+an existing repository: that is an adoption barrier no team will clear; (b) presenting inferred
+behaviour as established: it is the same overclaiming this refoundation removed, applied to the
+artifact the whole track depends on.
+**Consequences** — `specs/` becomes accurate exactly where work is happening, which is where
+accuracy matters, and stays honestly labelled everywhere else. Against it: a mostly-unverified
+`specs/` is of limited use for its main purpose — declaring invariants that must not break — so the
+value of this track ramps up slowly rather than arriving with adoption.
 
 ---
 
@@ -194,5 +252,7 @@ and it needs both.
 
 - [`deterministic-engine.md`](deterministic-engine.md) — `specs-fold`
 - [`adaptive-plan.md`](adaptive-plan.md) — brownfield entry into the pipeline
+- [`pdcl-loop.md`](pdcl-loop.md) — "which capabilities generate the most rework"
 - [`../reasons-canvas.md`](../reasons-canvas.md) — the artifact being reframed
+- [`../decisions.md`](../decisions.md) — global decision index
 - [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) — the source
