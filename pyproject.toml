@@ -1,0 +1,145 @@
+# Python standards for the PRAXIS framework's own code.
+#
+# Managed with uv. One resolver, one lockfile, one command to reproduce
+# the toolchain — which matters more here than usual: the framework's
+# claim is that its gates are computed, and a gate that runs against a
+# different tool version than the one that set the threshold is not a
+# computed gate, it is a coincidence. `uv.lock` is what makes a gate
+# result mean the same thing on two machines.
+#
+#   uv sync --group dev      install the toolchain
+#   uv run ruff check .      lint + import order + docstrings
+#   uv run ruff format .     format
+#   uv run mypy tools        types
+#   uv run complexipy --max-complexity-allowed 15 tools
+#   uv run radon cc -s -n C tools
+#   uv run pylint --disable=all --enable=duplicate-code tools
+#   uv run bandit -r tools engine   full SAST; Ruff `S` is fast triage
+#   uv run pip-audit                never skipped, see D-0012
+#   osv-scanner scan source .       second opinion; Go binary, optional
+#   uv run pytest                   tests + coverage, fails under 90%
+#   uv run cosmic-ray ...           mutation (OS-independent; not mutmut)
+#   uv run python tools/check-docs.py
+#
+# Every gate documented in docs/design/guardrails.md maps to exactly one
+# line above. That mapping is tabulated in that document; if a gate has
+# no command here, the gate does not exist.
+#
+# One tool for lint, format and imports: Ruff replaces flake8 + black +
+# isort + pydocstyle + pyupgrade + mccabe. The framework asks projects
+# to compute maintainability as a gate (D-0009); the fewer tools that
+# gate depends on, the fewer ways it silently stops running.
+#
+# What Ruff does NOT cover, and therefore stays separate:
+#   - cognitive complexity  -> complexipy   (Ruff has McCabe only)
+#   - type checking         -> mypy --strict
+#   - duplication           -> jscpd
+#   - mutation testing      -> mutmut
+#
+# radon is kept alongside Ruff's C901 as a second, independent opinion
+# on cyclomatic complexity. Two implementations disagreeing about a
+# function is itself a signal: it usually means the control flow is
+# hard enough to parse that reasonable tools differ.
+#
+# See docs/design/guardrails.md and D-0046.
+
+[project]
+name = "praxis-framework"
+version = "1.2.0"
+description = "Spec-driven development framework for coding agents"
+requires-python = ">=3.9"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    # lint, format, imports, docstrings, McCabe
+    "ruff>=0.6",
+    "mypy>=1.11",
+    # maintainability metrics Ruff does not implement
+    "complexipy>=1.0",   # cognitive complexity
+    "radon>=6.0",        # second opinion on cyclomatic
+    "pylint>=3.0",       # duplicate-code only; jscpd needs Node
+    # security — never skippable per D-0012
+    "bandit>=1.7",       # full SAST; Ruff's `S` is a subset
+    "pip-audit>=2.7",    # vulnerable dependencies (PyPA advisories)
+    # the framework runs its own test floor (D-0047)
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pytest-bdd>=7.0",   # compiled acceptance features
+    "hypothesis>=6.0",   # property-based
+    "cosmic-ray>=8.4",   # mutation — OS-independent, unlike mutmut
+    "pyyaml>=6.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--cov=tools",
+    "--cov=engine",
+    "--cov-branch",
+    "--cov-report=term-missing",
+    "--strict-markers",
+]
+
+[tool.coverage.report]
+# Critical-path thresholds, not the ordinary ones: an engine that
+# computes other projects' verdicts is infrastructure, and a wrong
+# verdict there is silent. See D-0047.
+fail_under = 90
+show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py39"
+extend-exclude = [".venv", "venv", "node_modules", "_praxis-output"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "N",       # pep8-naming
+    "D",       # pydocstyle
+    "UP",      # pyupgrade
+    "B",       # flake8-bugbear
+    "A",       # flake8-builtins
+    "C4",      # flake8-comprehensions
+    "SIM",     # flake8-simplify
+    "PTH",     # flake8-use-pathlib
+    "RET",     # flake8-return
+    "ARG",     # flake8-unused-arguments
+    "S",       # flake8-bandit
+    "C90",     # mccabe
+    "PL",      # pylint
+    "TRY",     # tryceratops
+    "RUF",     # ruff-specific
+]
+ignore = [
+    # The formatter emits `a[f() : g()]` for non-trivial slices, which
+    # E203 then flags. Ruff's own guidance is to disable it when the
+    # formatter is in use; keeping both would mean the two halves of
+    # one tool disagreeing.
+    "E203",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+strict = true
+python_version = "3.9"
+
+# Gates no linter enforces, checked by tools/check-docs.py and later by
+# `engine doctor`:
+#   - cognitive complexity <= 15
+#   - file length <= 500 lines

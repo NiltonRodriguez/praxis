@@ -187,20 +187,43 @@ populating.
 language: python
 guardrails:
   # --- correctness: does it do the right thing? ---
-  mutation_testing:   {tool: mutmut,     threshold: 70, baseline: auto, status: active}
+  mutation_testing:   {tool: cosmic-ray, threshold: 70, baseline: auto, status: active}
   property_based:     {tool: hypothesis, min_properties_per_module: 1, status: active}
   gherkin_executable: {tool: pytest-bdd, status: active}
   coverage:           {tool: pytest-cov, lines: 80, branches: 70, status: active}
   sast:               {tool: bandit,     status: active}
 
   # --- maintainability: can it be sustained? a first-class gate ---
-  formatting:            {tool: "black+isort", status: active, blocking: true}
-  linting:               {tool: ruff,   errors: 0, status: active, blocking: true}
-  type_checking:         {tool: mypy,   mode: strict, status: active, blocking: true}
-  cyclomatic_complexity: {tool: radon,  max: 10, status: active}
-  cognitive_complexity:  {tool: "flake8-cognitive-complexity", max: 15, status: active}
-  duplication:           {tool: jscpd,  max_pct: 3, status: active}
+  formatting:            {tool: ruff, status: active, blocking: true}
+  linting:               {tool: ruff, errors: 0, status: active, blocking: true}
+  import_order:          {tool: ruff, status: active, blocking: true}
+  docstrings:            {tool: ruff, convention: google, status: active}
+  type_checking:         {tool: mypy, mode: strict, status: active, blocking: true}
+  cyclomatic_complexity: {tools: [ruff, radon], max: 10, status: active}
+  cognitive_complexity:  {tool: complexipy, max: 15, status: active}
+  duplication:           {tool: jscpd, max_pct: 3, status: active}
 ```
+
+**One tool where one tool suffices.** Ruff subsumes formatting, linting, import order,
+docstring convention and cyclomatic complexity in a single binary with a single config. That
+matters beyond convenience: the framework's claim is that maintainability is a *computed* gate,
+and every additional tool is another way for the gate to silently stop running — an uninstalled
+plugin, a config that drifted, a version that changed a default. Fewer moving parts is not
+tidiness here, it is reliability of the verdict.
+
+Three things stay separate because Ruff does not do them, and saying so is the point of the
+matrix: **cognitive complexity** (Ruff implements McCabe only), **type checking**, and
+**duplication**.
+
+**`radon` runs alongside Ruff on cyclomatic complexity, deliberately.** Two independent
+implementations of the same metric disagreeing about a function is itself a signal — it usually
+means the control flow is convoluted enough that reasonable tools parse it differently, which is
+the thing the metric exists to detect. The cost is one extra dependency; the benefit is that a
+single tool's blind spot stops being the whole measurement.
+
+**Reproducibility is part of the gate.** The toolchain is pinned with `uv` and a lockfile. A
+threshold set against one tool version and evaluated against another is not a computed gate, it
+is a coincidence that happened to hold.
 
 **Maintainability is an NFR of the same rank as security or coverage.** Today it lives as DoD
 checkboxes and pre-commit configuration — text a model evaluates. It becomes a **verdict computed**
@@ -213,20 +236,117 @@ a suggestion, not a requirement — the profile is what binds.
 
 | Guardrail | Python | Java | TypeScript | Go | C# |
 |---|---|---|---|---|---|
-| Mutation | mutmut / cosmic-ray | **PIT** | Stryker | go-mutesting | Stryker.NET |
+| Mutation | **cosmic-ray** | **PIT** | Stryker | go-mutesting | Stryker.NET |
 | Property-based | Hypothesis | jqwik | fast-check | rapid | FsCheck |
 | Executable Gherkin | pytest-bdd / behave | Cucumber-JVM | Cucumber-js | godog | Reqnroll |
-| SAST | bandit | SpotBugs + FindSecBugs | eslint-plugin-security | gosec | Roslyn analyzers |
-| Formatting | black + isort | spotless | Prettier | gofmt | dotnet format |
-| Lint | ruff | Checkstyle / PMD | ESLint | golangci-lint | Roslyn analyzers |
+| SAST | **ruff** (`S`) + bandit | SpotBugs + FindSecBugs | eslint-plugin-security | gosec | Roslyn analyzers |
+| Formatting | **ruff format** | spotless | Prettier / Biome | gofmt | dotnet format |
+| Lint | **ruff** | Checkstyle / PMD | ESLint / Biome | golangci-lint | Roslyn analyzers |
+| Import order | **ruff** (`I`) | spotless | ESLint / Biome | goimports | dotnet format |
+| Docstring convention | **ruff** (`D`, google) | Checkstyle Javadoc | ESLint jsdoc | *(native)* | Roslyn analyzers |
 | Types | mypy strict | *(native)* | tsc strict | *(native)* | *(native)* |
-| Cyclomatic | radon | PMD | ESLint complexity | gocyclo | SonarAnalyzer |
-| **Cognitive** | flake8-cognitive-complexity | SonarJava | eslint-plugin-sonarjs | **gocognit** | SonarAnalyzer |
+| Cyclomatic | **ruff** (`C901`) + radon | PMD | ESLint complexity | gocyclo | SonarAnalyzer |
+| **Cognitive** | **complexipy** | SonarJava | eslint-plugin-sonarjs | **gocognit** | SonarAnalyzer |
 | Duplication | jscpd | PMD CPD | jscpd | dupl | jscpd |
+| Environment | **uv** | Maven / Gradle | pnpm | go modules | NuGet |
 
 Worth noting because it inverts the usual assumption: **Java is better served than Python here.**
 PIT is the reference implementation of mutation testing, and cognitive complexity originated in
 SonarJava. Flexibility matters for niche languages, not for Java.
+
+**Cross-platform is a selection criterion, not a nicety.** `mutmut` is the better-known Python
+mutation tool and it is not in this matrix: it needs Linux or WSL, which makes the mutation gate
+unavailable to a Windows developer and turns a binding verdict into `skipped_env` for reasons that
+have nothing to do with the code. `cosmic-ray` is OS-independent and actively maintained. A
+guardrail that only some of the team can run is a guardrail the team will stop believing.
+
+---
+
+## The framework holds itself to this floor
+
+Coherence from the origin: PRAXIS runs the guardrails it publishes, on itself, and at the stricter
+of its own thresholds.
+
+| Gate | What projects get | What the framework holds itself to |
+|---|---|---|
+| Line coverage | 80% (90% critical path) | **90%** |
+| Branch coverage | 70% (80% critical path) | **80%** |
+| Mutation score | project's choice | 70%, no baseline regression |
+| Lint · format · imports · docstrings | project's choice | Ruff, strict, zero errors |
+| Types | project's choice | `mypy --strict` |
+| Cyclomatic | ≤10 | ≤10, Ruff `C901` **and** radon |
+| Cognitive | ≤15 | ≤15, complexipy |
+| File length | not gated | **≤500 lines** |
+| Line width | not gated | 79 columns, 72 in docstrings |
+
+The framework treats its own code as **critical path**, which is why it takes the 90/80 row rather
+than the 80/70 one. An engine that computes other projects' verdicts is infrastructure; a wrong
+verdict is silent and propagates.
+
+**This gate is red today, and that is correct.** There are no tests yet — the engine does not
+exist. Declaring the threshold before the code is the same discipline as compiling acceptance tests
+at Gate 6 before any implementation: the standard is set while nobody can shape it to fit what
+happens to have been written.
+
+**Distribution is a separate question.** A project adopting PRAXIS opts into what it needs through
+the toolchain profile ([D-0007](../decisions.md)). None of the above is imposed on a consumer. The
+point is not to make every project do this — it is that a framework asking for computed
+maintainability while exempting itself has an argument nobody has to take seriously.
+
+### Every documented gate, and the command that runs it
+
+The claim "the framework runs its own guardrails" is only worth making if it can be checked. Each
+row below is a gate this document defines; each command is declared in `pyproject.toml`. **A gate
+with no command is not a gate.**
+
+| Gate | Threshold | Command | Status |
+|---|---|---|---|
+| Line coverage | 90% | `uv run pytest` | declared, **red until tests exist** |
+| Branch coverage | 80% | `uv run pytest --cov-branch` | see caveat below |
+| Mutation score | 70%, no regression | `uv run cosmic-ray` | declared, red |
+| Property-based present | ≥1 per module | hypothesis, asserted in the suite | declared, red |
+| Executable acceptance | all scenarios pass | `uv run pytest` via pytest-bdd | declared, red |
+| Formatting | zero diff | `uv run ruff format --check .` | ✅ active |
+| Linting | zero errors | `uv run ruff check .` | ✅ active |
+| Import order | zero errors | Ruff `I` | ✅ active |
+| Docstring convention | Google, zero errors | Ruff `D` | ✅ active |
+| Type checking | `--strict`, zero errors | `uv run mypy tools` | ✅ active |
+| Cyclomatic complexity | ≤10 | Ruff `C901` **+** `uv run radon cc -s -n C` | ✅ active |
+| Cognitive complexity | ≤15 | `uv run complexipy --max-complexity-allowed 15` | ✅ active |
+| Duplication | zero `duplicate-code` | `uv run pylint --disable=all --enable=duplicate-code` | ✅ active |
+| SAST — fast triage | zero findings | Ruff `S` (flake8-bandit subset) | ✅ active |
+| SAST — full | zero high/medium | `uv run bandit -r tools engine` | ✅ active |
+| Hardcoded secrets | zero | Ruff `S105`–`S107` + bandit | ✅ active, partial — see below |
+| **Dependency vulnerabilities** | zero high/critical | `uv run pip-audit` | ✅ active |
+| Dependency vulns — second opinion | zero high/critical | `osv-scanner scan source .` | optional, Go binary |
+| File length | ≤500 lines | `python tools/check-docs.py` | ✅ active |
+| Line width | 79 / 72 in docstrings | Ruff + `check-docs.py` | ✅ active |
+| Encoding, links, decision register | zero defects | `python tools/check-docs.py` | ✅ active |
+
+Two gaps stated rather than papered over:
+
+- **Branch coverage has no separate threshold.** `coverage.py`'s `fail_under` is a single combined
+  figure, so 80% branch is currently a target and not an enforced number. Enforcing it separately
+  lands with `engine verdict`, which parses the coverage report and can compare each figure to its
+  own threshold — which is precisely why verdicts move into the engine.
+- **Secret detection is partial.** Ruff's `S105`–`S107` and bandit catch hardcoded password
+  strings, arguments and defaults. Neither catches a leaked API key in a fixture, because that is
+  entropy analysis rather than pattern matching. A dedicated scanner belongs with `SECRET_DETECTED`
+  at gates 7 and 9, not in the lint pass.
+
+**Two layers of SAST, and two dependency scanners.** Ruff's `S` rules are the flake8-bandit subset:
+fast, in the same pass as everything else, good for immediate feedback. **bandit itself is the full
+scan** and catches classes Ruff does not implement — running only the subset would be claiming SAST
+coverage the tool does not provide. For dependencies, `pip-audit` reads PyPA advisories and is
+pip-installable, so it is the one wired into the pipeline; **OSV-Scanner** queries a broader,
+multi-ecosystem database and is the natural second opinion, kept optional only because it is a Go
+binary rather than a Python dependency. It becomes the primary scanner the moment this repository
+contains anything that is not Python.
+
+**Duplication uses `pylint --enable=duplicate-code`, not `jscpd`.** Same reasoning as choosing
+cosmic-ray over mutmut: `jscpd` requires Node, and a Python repository should not need a second
+language runtime to run one gate. `jscpd` stays in the reference matrix for polyglot projects,
+which is where it earns its cost.
 
 ---
 
@@ -375,6 +495,51 @@ green builds, and exploratory findings per cycle becomes a measure of canvas-pro
 Against it: it adds a human gate to every cycle, which is real friction and a real bottleneck; the
 gate can be skipped by tier, and if it habitually is, the framework is back to pure verification —
 visible only in aggregate, which is why the session is recorded even when it finds nothing.
+
+### D-0046 · Ruff is the single Python lint/format source, with named exceptions — accepted · 2026-08-06
+**Context** — the profile listed black, isort, flake8 plugins, radon and a flake8 cognitive plugin
+as separate Python tools. Maintainability is claimed to be a *computed* gate, and every extra tool
+is another way for that computation to silently stop: an uninstalled plugin, a drifted config, a
+changed default. The framework also has to hold itself to the standard it sets, and its own script
+was violating the cognitive-complexity limit it publishes.
+**Decision** — Ruff owns formatting, linting, import order, docstring convention (Google), bandit
+security rules and McCabe complexity, configured once in `pyproject.toml`. `uv` manages the
+environment with a lockfile. Three exceptions stay separate because Ruff does not implement them:
+**complexipy** for cognitive complexity, **mypy --strict** for types, **jscpd** for duplication.
+**radon** runs alongside Ruff's `C901` as an independent second opinion. The framework's own
+Python standard: 79 columns, 72 in docstrings, Google docstrings, files at most 500 lines, and
+strict compliance rather than advisory.
+**Rejected** — (a) keeping the black + isort + flake8 stack: three tools, three configs and a
+version matrix, to produce what one binary produces; (b) Ruff alone for complexity: it has McCabe
+and no cognitive complexity, and cognitive complexity is the metric that better predicts the cost
+of maintaining generated code; (c) a single cyclomatic checker — two implementations disagreeing
+about a function is a signal worth keeping.
+**Consequences** — the maintainability gate depends on far fewer moving parts, it is reproducible
+because the toolchain is locked, and the 500-line and cognitive-complexity limits become explicit
+gates that something checks rather than aspirations. Against it: Ruff is young and moves quickly,
+so a version bump can change what passes — which is exactly why the lockfile is part of the gate
+and not an optional convenience.
+
+### D-0047 · The framework runs its own guardrails, at critical-path thresholds — accepted · 2026-08-06
+**Context** — PRAXIS asks projects to treat maintainability and test strength as computed gates,
+and had no tests, no coverage threshold and no mutation testing of its own. An argument that
+exempts its author is not an argument. Separately, `mutmut` — the obvious Python mutation tool —
+requires Linux or WSL, which would make the mutation gate `skipped_env` on Windows for reasons
+unrelated to the code.
+**Decision** — the framework's own code is held to the **critical-path** row of its own standard:
+90% line and 80% branch coverage, mutation score 70% with no baseline regression, Ruff strict,
+`mypy --strict`, cyclomatic ≤10 checked by two implementations, cognitive ≤15, files ≤500 lines.
+Mutation uses **cosmic-ray**, chosen because it is OS-independent. Consumers opt into whatever
+subset they need through the toolchain profile; none of this is imposed on them.
+**Rejected** — (a) holding the framework to the ordinary 80/70 row: an engine that computes other
+projects' verdicts is infrastructure, and a wrong verdict there is silent and propagates; (b)
+`mutmut` despite the platform limit — a guardrail only part of the team can run is one the team
+stops believing; (c) deferring the thresholds until tests exist, which would let the standard be
+shaped to fit whatever got written.
+**Consequences** — the framework can point at its own pipeline instead of its own documentation,
+and the thresholds were fixed before any code could influence them. Against it: the gate is red
+from today until the engine has tests, and a red gate that stays red for weeks is exactly the kind
+of thing teams learn to ignore — so it has to go green with the engine's first module, not later.
 
 ---
 

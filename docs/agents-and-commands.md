@@ -141,6 +141,110 @@ specified in [`design/harness-adapters.md`](design/harness-adapters.md).
 
 ---
 
+## What v2 becomes
+
+**Designed, not built.** Two consolidations, and one distinction the framework had not been
+making.
+
+### The distinction: two surfaces, not one
+
+The surface budget was being measured as a single number. It is two, and only one of them is
+friction for the user.
+
+| Surface | Budget | What it is |
+|---|---|---|
+| **User-facing commands** | **≤ 6** | What a person has to know exists |
+| Internal skills | ≤ 20 | What the loop invokes on their behalf |
+| Agents | ≤ 13 | Who does the work |
+
+The user-facing surface is five:
+
+| Command | When |
+|---|---|
+| `/praxis <intent>` | The only recurring one. With **no argument** it prints help and current state, which is why there is no separate `/help` |
+| `/praxis:status` | Where the cycle stands |
+| `/praxis:init` | Once per project — `engine init`, no model |
+| `/praxis:run <phase>` | Expert mode: dispatches one internal skill, manually |
+| `/praxis:dashboard` | The telemetry |
+
+Everything below is invoked by the loop after `engine route` computes it. See
+[D-0040](decisions.md) and [`design/interaction-model.md`](design/interaction-model.md).
+
+### 41 commands → 19 skills
+
+| From | To | Basis |
+|---|---|---|
+| `/build:quick` `:spec` `:story` | **`build`** | Tier comes from the approved plan |
+| `/plan:brief` `:prd` `:prfaq` | **`plan`** | Artifact selected by tier |
+| `/review:security` `:accessibility` `:docs` `:observability` `/build:review` | **`review`** | Dimensions selected by opted-in extensions |
+| `/test:generate` `:gherkin` `:performance` `:contract` `:data` | **`test`** | Output kind selected by risk level — how `qa-guidelines.md` already selects techniques. `:gherkin` disappears entirely: acceptance is **compiled**, not generated ([D-0006](decisions.md)) |
+| `/discover:brainstorm` `:research` `:domain` | **`discover`** | Three modes of one activity |
+| `/architect:design` `:readiness` | **`architect`** | Readiness is the gate check of design, not a separate act |
+| `/refactor:analyze` `:plan` | **`refactor`** | Analysis without a plan is not actionable |
+| `/retro:run` `:course-correct` | **`learn`** | PDCL absorbs both |
+| `/project:setup` `:verify` · `/praxis:next` | **`engine init`, `doctor`, `route`** | Deterministic. Not model work |
+| `/builder:*` · `/stories:sprint` | **deferred** | Speculative generality; L4 only |
+| — | **`guardrails`** *(new)* | Inspect the toolchain profile, the mutation baseline, active waivers |
+| — | **`telemetry`** *(new)* | Summarise the cycle, open the dashboard |
+
+**19:** `classify` · `discover` · `plan` · `validate` · `architect` · `design` · `stories` ·
+`build` · `test` · `test-strategy` · `review` · `refactor` · `learn` · `spdd-update` ·
+`spdd-sync` · `status` · `help` · `guardrails` · `telemetry`
+
+### 16 agents → 12
+
+| Change | Basis |
+|---|---|
+| `backend-developer` + `frontend-developer` → **`developer`** | Identical process: read canvas §O, generate, emit a verdict. What differs is the scope globs and which guidelines load JIT — a parameter, not an agent |
+| `accessibility-checker` + `documentation-reviewer` → folded into review | Documentation returns to 5R pillar ③ Readability, where an undocumented public API is a readability defect rather than a category |
+| `builder` · `project-setup` → **deferred / `engine`** | Scaffolding and checking are deterministic |
+| `code-reviewer` **splits** into `code-reviewer` + `quality-reviewer` | See below |
+
+**12:** `analyst` · `product-manager` · `validator` · `architect` · `ux-designer` ·
+`scrum-master` · `developer` · `test-engineer` · `security-reviewer` · `code-reviewer` ·
+`quality-reviewer` · `process-analyst`
+
+**Why the reviewer splits while everything else merges.** Folding accessibility and documentation
+in left `code-reviewer` at eleven dimensions; adding maintainability would have made twelve. A
+reviewer with twelve dimensions is the ambiguity the consolidation exists to remove — it stops
+having a criterion and becomes a list. Three agents with one coherent question each is fewer moving
+parts than one agent with a checklist, at the same head count.
+
+| Reviewer | Owns | 5R |
+|---|---|---|
+| `code-reviewer` | Does the code hold together? | ① Architecture · ③ Readability · ④ Reliability · ⑤ Resilience · ✳ Consistency |
+| `security-reviewer` | Can it be attacked? | ② Risk, plus mandatory dependency scanning |
+| `quality-reviewer` | Will it survive? | Cross-cutting: efficiency/green · observability · accessibility |
+
+Net: **16 → 12 agents, 41 → 19 skills, and 5 commands a user must know.**
+
+### Who owns each test layer
+
+Not all four are agents, and that is the point ([D-0006](decisions.md), [D-0027](decisions.md)):
+
+| Layer | Owner | Why it cannot be the previous one |
+|---|---|---|
+| 1 · Unit / TDD | `developer` | It is theirs; freezing it would break red-green-refactor |
+| 2 · Adversarial | `test-engineer` | Isolated context, so it does not inherit the developer's reasoning |
+| 3 · Acceptance | **`engine compile-acceptance`** — no agent | Compiled from canvas §R, so no model phrases it |
+| 4 · Exploratory | **the human** | The only source of information that does not descend from the canvas |
+
+### Two changes to the agent definition format
+
+1. **`Scope` stops being prose and becomes enforcement.** Today the section is text nothing
+   applies, and it does not hold even as text: `backend-developer.md` claims `src/**` while
+   `test-engineer.md` claims `**/*.test.*`, and `src/x.test.ts` belongs to both. In v2 it is the
+   source for `permissions.deny` in Claude Code and the `hooks.json` matcher in Antigravity
+   ([D-0010](decisions.md)).
+2. **Every agent emits `decided_by` on the decisions it records** — actor, identity, skill, model
+   tier, evidence. An agent may decide; it may not decide anonymously ([D-0041](decisions.md)).
+
+Execution mode and model tier are **not** agent fields. They are columns of `transitions.yaml`,
+because an agent choosing whether to run as a subagent is an agent making a routing decision
+([D-0030](decisions.md)).
+
+---
+
 ## Three definition layers
 
 There are three places behaviour is defined, and they are not duplicates:
@@ -169,3 +273,19 @@ The Builder creates custom agents, workflows and templates without editing frame
 ```
 
 See [`builders.md`](builders.md) for the extension contract and its limits.
+
+**Deferred in v2.** The Builder is machinery for extending a framework that does not yet have a
+second user, and adding an agent by hand costs one file. It is the clearest case of speculative
+generality in the current surface — which is worth naming, because the framework's own guidelines
+warn against exactly that pattern in the code it generates.
+
+---
+
+## Related
+
+- [`decisions.md`](decisions.md) — why each consolidation was made, and what was rejected
+- [`design/interaction-model.md`](design/interaction-model.md) — the five user-facing commands
+- [`design/review-rubric.md`](design/review-rubric.md) — the 5R pillars the three reviewers own
+- [`design/guardrails.md`](design/guardrails.md) — the four test layers and their owners
+- [`design/harness-adapters.md`](design/harness-adapters.md) — how a skill becomes an invocation
+- [`phases.md`](phases.md) — which phase dispatches which agent

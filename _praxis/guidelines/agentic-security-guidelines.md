@@ -19,7 +19,7 @@ Based on the official OWASP Top 10 for Agentic Applications 2026 document, here 
 - Segregate and clearly identify external content from system instructions — never allow external data to modify agent goals
 - Apply output monitoring to detect goal drift (compare agent actions against expected behavior patterns)
 - Use structured output formats with deterministic validation to constrain agent responses
-- Implement multi-layer defense: behavioral rules (GEMINI.md), programmatic enforcement (settings.json), and infrastructure sandboxing
+- Implement multi-layer defense: behavioral rules (`AGENTS.md`), programmatic enforcement (harness hooks and write scoping), and infrastructure sandboxing
 - Require human approval for actions that deviate from the agent's documented scope
 - Conduct regular adversarial testing specifically targeting goal manipulation vectors
 
@@ -252,3 +252,57 @@ Based on the official OWASP Top 10 for Agentic Applications 2026 document, here 
 - Conduct regular behavioral audits: compare agent behavior in production against expected patterns from testing
 
 This summary provides essential security guidelines that must be integrated into the design, development, and deployment of agentic AI systems, ensuring autonomous agents operate safely, transparently, and within their authorized scope.
+
+---
+
+## §2.11: MITRE ATLAS technique mapping
+
+OWASP Agentic gives the **risk categories** above. ATLAS gives the **adversary techniques** that
+realise them, with documented real-world case studies. The two are complementary and neither
+replaces the other: a category tells you what can go wrong, a technique tells you how someone has
+actually done it.
+
+**Where this is used:** as threat-modelling input in Phase 4 (Architect), and as scenario source
+for the `security/threat-model` opt-in extension. **Not** as a code-review dimension — Phase 9
+reviews code defects, and an adversary technique is the wrong altitude for that. ATT&CK and D3FEND
+are deliberately excluded; see [D-0016](../../docs/decisions.md).
+
+> **Verification and staleness.** IDs and names below were read from
+> [`mitre-atlas/atlas-data`](https://github.com/mitre-atlas/atlas-data) `dist/ATLAS.yaml` on
+> **2026-08-06**, not recalled. Several IDs had already moved — `AML.T0053` is now *AI Agent Tool
+> Invocation*, `AML.T0010` is *AI Supply Chain Compromise* rather than *ML*, and the agentic
+> techniques `T0108`, `T0070` and `T0109` are recent additions. **The matrix evolves; re-verify
+> before relying on a specific ID.** That maintenance is the stated cost of adopting ATLAS.
+
+| OWASP Agentic risk | ATLAS techniques |
+|---|---|
+| **ASI01** Agent Goal Hijack | `AML.T0051` LLM Prompt Injection — `.000` Direct · `.001` Indirect · `.002` Triggered · `AML.T0054` LLM Jailbreak · `AML.T0068` LLM Prompt Obfuscation |
+| **ASI02** Tool Misuse | `AML.T0053` AI Agent Tool Invocation · `AML.T0011` User Execution · `AML.T0034.002` Agentic Resource Consumption |
+| **ASI03** Identity & Privilege Abuse | `AML.T0012` Valid Accounts · `AML.T0055` Unsecured Credentials · `AML.T0073` Impersonation |
+| **ASI04** Agentic Supply Chain | `AML.T0010` AI Supply Chain Compromise — `.001` AI Software · `.003` Model · `AML.T0109` AI Supply Chain Rug Pull · `AML.T0011.001` Malicious Package · `AML.T0019` Publish Poisoned Datasets · `AML.T0058` Publish Poisoned Models |
+| **ASI05** Unexpected Code Execution | `AML.T0011.000` Unsafe AI Artifacts · `AML.T0011` User Execution · `AML.T0053` AI Agent Tool Invocation |
+| **ASI06** Memory & Context Poisoning | `AML.T0070` RAG Poisoning · `AML.T0051.001` Indirect · `AML.T0051.002` Triggered · `AML.T0059` Erode Dataset Integrity |
+| **ASI07** Insecure Inter-Agent Communication | `AML.T0061` LLM Prompt Self-Replication · `AML.T0051.001` Indirect · `AML.T0071` RAG Data Exfiltration · `AML.T0025` Exfiltration via Cyber Means |
+| **ASI08** Cascading Failures | `AML.T0029` Denial of AI Service · `AML.T0034` Cost Harvesting · `AML.T0031` Erode AI Model Integrity · `AML.T0048` External Harms |
+| **ASI09** Human-Agent Trust Exploitation | `AML.T0067` LLM Trusted Output Components Manipulation · `AML.T0073` Impersonation · `AML.T0088` Generate Deepfakes · `AML.T0048.001` Reputational Harm · `AML.T0048.003` User Harm |
+| **ASI10** Rogue Agents | `AML.T0108` AI Agent · `AML.T0061` LLM Prompt Self-Replication · `AML.T0018` Manipulate AI Model · `AML.T0031` Erode AI Model Integrity |
+
+### Applied reflexively — PRAXIS is one of these systems
+
+The framework builds agentic systems and **is** one. Where a mechanism already answers a technique,
+it is named here so the claim can be checked; where nothing does, that is stated rather than left
+blank.
+
+| Technique against PRAXIS | What answers it | Where |
+|---|---|---|
+| `T0053` tool misuse — an agent writing outside its remit | Write scoping enforced by the harness: `permissions.deny` and hook matchers, not prose | [D-0010](../../docs/decisions.md) |
+| `T0010` · `T0109` supply chain | Dependency scanning that **no tier or configuration can disable** | [D-0012](../../docs/decisions.md) |
+| `T0070` · `T0051.001` context poisoning via accumulated memory | JIT lessons are capped and expire; subagents receive artifacts, never conversation history | [D-0033](../../docs/decisions.md) · [D-0042](../../docs/decisions.md) |
+| `T0057` data leakage through telemetry written into a version-controlled directory | Prompt and completion capture off by default | [D-0021](../../docs/decisions.md) |
+| `T0108` · `T0061` rogue or self-replicating agents | No agent invokes another; execution mode is a table column, not an agent's choice | DISPATCH-1 · DISPATCH-2 · [D-0030](../../docs/decisions.md) |
+| `T0067` trusted-output manipulation — a review that reads clean and is not | Findings require a `file:line` verified by reading, survive an adversarial refutation pass, and no pillar may be dispatched with an adjective | [D-0013](../../docs/decisions.md) |
+| `T0034.002` agentic resource consumption | **Nothing enforces a budget yet.** Telemetry will make cost per cycle visible, which is detection, not prevention | [`observability.md`](../../docs/design/observability.md) |
+| `T0012` · `T0055` credential exposure | `SECRET_DETECTED` at gates 7 and 9, `.gitignore` covering key material | `orchestration-rules.md` §3 |
+
+The last row is the honest one: **cost runaway is measured, not bounded.** A budget ceiling per
+cycle is a reasonable future guardrail and does not exist today.

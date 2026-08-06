@@ -33,11 +33,41 @@ is being made to run at cycle level as well as sprint level.
 **How verdicts are recorded.** The agent computes the verdict; the verdict-writer script
 persists it. The writer is argument-driven and invoked explicitly at the end of each
 gate-bearing workflow — it is not a hook, because a tool-event hook cannot know which gate ran.
-See [`../_praxis/helpers.md`](../_praxis/helpers.md) § Gate Verdict Schema, Rule VERDICT-WRITE-1.
+See [`../_praxis/helpers.md`](../_praxis/helpers.md) § Gate Verdict Schema, Rule VERDICT-WRITE-1,
+and [D-0029](decisions.md).
 
 **Gate criteria are evaluated by the model, not computed from tool output.** Two runs of the
 same gate on the same artifacts can disagree. That is the single largest reason for
 [`design/deterministic-engine.md`](design/deterministic-engine.md).
+
+---
+
+## What changes in v2
+
+**Designed, not built.** The ten phases stay; four gates change shape. Each row cites the decision
+that governs it rather than restating the reasoning — that is what the register is for.
+
+| Change | Phase | Decision |
+|---|---|---|
+| **Gate 0 appears before Phase 1.** The tier default becomes a seed for a per-phase proposal with evidence. Always recorded; blocks only when the plan departs from the default | before 1 | [D-0034](decisions.md) · [D-0041](decisions.md) |
+| **Acceptance tests are compiled at Gate 6, not written at Phase 8.** `engine compile-acceptance` parses canvas §R into `.feature` files with no model involved, before any code exists | **6**, was 8 | [D-0006](decisions.md) |
+| **Gate 6 becomes a hard floor at L2 and above.** Not configurable by autonomy level: the acceptance suite is compiled from what is signed here | 6 | [D-0041](decisions.md) |
+| **Gate 7 gains computed maintainability** — formatting, lint, types, cyclomatic *and cognitive* complexity, duplication. They stop being DoD checkboxes and become verdicts | 7 | [D-0009](decisions.md) |
+| **Gate 8 splits.** `8a` is computed — suite, coverage, mutation score, acceptance scenarios, property-based presence. `8b` is a chartered human exploratory session, and it cannot start until 8a is green | 8 | [D-0027](decisions.md) |
+| **Gate 9 is structured by the 5R rubric** — Architecture, Risk, Readability, Reliability, Resilience, plus Consistency — across three reviewers, with verified `file:line` evidence and an adversarial refutation pass | 9 | [D-0011](decisions.md) · [D-0013](decisions.md) |
+| **Phase 10's ledger becomes a projection over telemetry**, and the Learn step also runs per cycle rather than only per sprint | 10 | [D-0031](decisions.md) · [D-0017](decisions.md) |
+| **Every gate reports one of three states** — `pass`/`fail`, `report`, `skipped_env` — and a gate never silently disappears from the record | all | [D-0008](decisions.md) |
+
+### Why the Gherkin move is not a scheduling tweak
+
+Today [`../_praxis/workflows/test/specialized/gherkin-scenarios.md`](../_praxis/workflows/test/specialized/gherkin-scenarios.md)
+has a **model write** the acceptance scenarios in Phase 8, three phases after a human approved the
+criteria they come from. The same loop that writes the code phrases the standard it is judged by.
+
+Compiling at Gate 6 corrects an inversion of authority, not a calendar. And it has a limit worth
+stating: a suite compiled from the specification cannot detect that the specification was wrong.
+That is what Gate 8b is for — the only validation step in the framework, as opposed to
+verification. See [`design/guardrails.md`](design/guardrails.md) § Layer 4.
 
 ---
 
@@ -87,11 +117,27 @@ replacement keeps the tier as the deterministic seed of a *proposal*, which the 
 per phase and a human approves as an auditable artifact — so work can be skipped, but never
 silently. See [`design/adaptive-plan.md`](design/adaptive-plan.md).
 
+**And the criterion that will move these defaults.** A phase earns its place when something
+computes against its output or a human genuinely reads it. Prose written by one model for another
+to read is cost without verifiable benefit — measured, not asserted: a comparable heavyweight
+framework cost more than twice a lightweight one for +0.3 of quality. At L2 the canvas's §A, §S and
+§E already state, in compiled form, what an architecture document states as prose. See
+[D-0043](decisions.md) and [`design/interaction-model.md`](design/interaction-model.md).
+
+### How many commands a user types
+
+Zero of these phase commands, in the default mode. `engine route` computes the next step and the
+loop executes it, stopping at blocking gates; the user types one command with an intent. The phase
+commands remain available for expert mode, one per phase, running the identical transitions. See
+[D-0040](decisions.md).
+
 ---
 
 ## Related
 
+- [`decisions.md`](decisions.md) — why each of these changes was made, and what was rejected
 - [`architecture.md`](architecture.md) — the four layers and the artifact chain
 - [`agents-and-commands.md`](agents-and-commands.md) — who runs each phase
 - [`reasons-canvas.md`](reasons-canvas.md) — the Gate 6 artifact that binds Build
+- [`design/interaction-model.md`](design/interaction-model.md) — how a human drives all of this
 - [`../_praxis/governance/orchestration-rules.md`](../_praxis/governance/orchestration-rules.md) — transition table and reason codes

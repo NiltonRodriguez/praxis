@@ -249,8 +249,13 @@ in the framework where information enters that did not descend from the canvas.
 6. `telemetry`, then `dashboard` — efficiency becomes measurable, then visible
 7. `trace`, `plan`
 
-Steps 1 and 2 come before anything else in the v2 programme, including the harness migration:
-`doctor` is what stops the migration itself introducing new drift.
+Steps 1 and 2 come before anything else in the v2 programme, including the harness adapters:
+`doctor` is what stops the migration itself introducing new drift, and what makes the adapters'
+purity check meaningful **while they are being written** rather than six steps later.
+
+The one thing that precedes even this: extracting `core/` from `_praxis/`, so the engine reads
+from its final home from the first line. The ordering is in
+[`../mvp.md`](../mvp.md) § Full priority ladder.
 
 ---
 

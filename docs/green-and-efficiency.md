@@ -162,14 +162,59 @@ observability_enforcement: advise   # enforce | advise | off
 ```
 
 There is an obvious asymmetry here worth naming: PRAXIS requires the systems it builds to report
-cost, latency and token usage, and reports none of its own. The ledger closes that gap.
+cost, latency and token usage, and reports none of its own. Telemetry closes that gap — see
+[`design/observability.md`](design/observability.md).
 
 Full reference: [`../_praxis/guidelines/observability-guidelines.md`](../_praxis/guidelines/observability-guidelines.md).
 
 ---
 
+## Nothing here is measured — and that has an expiry date
+
+Every mechanism above is an argument. None of them has produced a number, and this document has
+said so from the start. **A caveat with no deadline is not honesty, it is a permanent excuse** —
+so this one now has terms.
+
+### What gets measured
+
+`engine telemetry` emits the data; no separate instrumentation is needed
+([D-0017](decisions.md)). Four questions, each already a query rather than an opinion:
+
+| Question | Query over the telemetry |
+|---|---|
+| Does determinism reduce cost? | Gate attempts and tokens per cycle, before and after the engine lands |
+| Does **SPDD's "patching costs several times more than regenerating"** hold? | Cost of a SYNC-1 correction against patching the code directly |
+| Do tier skips save work, or defer it? | `phases_skipped` against later gate failures and rework |
+| Does a cheaper model tier pay for itself? | Attempts and total tokens grouped by `praxis.model_tier` |
+
+The second is the important one. It is the justification for SYNC-1, the framework's
+highest-leverage rule, it is quoted from a source rather than observed here, and **nobody has ever
+checked it.** If it is wrong, the rule that shapes the whole correction path is wrong.
+
+### The deadline
+
+**The MVP benchmark.** PRAXIS against a lightweight baseline on a login with KYC, measuring cost,
+wall-clock, quality on 4R plus architecture, and survivability
+([D-0044](decisions.md), [D-0045](decisions.md)).
+
+That benchmark is not only where these numbers first exist — it is where they become binding. If
+PRAXIS costs more than 1.5× the baseline for less than +0.5 of quality, the efficiency argument
+made in this document is **falsified**, and scope gets cut until it is not.
+
+### Until then
+
+No figure from this document is published as a result. Not in the README, not in the roadmap, not
+in a comparison. The mechanisms are described; the savings are not asserted. That constraint
+holds for exactly as long as the measurement is missing, and no longer — which is the difference
+between a caveat and an excuse.
+
+---
+
 ## Related
 
-- [`design/deterministic-engine.md`](design/deterministic-engine.md) — the ledger and the model-free engine
+- [`design/observability.md`](design/observability.md) — the telemetry that produces the numbers
+- [`design/deterministic-engine.md`](design/deterministic-engine.md) — the model-free engine
+- [`mvp.md`](mvp.md) — the benchmark and its kill criterion
+- [`decisions.md`](decisions.md) — why each of these mechanisms exists
 - [`governance.md`](governance.md) — where these checks sit in the review layer
 - [`architecture.md`](architecture.md) — the artifact chain and JIT loading

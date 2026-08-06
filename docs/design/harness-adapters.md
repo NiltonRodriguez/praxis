@@ -291,13 +291,19 @@ Seven stages, each leaving the framework usable.
 
 | Stage | Work | Check |
 |---|---|---|
-| 1 | Build `engine` with `state`, `verdict`, `doctor` | `doctor` runs clean |
-| 2 | Extract `core/` — move `_praxis/` content, no rewriting | `doctor` finds no broken references |
+| 1 | Extract `core/` — move `_praxis/` content, no rewriting | Everything below reads from its final home |
+| 2 | Build `engine` with `state`, `verdict`, **`doctor`** | `doctor` runs clean |
 | 3 | `transitions.yaml` from the Markdown table; `orchestration-rules.md` becomes prose about it | `doctor` confirms table ↔ config agreement |
 | 4 | Consolidate the surface: 41 commands → 19 skills, 16 → 12 agents | `doctor` enforces the ceiling |
 | 5 | Generate `adapters/antigravity/` | Each file ≤40 lines of non-invocation prose |
 | 6 | Generate `adapters/claude-code/` from the same core | Same, **and** both resolve to identical `core/` paths |
 | 7 | `AGENTS.md` canonical; **delete `.gemini/`** | Both adapters produce the same verdicts on the same repo |
+
+**Stage 2 precedes every adapter, and that is the load-bearing part of this ordering.** Stages 5
+and 6 have an acceptance criterion — no adapter file over ~40 lines of non-invocation prose — and
+only `doctor` can evaluate it. Writing the adapters first means writing them with no way to check
+the one property that makes them adapters, then verifying in retrospect. That is exactly how the
+State Engine came to be designed, written and never exercised.
 
 Stage 4 comes before either adapter on purpose: converting 41 commands and *then* consolidating to
 19 would mean doing the conversion twice, once per harness. Consolidate first, translate second.
@@ -305,6 +311,10 @@ Stage 4 comes before either adapter on purpose: converting 41 commands and *then
 Stages 5 and 6 are mostly mechanical, and stage 6 is where the design is actually tested — the
 first adapter is a translation, the second is a proof. Any methodology that leaked during stage 5
 shows up in stage 6 as something that cannot be translated.
+
+**The cost, stated plainly:** nothing runs on a harness until stage 5. Stages 1–4 produce a tested
+Python package and no user-visible capability. Accepted deliberately — the alternative is building
+the migration on top of checks that do not exist yet.
 
 `agy plugin import gemini` may help with mechanics. It will not do stages 2–4, which are the
 substance.

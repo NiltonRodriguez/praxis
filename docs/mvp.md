@@ -10,9 +10,11 @@
 > value. The cut is not a compromise — a track's MVP slice plus real use is worth more than the
 > same track's full design plus none.
 
-**Ordering constraint that overrides everything else:** Gemini CLI is gone. There is no working
-harness. Until the migration lands, nothing else can be validated, so the migration is Phase 0
-rather than the second track.
+**Ordering constraint that overrides everything else:** every step must be verifiable when it is
+written, not six steps later. The engine — and specifically `doctor` — is what makes that possible,
+and it is the one component whose correctness depends on nothing else. So it lands before the
+adapters, even though Gemini CLI is gone and that means nothing runs on a harness for a while. See
+[§ Why the engine comes before the adapters](#why-the-engine-comes-before-the-adapters).
 
 ---
 
@@ -20,33 +22,78 @@ rather than the second track.
 
 | Track | MVP slice — the 20% | Delivers | Deferred — the 80% |
 |---|---|---|---|
-| **0 · Migration** | Surface consolidated 41→17 and 16→11; `core/` + `engine/` + `adapters/antigravity/` with the 10 skills of the L1/L2 path; `.gemini/` deleted | A framework that runs at all, on a surface worth maintaining | The other 7 skills, adapter polish |
-| **1 · Engine** | `state`, `verdict`, `doctor`, `transitions.yaml` + `route` | State that is real; gates that are computed; consistency that is checked | `check-batch`, `validate-canvas`, `trace`, `specs-fold` |
-| **2 · Adaptive plan** | `engine plan` seed → `execution-plan.md` → Gate 0 → `route` honours it | Rigour that is chosen and signed, not applied blind | Opt-in extensions, questions-in-files |
-| **3 · PDCL** | `ledger` + threshold aggregation + JIT feed-forward | Learning at every cycle, including L0/L1 which have none today | Sprint metrics, Process Analyst integration |
-| **4 · Brownfield** | — nothing | — | All of it. Waits for Code Memory |
+| **0 · Engine** | `state`, `verdict`, **`doctor`**, `transitions.yaml` + `route` | State that is real; gates that are computed; consistency that is checked **before the rest is written** | `check-batch`, `validate-canvas`, `trace`, `specs-fold` |
+| **1 · Migration** | Surface consolidated 41→19 and 16→12; `core/` + **two** adapters with the 10 skills of the L1/L2 path; `.gemini/` deleted | A framework that runs on two harnesses, on a surface worth maintaining | The other 9 skills, adapter polish |
+| **2 · Interaction** | Guided mode; interjections routed into the spec | One typed command per cycle instead of eight | Unattended mode |
+| **3 · Guardrails + review** | Four test layers, computed maintainability, 5R rubric | Quality that is verified rather than asserted | Recursive verification, ATLAS wiring |
+| **4 · Observability** | `telemetry` + `dashboard` | Every claim in this repo becomes falsifiable | Phoenix / Langfuse recipes |
+| **5 · Adaptive plan** | `engine plan` seed → `execution-plan.md` → Gate 0 → `route` honours it | Rigour that is chosen and attributed, not applied blind | Opt-in extensions, questions-in-files |
+| **6 · PDCL** | Threshold aggregation + JIT feed-forward | Learning at every cycle, including L0/L1 which have none today | Sprint metrics, Process Analyst integration |
+| **7 · Brownfield** | — nothing | — | All of it. Waits for Code Memory |
 
-**MVP = 60% of v2.** The remaining 40% is listed and ordered in
-[§ Full priority ladder](#full-priority-ladder).
+**MVP = 79% of v2.** The remaining 21% is listed and ordered in
+[§ Full priority ladder](#full-priority-ladder), and gated on the benchmark.
 
 ---
 
-## Phase 0 · Migration to Antigravity
+## Phase 0 · Engine core
 
-**Why first:** it is the only phase that is a hard blocker. It is also the cheapest moment to
-clean the repository, because everything Gemini-specific is being replaced anyway rather than
-carried forward — and the cheapest moment to stop carrying surface area that the v2 design has
-already made redundant. See [§ Surface consolidation](#surface-consolidation) before porting
+**Why first:** the engine is harness-neutral and testable standalone with pytest, so it is the one
+phase whose correctness does not depend on anything else working. Every later phase consumes it —
+and `doctor` in particular is what lets every later step be verified as it is written rather than
+in retrospect. It also carries the framework's own test suite, which is what takes the coverage
+gate in [D-0047](decisions.md) from red to green.
+
+### The full scope
+
+`state` · `verdict` · `doctor` · `route` + `transitions.yaml` · `check-batch` ·
+`validate-canvas` · `drift` · `dashboard` · `trace` · `plan` · `specs-fold`
+
+Full specification: [`design/deterministic-engine.md`](design/deterministic-engine.md).
+
+### The MVP slice
+
+**`state`, `verdict`, `doctor`, `route`.** Four commands.
+
+| Command | Why it is in the MVP |
+|---|---|
+| `state` | Single writer for `status.yaml`. Everything else writes through it, so the format cannot drift between callers |
+| `verdict` | Gates 7, 8 and 9 computed from coverage reports, exit codes and finding counts — plus per-gate attempt counting, which Phase 6 needs. This is what makes gate state real for the first time |
+| `doctor` | Consistency becomes executable. It ships early on purpose: it is what stops the migration itself introducing new drift |
+| `route` | `transitions.yaml` becomes the source; the Markdown becomes prose about it. This is the root fix for the class of contradiction where the transition table and `config.yaml` disagreed |
+
+**Deferred and why:** `check-batch` matters but nothing depends on it. `validate-canvas` is
+valuable and can wait for the canvas schema to settle under real use. `trace` and `specs-fold`
+belong to later tracks. `drift` already exists as a working shell script — port it during
+the migration and leave it alone.
+
+Gates 1–5 stay judged by the model. They are judgements, and pretending otherwise would be the
+same overclaiming in a new form. What changes is that the *comparison* against a threshold stops
+being re-litigated: the model supplies a readiness score, the engine applies the ≥90.
+
+> **Definition of done:** `engine doctor` exits clean on `master`, and a deliberately broken
+> `config.yaml` makes it exit non-zero with the specific contradiction named.
+
+---
+
+## Phase 1 · Migration to two harnesses
+
+**Why second, not first:** it is the hard blocker for *running* anything, and it is the cheapest
+moment to clean the repository, because everything Gemini-specific is being replaced anyway rather
+than carried forward. But its two central steps — the adapters — have an acceptance criterion only
+`doctor` can check, so writing them before the engine means writing them unverified. The migration
+starts at the first step of the ladder (`/task:classify`, `core/`) and resumes at step 7 once
+`doctor` exists. See [§ Surface consolidation](#surface-consolidation) before porting
 anything.
 
 ### The full scope
 
 1. Fix the `/task:classify` promotion rule *before* porting it
 2. `core/` — move `_praxis/` content unchanged
-3. `engine/` skeleton — port the four Python hook scripts
+3. `engine/` skeleton — port the four Python hook scripts *(Phase 0)*
 4. Retire the three `.sh`/`.ps1` pairs into single Python implementations
 5. `adapters/antigravity/` — `plugin.json`, `hooks.json`, `rules/`
-6. Port the command surface to Markdown skills — **17 skills, not 41** (see below)
+6. Port the command surface to Markdown skills — **19 skills, not 41** (see below)
 7. `AGENTS.md` as canonical entry point; map `settings.json` governance to Antigravity settings
 8. Delete `.gemini/`
 9. Consolidate 6 hooks into the 5 Antigravity checkpoints
@@ -54,7 +101,9 @@ anything.
 
 ### The MVP slice
 
-**Items 1–5, 7, 8 in full. Item 6 cut to 10 skills. Items 9–10 dropped.**
+**Items 1, 2, 4, 5, 7, 8 in full — item 3 belongs to Phase 0. Item 6 cut to
+10 skills. Item 9 folds into the hook consolidation; item 10 is dropped: `.gemini/`
+is deleted, not frozen ([D-0022](decisions.md)).**
 
 **Item 1 — fix classify first.** [`classify.md:26`](../_praxis/workflows/task/classify.md#L26)
 reads *"If ANY criterion matches a higher level, the task is classified at that higher level."*
@@ -79,7 +128,7 @@ classify · plan · validate · architect · stories
 build · test · review · status · spdd-update
 ```
 
-That is a complete cycle end to end. The other seven consolidated skills — `discover`,
+That is a complete cycle end to end. The other nine consolidated skills — `discover`,
 `design`, `refactor`, `learn`, `test-strategy`, `spdd-sync`, `help` — are real work but not
 blocking work, and the observability project will not touch most of them.
 
@@ -94,47 +143,9 @@ was for. The scripts that still matter move to `engine/`; the governance content
 
 ---
 
-## Phase 1 · Engine core
+## Phase 5 · Adaptive execution plan
 
-**Why second:** the engine is harness-neutral and testable standalone with pytest, so it is the
-one phase whose correctness does not depend on anything else working. Every later phase consumes
-it.
-
-### The full scope
-
-`state` · `verdict` · `doctor` · `route` + `transitions.yaml` · `check-batch` ·
-`validate-canvas` · `drift` · `ledger` · `trace` · `plan` · `specs-fold`
-
-Full specification: [`design/deterministic-engine.md`](design/deterministic-engine.md).
-
-### The MVP slice
-
-**`state`, `verdict`, `doctor`, `route`.** Four commands.
-
-| Command | Why it is in the MVP |
-|---|---|
-| `state` | Single writer for `status.yaml`. Everything else writes through it, so the format cannot drift between callers |
-| `verdict` | Gates 7, 8 and 9 computed from coverage reports, exit codes and finding counts — plus per-gate attempt counting, which Phase 3 needs. This is what makes gate state real for the first time |
-| `doctor` | Consistency becomes executable. It ships early on purpose: it is what stops the migration itself introducing new drift |
-| `route` | `transitions.yaml` becomes the source; the Markdown becomes prose about it. This is the root fix for the class of contradiction where the transition table and `config.yaml` disagreed |
-
-**Deferred and why:** `check-batch` matters but nothing depends on it. `validate-canvas` is
-valuable and can wait for the canvas schema to settle under real use. `trace` and `specs-fold`
-belong to later tracks. `drift` already exists as a working shell script — port it in Phase 0
-and leave it alone.
-
-Gates 1–5 stay judged by the model. They are judgements, and pretending otherwise would be the
-same overclaiming in a new form. What changes is that the *comparison* against a threshold stops
-being re-litigated: the model supplies a readiness score, the engine applies the ≥90.
-
-> **Definition of done:** `engine doctor` exits clean on `master`, and a deliberately broken
-> `config.yaml` makes it exit non-zero with the specific contradiction named.
-
----
-
-## Phase 2 · Adaptive execution plan
-
-**Why third:** it depends on `engine plan` and on `route`, and it is the phase that most directly
+**Why fifth:** it depends on `engine plan` and on `route`, and it is the phase that most directly
 attacks analysis paralysis — the failure mode this framework has historically amplified rather
 than prevented.
 
@@ -159,7 +170,7 @@ The mechanism in four steps:
 4. `route` reads the approved plan, not the tier defaults.
 
 Work can still be skipped. It can no longer be skipped silently, and a pattern of over-skipping
-becomes visible in the ledger rather than invisible in habit.
+becomes visible in telemetry rather than invisible in habit.
 
 **Why extensions are deferred:** opt-in governance is the right end state, but it is a
 refactoring of the governance layer, and the governance layer is currently the healthiest part
@@ -174,14 +185,14 @@ with a team.
 
 ---
 
-## Phase 3 · Plan-Do-Check-Learn per cycle
+## Phase 6 · Plan-Do-Check-Learn per cycle
 
-**Why fourth:** it consumes `verdict`'s attempt counts and the ledger, so it cannot precede the
+**Why sixth:** it consumes `verdict`'s attempt counts and the telemetry, so it cannot precede the
 engine. It closes the MVP because it is the step that makes the framework match its own name.
 
 ### The full scope
 
-Cycle boundaries in state · `ledger` per cycle · threshold configuration · lesson writing ·
+Cycle boundaries in state · `telemetry` per cycle · threshold configuration · lesson writing ·
 `lessons.md` · JIT feed-forward into Plan · lesson closing rule · Process Analyst consuming the
 ledger · sprint-level metrics.
 
@@ -210,13 +221,13 @@ only when a threshold is crossed and a sentence needs writing.
 N consecutive cycles, then stops loading. Without it the JIT context grows without bound and the
 framework accumulates advice nobody needs — a slower version of the problem it exists to solve.
 
-> **Definition of done:** three consecutive cycles produce ledger entries; a repeated reason code
+> **Definition of done:** three consecutive cycles produce telemetry traces; a repeated reason code
 > across them writes one lesson; that lesson appears in the next cycle's Plan context and stops
 > appearing once the pattern clears.
 
 ---
 
-## Phase 4 · Brownfield — deferred entirely
+## Phase 7 · Brownfield — deferred entirely
 
 Not in the MVP, and the reason is better than sequencing.
 
@@ -237,7 +248,7 @@ references · `specs-fold` at cycle close · bootstrap with everything inferred 
 
 ## Surface consolidation
 
-**41 commands → 17. 16 agents → 11. 10 phases → 10.**
+**41 commands → 19. 16 agents → 12. 10 phases → 10.**
 
 Read before porting anything in Phase 0. Porting 41 TOML files to 41 skills locks in surface
 area that the v2 design has already made redundant, and is *more* work than porting 17.
@@ -289,11 +300,11 @@ opt-in file and is therefore always enforced.
 | `/stories:sprint` | **deferred** | L4 only |
 | `/classify` `/validate` `/design` `/stories` `/spdd-update` `/spdd-sync` `/status` `/help` | unchanged | Each does one thing nothing else does |
 
-**Result — 17 skills:** `classify` · `discover` · `plan` · `validate` · `architect` · `design` ·
+**Result — 19 skills:** `classify` · `discover` · `plan` · `validate` · `architect` · `design` ·
 `stories` · `build` · `test` · `test-strategy` · `review` · `refactor` · `learn` · `spdd-update` ·
 `spdd-sync` · `status` · `help`.
 
-### Agents: 16 → 11
+### Agents: 16 → 12
 
 | Change | Basis |
 |---|---|
@@ -302,7 +313,7 @@ opt-in file and is therefore always enforced.
 | `project-setup` → **`engine init`** | Filling templates and initialising state is deterministic |
 | `builder` → **deferred** | See below |
 
-**Result — 11 agents:** analyst · product-manager · validator · architect · ux-designer ·
+**Result — 12 agents:** analyst · product-manager · validator · architect · ux-designer ·
 scrum-master · developer · test-engineer · security-reviewer · code-reviewer (11 dimensions) ·
 process-analyst.
 
@@ -384,39 +395,85 @@ percentage is of the complete v2 scope.
 
 | # | Track | Step | Cum. | In MVP |
 |---|---|---|------|--------|
+| 0 | Decisions | **Record every decision — the 15 step-0 documents. No code before this** | — | ✅ |
 | 1 | Migration | Fix `/task:classify` promotion rule — median, two-criteria minimum, exclude generated files, add reversibility cap | 2% | ✅ |
-| 2 | Migration | `core/` — move `_praxis/` content unchanged | 6% | ✅ |
-| 3 | Migration | `engine/` skeleton; port the 4 Python hook scripts | 10% | ✅ |
-| 4 | Migration | Retire the 3 `.sh`/`.ps1` pairs into single Python implementations | 13% | ✅ |
-| 5 | Migration | `adapters/antigravity/` — `plugin.json`, `hooks.json`, `rules/` | 16% | ✅ |
-| 6 | Migration | Consolidate 41 → 17; port the 10 L1/L2-path skills; merge dev agents and fold a11y/docs into code-reviewer | 21% | ✅ |
-| 7 | Migration | `AGENTS.md` canonical; map governance to Antigravity settings | 23% | ✅ |
-| 8 | Migration | **Delete `.gemini/`** | 24% | ✅ |
-| 9 | Engine | `state.py` — single writer for `status.yaml` | 28% | ✅ |
-| 10 | Engine | `verdict.py` — gates 7/8/9 computed, attempt counting | 33% | ✅ |
-| 11 | Engine | `doctor.py` — the 7 consistency checks | 38% | ✅ |
-| 12 | Engine | `transitions.yaml` + `route` | 43% | ✅ |
-| 13 | Adaptive | `engine plan` — deterministic tier seed | 46% | ✅ |
-| 14 | Adaptive | `execution-plan.md` artifact + Gate 0 | 50% | ✅ |
-| 15 | Adaptive | `route` honours the approved plan | 52% | ✅ |
-| 16 | PDCL | `ledger` + cycle boundaries in state | 55% | ✅ |
-| 17 | PDCL | Threshold aggregation + lesson writing | 58% | ✅ |
-| 18 | PDCL | `lessons.md` + JIT feed-forward + closing rule | **60%** | ✅ |
-| 19 | — | **Validate: run one full cycle of the Observability project on the MVP** | 64% | — |
-| 20 | Migration | Port the remaining 7 consolidated skills | 69% | |
-| 21 | Engine | `check-batch` — `BATCH_LIMIT_EXCEEDED` finally computed | 71% | |
-| 22 | Engine | `validate-canvas` — canvas schema validation | 74% | |
-| 23 | Adaptive | Opt-in governance extensions, blocking once selected | 78% | |
-| 24 | Adaptive | Structured multiple-choice questions in files | 80% | |
-| 25 | PDCL | Process Analyst reads the ledger; sprint metrics | 82% | |
-| 26 | Engine | `trace` — requirement → story → canvas → test matrix | 84% | |
-| 27 | Brownfield | `specs/` structure; canvas sections gain baseline references | 88% | |
-| 28 | Brownfield | `specs-fold` at cycle close | 91% | |
-| 29 | Brownfield | Bootstrap `specs/` from an existing codebase — **needs Code Memory** | 96% | |
-| 30 | Brownfield | `/change:propose` entry point; Gate 6 requires a capability reference | 100% | |
+| 2 | Migration | `core/` — move `_praxis/` content unchanged, so everything below reads from its final home | 4% | ✅ |
+| 3 | Engine | `engine/` skeleton, `uv` + Ruff toolchain, **first test** — the framework's own coverage gate stops being red | 7% | ✅ |
+| 4 | Engine | `state.py` — single writer for `status.yaml` | 10% | ✅ |
+| 5 | Engine | `verdict.py` — gates 7/8a/9 computed, attempt counting | 14% | ✅ |
+| 6 | Engine | **`doctor.py`** — the 10 checks, absorbing `tools/check-docs.py`. *Everything below is verifiable as it is written* | 18% | ✅ |
+| 7 | Migration | Retire the 3 `.sh`/`.ps1` pairs into single Python implementations | 20% | ✅ |
+| 8 | Engine | `transitions.yaml` + `route`, with `execution` and `tier` columns | 23% | ✅ |
+| 9 | Migration | Consolidate the surface: 41 → 19 skills, 16 → 12 agents; split the reviewer | 26% | ✅ |
+| 10 | Migration | `adapters/antigravity/` — `plugin.json`, `hooks.json`, `rules/`, skills | 30% | ✅ |
+| 11 | Migration | `adapters/claude-code/` — commands, subagents, hooks, `permissions.deny` | 34% | ✅ |
+| 12 | Migration | `AGENTS.md` canonical; governance mapped in both adapters | 35% | ✅ |
+| 13 | Migration | **Delete `.gemini/`** | 36% | ✅ |
+| 14 | Interaction | **Guided mode** — the loop executes `route`; expert mode is auto-advance off | 39% | ✅ |
+| 15 | Interaction | Mid-flight interjection triaged into the spec; `SPEC_CHANGED_BY_INTERJECTION` | 41% | ✅ |
+| 16 | Guardrails | `toolchain-profile.yaml` + setup wizard + the per-language matrix | 44% | ✅ |
+| 17 | Guardrails | `engine compile-acceptance` — canvas §R → `.feature`, zero model | 47% | ✅ |
+| 18 | Guardrails | Gate 7 extended: **computed maintainability** — Ruff, mypy, radon, complexipy, pylint duplication | 50% | ✅ |
+| 19 | Guardrails | Gate 8a extended: mutation score (cosmic-ray) + baseline + property-based presence | 53% | ✅ |
+| 20 | Guardrails | Gate 8b — chartered exploratory session, blocked until 8a is green | 55% | ✅ |
+| 21 | Guardrails | Anti-tampering: write scoping in both adapters + `ACCEPTANCE_DRIFT` | 58% | ✅ |
+| 22 | Review | 5R rubric in the three reviewers: §1–§5, verified evidence, refutation pass, always-on dependencies and architecture, intensity, judge ≠ author | 61% | ✅ |
+| 23 | Observability | `engine telemetry` — OTLP JSONL, phase spans **and** `gen_ai.*` spans | 65% | ✅ |
+| 24 | Observability | `engine dashboard` — self-contained HTML | 67% | ✅ |
+| 25 | Adaptive | `engine plan` — deterministic tier seed | 69% | ✅ |
+| 26 | Adaptive | `execution-plan.md` + Gate 0, always recorded and conditionally blocking; `decided_by` attribution | 72% | ✅ |
+| 27 | Adaptive | `route` honours the approved plan | 73% | ✅ |
+| 28 | PDCL | Cycle boundaries in state; the ledger as a projection over telemetry | 76% | ✅ |
+| 29 | PDCL | Threshold aggregation + `lessons.md` + JIT feed-forward + closing rule | **79%** | ✅ |
+| — | — | **🎯 Benchmark: login with KYC, PRAXIS against a lightweight baseline** | — | — |
+| 30 | Migration | Port the remaining consolidated skills, in both adapters | 83% | |
+| 31 | Security | **MITRE ATLAS** threat-modelling input wired into Phase 4 | 85% | |
+| 32 | Guardrails | Recursive verification — the checkers check themselves | 87% | |
+| 33 | Engine | `check-batch` — `BATCH_LIMIT_EXCEEDED` finally computed | 88% | |
+| 34 | Engine | `validate-canvas` — canvas schema validation | 89% | |
+| 35 | Adaptive | Opt-in governance extensions, blocking once selected | 91% | |
+| 36 | Adaptive | Structured multiple-choice questions in files | 92% | |
+| 37 | Observability | Tier-2 recipes: Phoenix / Langfuse compose files | 93% | |
+| 38 | PDCL | Process Analyst queries the telemetry; sprint metrics | 94% | |
+| 39 | Engine | `trace` — requirement → story → canvas → test matrix | 95% | |
+| 40 | Brownfield | `specs/` structure; canvas sections gain baseline references | 97% | |
+| 41 | Brownfield | `specs-fold` at cycle close | 98% | |
+| 42 | Brownfield | Bootstrap `specs/` from an existing codebase — **needs Code Memory** | 99% | |
+| 43 | Brownfield | `/change:propose`; Gate 6 requires a capability reference | 100% | |
 
-**Step 19 is not ceremony.** It is the step that decides whether steps 20–30 are worth doing. A
-track that the observability project never made you want is a track you did not need.
+### Why the engine comes before the adapters
+
+An earlier version of this ladder put the whole migration first, on the grounds that Gemini CLI is
+gone and nothing can be validated without a harness. That ordering contradicted two design
+documents and, more importantly, it did not work.
+
+Steps 10 and 11 have a stated acceptance criterion — **no adapter file exceeds ~40 lines of
+non-invocation prose** — and only `doctor` can check it. With `doctor` at step 12 of the old
+ordering, both adapters would have been written with no way to verify the one property that makes
+them adapters, and checked retroactively six steps later. **That is precisely the pattern that left
+the State Engine inert**: a mechanism designed, written, and never exercised.
+
+The engine is the one component whose correctness depends on nothing else: it is harness-neutral
+and testable with pytest alone. So it can come first, and once `doctor` exists at step 6, every
+subsequent step is verifiable as it is written rather than in retrospect.
+
+**The honest cost: nothing runs on a harness until step 10.** Steps 3–9 produce a tested Python
+package and no user-visible capability. That is a real stretch without gratification, accepted
+deliberately — the alternative is building the migration on top of checks that do not exist yet.
+
+**MVP = 79%.** That is not scope creep against the original 60%: three of the four increments
+*replace* work rather than adding it — telemetry replaces the bespoke YAML ledger with the same
+data in a standard format, the guardrails populate the opt-in extension mechanism that was already
+designed, and the 5R rubric replaces the reviewer's ad-hoc dimension list. The genuinely new work
+is the second adapter — cheap, because the concept mapping is close to 1:1 — plus the computed
+maintainability gate, the dashboard, guided mode and gate 8b.
+
+**Step 9 stays ahead of both adapters.** Converting 41 commands and *then* consolidating to 19
+would mean doing the conversion twice, once per harness.
+
+**The benchmark is not ceremony.** It decides whether steps 30–43 are worth doing at all — and,
+under [D-0044](decisions.md), whether the steps already built survive. A track the benchmark never
+made you want is a track you did not need.
 
 ---
 
@@ -443,7 +500,7 @@ flowchart TD
     L -- "fail" --> J
     L -- "pass" --> M["/review-security"]
     M --> N["engine verdict --gate 9<br/>finding counts by severity"]
-    N --> O["LEARN — engine ledger<br/>reason codes · attempts · cost · duration"]
+    N --> O["LEARN — engine telemetry<br/>reason codes · attempts · cost · duration"]
     O --> P{"threshold crossed?"}
     P -- "no" --> R["silent append"]
     P -- "yes" --> Q["lesson written to lessons.md"]
@@ -493,7 +550,7 @@ sequenceDiagram
     AGY->>EN: engine verdict --gate 9 --findings 0
     EN->>AR: gate_9 pass
 
-    EN->>AR: ledger append — 2 attempts, EDGE_CASE_MISSING, tokens, duration
+    EN->>AR: telemetry close — 2 attempts, EDGE_CASE_MISSING, tokens, duration
     EN->>EN: threshold check
     EN->>AR: lessons.md — "Safeguards added late in 3 of 4 cycles"
     Note over H,AR: next cycle loads that lesson before planning
@@ -554,7 +611,7 @@ flowchart TB
     end
 
     subgraph CO [" core/ — HARNESS-NEUTRAL "]
-        AG2["11 agents"]
+        AG2["12 agents"]
         WF2["30 workflows"]
         GV2["governance"]
         TP2["templates"]
@@ -568,7 +625,7 @@ flowchart TB
         DR["doctor — 7 consistency checks"]
         RT["route — lookup over transitions.yaml"]
         PL["plan — tier seed"]
-        LD["ledger — reason codes · attempts · cost"]
+        LD["telemetry — reason codes · attempts · cost"]
         DF["drift"]
     end
 
@@ -704,6 +761,27 @@ distribution to set one against and inventing a number here would be the exact f
 refoundation removed. It is reported, and a large gap in PRAXIS's favour is an argument for
 tolerating a worse cost ratio — an argument to be made explicitly, in writing, not assumed.
 
+### The task, fixed in advance
+
+**A login with KYC verification.** Chosen and recorded here **before** the MVP is built, which is
+the condition D-0044 attaches to its own validity: a task selected afterwards is a task selected to
+be won.
+
+It is the right size for the question being asked. Large enough to activate most of what PRAXIS
+claims to be for — authentication and authorisation, PII handling, an external verification
+provider with its failure modes, document upload, regulatory constraints, an audit trail, and a
+state machine with more than a happy path. Small enough that both runs finish in a session, which
+matters because a benchmark nobody can afford to repeat is measured once and believed forever.
+
+It also exercises every pillar of the 5R rubric rather than a subset: ② Risk is the whole point,
+⑤ Resilience is unavoidable with a third-party provider in the path, and ① Architecture has
+somewhere real to go wrong — a KYC provider leaking into the domain layer is the textbook
+dependency-direction defect, and no linter sees it.
+
+Expected tier: **L2**. That is deliberate — L2 is where the friction measured in
+[`design/interaction-model.md`](design/interaction-model.md) was worst, so the benchmark runs the
+case the framework is most at risk of losing.
+
 ---
 
 ## Decisions
@@ -727,15 +805,35 @@ a cut, if it comes, is directed by evidence rather than by taste. Against it: th
 which baseline and which task are chosen, so both must be fixed and written down **before** the
 MVP is built, or the benchmark becomes a search for a task PRAXIS happens to win.
 
+### D-0045 · The benchmark task is a login with KYC verification — accepted · 2026-08-06
+**Context** — D-0044 makes its own validity conditional on the task being fixed in advance. The
+task has to activate enough of the framework to be a fair test of what it claims, while staying
+small enough that both runs can be repeated rather than measured once and believed.
+**Decision** — a login with KYC verification, at tier **L2**. It exercises authentication and
+authorisation, PII handling, an external provider with real failure modes, document upload,
+regulatory constraints, an audit trail and a non-trivial state machine — and it puts every 5R
+pillar in play rather than a subset.
+**Rejected** — (a) a CRUD endpoint or similar small task: it activates almost nothing PRAXIS is
+for, so a good result would prove nothing and a bad one would be unfair; (b) a full system: it
+cannot be run twice, which turns the benchmark into an anecdote; (c) choosing after the MVP is
+built, which D-0044 already rules out.
+**Consequences** — the comparison runs on the tier where the measured friction was worst, so the
+framework is tested on the case it is most likely to lose rather than the one it handles best.
+Against it: a single task cannot generalise — a security-heavy task plausibly favours a framework
+whose differentiators are security-heavy, and that bias must be stated when the result is reported
+rather than discovered by a reader.
+
 ---
 
 ## Related
 
-- [`design/interaction-model.md`](design/interaction-model.md) — the benchmark that motivated this, and the user-facing surface
-
 - [`roadmap.md`](roadmap.md) — what v2 is and why, in dependency order
-- [`design/harness-adapters.md`](design/harness-adapters.md) — Phase 0 in full
-- [`design/deterministic-engine.md`](design/deterministic-engine.md) — Phase 1 in full
-- [`design/adaptive-plan.md`](design/adaptive-plan.md) — Phase 2 in full
-- [`design/pdcl-loop.md`](design/pdcl-loop.md) — Phase 3 in full
-- [`design/brownfield.md`](design/brownfield.md) — Phase 4 in full
+- [`decisions.md`](decisions.md) — why each of these choices was made, and what was rejected
+- [`design/deterministic-engine.md`](design/deterministic-engine.md) — Phase 0 in full
+- [`design/harness-adapters.md`](design/harness-adapters.md) — Phase 1 in full
+- [`design/interaction-model.md`](design/interaction-model.md) — Phase 2, and the benchmark that motivated it
+- [`design/guardrails.md`](design/guardrails.md) · [`design/review-rubric.md`](design/review-rubric.md) — Phase 3 in full
+- [`design/observability.md`](design/observability.md) — Phase 4 in full
+- [`design/adaptive-plan.md`](design/adaptive-plan.md) — Phase 5 in full
+- [`design/pdcl-loop.md`](design/pdcl-loop.md) — Phase 6 in full
+- [`design/brownfield.md`](design/brownfield.md) — Phase 7 in full

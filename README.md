@@ -6,14 +6,11 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-yellow.svg)](https://opensource.org/license/apache-2.0)
 ![Status](https://img.shields.io/badge/Status-research-orange.svg)
 
-> ⚠️ **Status: personal research project.** Experimental, not used in production, not
-> independently audited. The design decisions are documented and the mechanisms are readable in
-> the source; the results are not third-party validated. Built and tested on Gemini CLI, which
-> Google retired on 2026-06-18 — migration to Antigravity CLI is in progress.
+> ⚠️ **Status: personal research project.** Experimental, not used in production, not independently
+> audited. Design decisions are documented and mechanisms are readable in the source; results are
+> not third-party validated. Built on Gemini CLI, retired 2026-06-18 — migrating to two harnesses.
 
-**praxis** (πρᾶξις) — action informed by reflection, and reflection informed by action. Not an acronym.
-
----
+**praxis** (πρᾶξις) — action informed by reflection, reflection informed by action. Not an acronym.
 
 ## The problem
 
@@ -22,10 +19,13 @@ up. A methodology written as documents is a set of warnings, not constraints —
 long as the model's attention does.
 
 The second failure is subtler. When a generated implementation turns out wrong, the instinct is to
-patch the code. The specification that produced it stays wrong, so the next generation reproduces
-the defect, and the spec drifts from the system until it is fiction. PRAXIS attacks both: every
-rule is attached to a mechanism that can refuse, and the specification — not the code — is what
-you fix when reality disagrees.
+patch the code. The specification that produced it stays wrong, the next generation reproduces the
+defect, and the spec drifts from the system until it is fiction.
+
+The third is one most frameworks create: the same agent writes the code *and* the tests that judge
+it, so softening a test is the cheapest way out of a failing loop. PRAXIS attacks all three — rules
+attached to mechanisms that can refuse, the spec rather than the code as what you fix, and
+judgement structurally separated from production.
 
 ## The approach
 
@@ -34,21 +34,20 @@ Enforcement is layered, from methodology down to infrastructure:
 
 | Layer | What it does |
 |---|---|
-| **1 · Methodology** | 10 phases, 16 functional agents, 41 commands, artifact chain, five scale levels |
+| **1 · Methodology** | 10 phases, functional agents, artifact chain, five scale levels |
 | **2 · Governance** | DORA capability map, four security domains (OWASP Web + LLM + Agentic, NIST AI RMF), Definition of Ready / Done |
-| **3 · Infrastructure** | `settings.json` policy, hooks, sandboxing, checkpointing, secret redaction |
+| **3 · Infrastructure** | Harness policy, hooks, write scoping, sandboxing, secret redaction |
 | **4 · Phase-contextual** | Approval mode and tool access change with the active phase |
 
-**There is no orchestrator agent.** Routing is a lookup against a transition table keyed on
+**No model decides the sequence.** Routing is a lookup against a transition table keyed on
 `(current phase, gate verdict, project level)`, in
 [`orchestration-rules.md`](_praxis/governance/orchestration-rules.md). An LLM asked to dispatch
-other LLMs hallucinates routing, drifts from its role, and spends tokens deciding what should be a
-lookup. v1.0 had that problem; v1.1 made routing a table. Agents never invoke agents — they read
-artifacts.
+other LLMs hallucinates routing and spends tokens deciding what should be a lookup. Agents never
+invoke agents — they read artifacts.
 
 **The specification is binding.** Stories produce a **REASONS Canvas** — Requirements, Entities,
 Approach, Structure, Operations, Norms, Safeguards — approved by a human at Gate 6. Code is
-generated from it, tests derive strictly from it, and when a gate fails on a missing edge case the
+generated from it and tests derive strictly from it; when a gate fails on a missing edge case, the
 framework routes you to fix the canvas and regenerate. Patching code in place is forbidden.
 
 ## Status by layer
@@ -58,18 +57,22 @@ The framework is mid-rebuild. This table is the authority on what runs today.
 | Capability | State | Notes |
 |---|---|---|
 | 10 phases, gates, artifact chain | **Works** | [`docs/phases.md`](docs/phases.md) |
-| 16 functional agents, 41 commands | **Works** (Gemini CLI) | TOML commands; Antigravity port pending |
+| 16 functional agents, 41 commands | **Works** (Gemini CLI) | TOML commands; harness port pending |
 | REASONS Canvas + SPDD sync rules | **Works** | [`docs/reasons-canvas.md`](docs/reasons-canvas.md) |
-| Governance layer (OWASP ×3, NIST, ISTQB) | **Works** | Reference material consumed just-in-time |
-| Hooks: secret scan, audit, canvas events, drift | **Works** | `.gemini/scripts/` |
-| State Engine — verdict persistence | **Partially wired** | The writer is argument-driven and was never invoked. Invocation is now contracted in [`helpers.md`](_praxis/helpers.md); reliability needs the engine |
+| Governance layer (OWASP ×3, NIST, ISTQB) | **Works** | Consumed just-in-time, not preloaded |
+| Hooks: secret scan, audit, canvas events, drift · doc self-checks | **Works** | `.gemini/scripts/` · `python tools/check-docs.py` |
+| State Engine — verdict persistence | **Partially wired** | The writer is argument-driven and was never invoked; invocation is now contracted in [`helpers.md`](_praxis/helpers.md), but reliability needs the engine |
 | Routing determinism | **Partially wired** | A table lookup performed by the model, not by code |
-| Antigravity CLI support | **In migration** | [`docs/design/harness-adapters.md`](docs/design/harness-adapters.md) |
+| Harness adapters (Antigravity, Claude Code) | **In migration** | [`docs/design/harness-adapters.md`](docs/design/harness-adapters.md) |
 | Deterministic engine (Python) | **Designed, not built** | [`docs/design/deterministic-engine.md`](docs/design/deterministic-engine.md) |
-| Plan-Do-Check-Learn per cycle | **Designed, not built** | [`docs/design/pdcl-loop.md`](docs/design/pdcl-loop.md) |
-| Cost / token / retry ledger | **Designed, not built** | Prerequisite for any efficiency claim — [`docs/design/deterministic-engine.md`](docs/design/deterministic-engine.md) |
-| Adaptive execution plan | **Designed, not built** | [`docs/design/adaptive-plan.md`](docs/design/adaptive-plan.md) |
-| Brownfield support (delta specs) | **Designed, not built** | [`docs/design/brownfield.md`](docs/design/brownfield.md) |
+| Guardrails: four test layers, computed maintainability, 5R review | **Designed, not built** | [`guardrails.md`](docs/design/guardrails.md) · [`review-rubric.md`](docs/design/review-rubric.md) |
+| Telemetry (OTLP) and dashboard | **Designed, not built** | Prerequisite for any efficiency claim — [`observability.md`](docs/design/observability.md) |
+| Guided mode — one command per cycle | **Designed, not built** | [`interaction-model.md`](docs/design/interaction-model.md) |
+| Plan-Do-Check-Learn per cycle · adaptive plan | **Designed, not built** | [`pdcl-loop.md`](docs/design/pdcl-loop.md) · [`adaptive-plan.md`](docs/design/adaptive-plan.md) |
+| Brownfield support (delta specs) | **Designed, not built** | [`brownfield.md`](docs/design/brownfield.md) |
+
+Every design decision is recorded with its rejected alternatives and its costs in
+[`docs/decisions.md`](docs/decisions.md).
 
 ## The core loop
 
@@ -80,34 +83,29 @@ CHECK   Test · Review                                              →  gate ve
 LEARN   Retro                                                      →  what the failures taught
 ```
 
-Today Learn runs once per sprint, and only at levels 3 and above. It is being made to run every
-cycle: reason codes, canvas events and gate attempt counts are already machine-readable, so
-aggregating them costs a script invocation rather than a retrospective. Patterns that cross a
-threshold load as context into the next Plan.
+Learn runs once per sprint today, and only at levels 3 and above. It is being made to run every
+cycle — the inputs are already machine-readable, so aggregating them is a query, not a ceremony.
 
-## What using it looks like
+## What a cycle looks like today
 
 A medium feature — level 2, so Discover, Design and Retro are skipped.
 
 ```bash
-/task:classify "add rate limiting to the public API"    # → Level 2 · entry: /plan:brief
-/plan:brief                # → _praxis-output/planning/brief.md
-/validate:requirements     # atomic · INVEST · complete · conflict-free · what/where/why
-                           #   Gate 3 must pass before architecture starts
-/architect:design          # → architecture.md + ADRs
-/architect:readiness       # Gate 4 blocks below 90%
-/stories:breakdown         # → stories, each with a REASONS Canvas. Gate 6 is YOUR
-                           #   approval signature — nothing generates code until you sign
-/build:story STORY-003     # generates from canvas §Operations only. Gate 7: compile ·
-                           #   lint · type · complexity ≤10 · ≤500 lines · full suite green
-/test:generate STORY-003   # cases derived from §R/§O/§Safeguards — improvisation forbidden
-                           #   Gate 8: coverage ≥80% lines / ≥70% branches
+/task:classify "add rate limiting to the public API"   # → Level 2 · entry: /plan:brief
+/plan:brief                # → planning/brief.md
+/validate:requirements     # atomic · INVEST · complete · conflict-free. Gate 3
+/architect:design          # → architecture.md + ADRs.  readiness → Gate 4 ≥90%
+/stories:breakdown         # → a REASONS Canvas per story. Gate 6 is YOUR signature;
+                           #   nothing generates code until you sign
+/build:story STORY-003     # from canvas §Operations only. Gate 7: compile · lint · type ·
+                           #   complexity ≤10 · ≤500 lines · full suite green
+/test:generate STORY-003   # cases from §R/§O/§Safeguards. Gate 8: coverage 80/70
 ```
 
-When Gate 7 fails because an edge case was missing from Safeguards, the engine does not tell you to
-patch the code — it routes to `/spdd:prompt-update STORY-003`, you amend the canvas, re-approve,
-and `/build:story` regenerates. Spec and code cannot drift apart, because drifting is the thing
-that fails the gate. `/status` reports where you are; `/praxis:next` prints the next command.
+When Gate 7 fails on an edge case missing from Safeguards, the engine routes to
+`/spdd:prompt-update STORY-003`: amend the canvas, re-approve, regenerate. Drifting is what fails
+the gate. **Those are eight typed commands for a route the engine already computes** — the friction
+guided mode removes in [`docs/design/interaction-model.md`](docs/design/interaction-model.md).
 
 ## Install
 
@@ -119,81 +117,84 @@ cd my-project && gemini --checkpointing
 /project:verify     # checks for unfilled placeholders
 ```
 
-Requires Python ≥3.9 for the hooks and Git ≥2.30. Docker optional for sandboxing. `yq` (Unix) or
-`powershell-yaml` (Windows) is required by the verdict writer.
+Requires Python ≥3.9 and Git ≥2.30. `yq` (Unix) or `powershell-yaml` (Windows) is needed by the
+current verdict writer; the engine removes that. Own toolchain: [`pyproject.toml`](pyproject.toml).
 
 ## Design decisions
 
 **Enforce, don't advise** — every rule should have a mechanism that can refuse; rules that can only
-be advised are marked `[advisory]` rather than dressed up as controls. **Load only what you need** —
-each phase reads its predecessor's output, not the project history. **Sub-promise** — describe the
-mechanism, don't adjective the quality. No self-assigned scores appear anywhere in this repository;
-the DORA alignment map lists mechanisms and file paths instead.
+be advised are marked `[advisory]`. **Load only what you need** — each phase reads its predecessor's
+output, not the project history. **Sub-promise** — describe the mechanism, don't adjective the
+quality; no self-assigned scores appear anywhere in this repository.
 
 **Determinism is the principal efficiency mechanism.** Every decision moved from the model into
 code saves twice: the tokens not spent deciding, and — usually larger — the agentic loop not re-run
 because the model answered differently than last time. So "where can this be deterministic?" is an
-efficiency question before it is a correctness question. Structural limits that exist today:
-≤500-line batches, JIT context loading, the artifact chain, phase skipping, a zero-token audit path.
+efficiency question before it is a correctness question. **None of it is measured, and that now has
+a deadline** — the benchmark below. Until then, treat every efficiency statement here as a claim
+about the design; see [`docs/green-and-efficiency.md`](docs/green-and-efficiency.md).
 
-**None of that is measured.** PRAXIS records stories, coverage, findings and gate outcomes — no
-tokens, no cost, no retries. Structural prevention is a design argument, not a number, and a
-framework that claims efficiency while measuring nothing is asking to be taken on faith. The cost
-ledger is the fix; until it ships, treat every efficiency statement here as a claim about the
-design. See [`docs/green-and-efficiency.md`](docs/green-and-efficiency.md).
+**The framework runs its own guardrails**, at the critical-path thresholds it publishes: Ruff
+strict, `mypy --strict`, complexity checked by two implementations, dependency scanning, 90%
+coverage. That gate is red today because the engine has no tests yet — the honest state to be in.
 
 ## Known limitations
 
 - **The verdict writer was never invoked.** No hook called it, no command called it, and agents were
   forbidden from writing those keys — so gate state stayed `unknown` and routing stalled. The
   invocation contract is now documented; reliability requires the engine.
-- **Gate criteria are judged, not computed.** Coverage numbers and exit codes are compared by a
-  model, so two runs of the same gate on the same artifacts can disagree.
-- **Phase-contextual approval modes are prompt-based.** Gemini CLI has no per-command
-  `settings.json` switching, so Layer 4's real enforcement strength is Layer 1's.
-- **`BATCH_LIMIT_EXCEEDED` exists as a reason code and nothing computes it.**
+- **Gate criteria are judged, not computed**, so two runs of the same gate on the same artifacts can
+  disagree. **`BATCH_LIMIT_EXCEEDED` exists as a reason code and nothing computes it.**
+- **The same agent writes the code and the tests that judge it.** Layer separation is a `Scope`
+  line nothing enforces — and it overlaps: `src/**` contains `src/*.test.ts`.
+- **An L2 cycle costs eight typed commands** for a route the engine already computes.
 - **Greenfield-shaped.** The pipeline starts at Discover; there is no persistent record of what an
-  existing system already does.
-- **No independent validation.** One author, no external users, no audit.
+  existing system already does. **No independent validation** — one author, no external users.
 
-## Where this is going
+## Where this is going, and how it gets judged
 
-Five tracks: Antigravity migration → deterministic engine → adaptive execution plans → per-cycle
-Plan-Do-Check-Learn → brownfield delta specs. Rationale in [`docs/roadmap.md`](docs/roadmap.md);
-execution order, the MVP slice of each, and the surface consolidation the migration carries —
-41 commands to 17, 16 agents to 11, gates unchanged — in [`docs/mvp.md`](docs/mvp.md).
+Eight tracks: harness adapters → deterministic engine → guardrails and review → observability →
+interaction model → per-cycle Plan-Do-Check-Learn → adaptive execution plans → brownfield delta
+specs. Rationale in [`docs/roadmap.md`](docs/roadmap.md); order, MVP slice and the surface
+consolidation — 41 commands to 19, 16 agents to 12, five a user must know — in [`docs/mvp.md`](docs/mvp.md).
+
+**The MVP is not accepted because it runs.** It is measured against a lightweight baseline on the
+same task, scored on cost, wall-clock, quality and survivability. If PRAXIS costs more than 1.5×
+for less than +0.5 of quality, it has failed and scope gets cut. That criterion exists because a
+comparable heavyweight framework benchmarked at more than twice the cost for +0.3 of quality:
+heavier bought documentation, not better software. Nothing here is exempt from disproving it.
 
 ## Documentation
 
-[Architecture](docs/architecture.md) · [The 10 phases](docs/phases.md) ·
+**Start with [Decisions](docs/decisions.md)** — every design choice, its rejected alternatives and
+its costs. Then [Architecture](docs/architecture.md) · [Phases](docs/phases.md) ·
 [Agents and commands](docs/agents-and-commands.md) · [REASONS Canvas](docs/reasons-canvas.md) ·
-[SPDD](docs/spdd.md) · [Governance and security](docs/governance.md) ·
-[Efficiency and sustainability](docs/green-and-efficiency.md) · [Builder system](docs/builders.md) ·
-[Roadmap](docs/roadmap.md) · [MVP plan](docs/mvp.md) · [Design docs](docs/design/) · [Reference](docs/reference/)
+[SPDD](docs/spdd.md) · [Governance](docs/governance.md) · [Efficiency](docs/green-and-efficiency.md) ·
+[Builder](docs/builders.md) · [Roadmap](docs/roadmap.md) · [MVP](docs/mvp.md) ·
+[Design docs](docs/design/) · [Reference](docs/reference/)
 
 ## Lineage — a synthesis, with the borrowings named rather than absorbed
 
-- **[SPDD](https://martinfowler.com/articles/structured-prompt-driven.html)** (Zhang & Xia) — the spine
-  of v1.1: the structured prompt as a versioned artifact (the REASONS Canvas), the HA skills as Gate 6
+- **[SPDD](https://martinfowler.com/articles/structured-prompt-driven.html)** (Zhang & Xia) — the
+  spine: the structured prompt as a versioned artifact (the REASONS Canvas), HA skills as Gate 6
   criteria, Sync-not-Handoff.
-- **[BMAD Method](https://bmad-method.org)** (BMad Code Organization, MIT) — five scale levels, the
-  Builder module, token-optimised shared helpers, functional rather than persona agents, YAML
-  persistent state. BMAD and BMAD-METHOD are trademarks of BMad Code, LLC.
+- **[BMAD Method](https://bmad-method.org)** (MIT) — five scale levels, the Builder, token-optimised
+  helpers, functional rather than persona agents. BMAD is a trademark of BMad Code, LLC.
 - **[AI-DLC](https://github.com/awslabs/aidlc-workflows)** (AWS) — the cycle rather than the sprint,
-  the execution plan that states what it skips and why, opt-in blocking extensions. In progress.
+  the execution plan that states what it skips and why, opt-in blocking extensions.
 - **[OpenSpec](https://github.com/Fission-AI/OpenSpec)** — current-behaviour specs versus change
-  proposals, and delta specs. **Not previously an influence** — earlier documentation listed it in
-  error. Being adopted deliberately now, for brownfield support.
-- **Refactoring Guru** — smells and techniques. **Working Backwards** — the PRFAQ. **IEEE 830 +
-  INVEST** — the validation pipeline. **ISTQB** — risk-based test design.
+  proposals, and delta specs. **Not previously an influence** — earlier docs listed it in error.
+- **Robert C. Martin's guardrails** — reduced human review as a *consequence* of strict automated
+  constraints. **4R + architecture** — the review rubric. **MITRE ATLAS** — adversary techniques.
+  **OpenTelemetry** · **Refactoring Guru** · **Working Backwards** · **IEEE 830 + INVEST** ·
+  **ISTQB**.
 
 ## License and responsibility
 
 Apache-2.0. See [LICENSE](LICENSE). Provided as is, without warranty. PRAXIS does not guarantee
-bug-free code, secure systems, production readiness, or regulatory compliance; its gates and controls
-are structural aids, not certifications. **The human operator is responsible for reviewing, validating
-and approving every AI-generated artifact before use.** The safety mechanisms — approval gates,
-blast-radius analysis, spec traceability, anti-regression — reduce risk; they do not eliminate it.
-
-Referencing a standard is not compliance with it. PRAXIS is not affiliated with, endorsed by, or
-sponsored by Google, OWASP, NIST, DORA, ISTQB, W3C, AWS, or any other organisation named here.
+bug-free code, secure systems, production readiness or regulatory compliance; its gates are
+structural aids, not certifications. **The human operator is responsible for reviewing, validating
+and approving every AI-generated artifact before use.** The safety mechanisms reduce risk; they do
+not eliminate it. Referencing a standard is not compliance with it. PRAXIS is not affiliated with,
+endorsed by or sponsored by Google, Anthropic, OWASP, NIST, DORA, ISTQB, W3C, MITRE, AWS, or any
+other organisation named here.
