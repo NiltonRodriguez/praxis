@@ -166,13 +166,20 @@ def scanned_files(root: pathlib.Path) -> list[pathlib.Path]:
         root: Repository root.
 
     Returns:
-        Markdown under ``docs/`` and ``_praxis/``, the README, and
-        ``pyproject.toml`` — which states the toolchain in prose and so
-        can drift the same way a document can.
+        Markdown under ``docs/``, ``_praxis/`` and ``benchmark/``, the
+        README, and ``pyproject.toml`` — which states the toolchain in
+        prose and so can drift the same way a document can.
+
+    ``benchmark/`` is in scope because it states counts and model
+    names that decide whether the MVP is accepted (D-0044). A surface
+    excluded from the checks is a surface that drifts unobserved,
+    which is the lesson this module exists to encode.
     """
+    bases = (root / "docs", root / "_praxis", root / "benchmark")
     files = [
         p
-        for base in (root / "docs", root / "_praxis")
+        for base in bases
+        if base.exists()
         for p in sorted(base.rglob("*.md"))
         if ".git" not in p.parts
     ]

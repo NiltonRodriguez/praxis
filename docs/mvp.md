@@ -782,6 +782,50 @@ Expected tier: **L2**. That is deliberate — L2 is where the friction measured 
 [`design/interaction-model.md`](design/interaction-model.md) was worst, so the benchmark runs the
 case the framework is most at risk of losing.
 
+### The protocol, fixed in advance
+
+D-0044 conditions its own validity on the task **and** the baseline being settled before the MVP
+exists. The task is above; everything else lives in [`../benchmark/`](../benchmark/README.md) and
+is summarised here. Seven parameters, all pinned, recorded as `D-0051`:
+
+| # | Parameter | Fixed value |
+|---|---|---|
+| 1 | Baseline | SPDD, archived by digest, with one recorded modification |
+| 2 | Harness and model | Claude Code both arms; each keeps its own per-phase routing, both on the same model generation |
+| 3 | Stopping condition | A Gherkin acceptance suite written and signed before either arm runs, owned by neither |
+| 4 | Measurement boundary | First prompt until that suite passes — retries and failed phases included |
+| 5 | Instrument | The harness transcript, not PRAXIS telemetry |
+| 6 | Repetitions | Three runs per arm; median and range, never mean |
+| 7 | Scoring | Blind, product only, clean-context reviewer, human tiebreak |
+
+Three of these carry a reason worth keeping close to the criterion they protect:
+
+**The stopping condition is external** because an arm that stops when its own gates go green and
+another that stops when a human calls it done are not the same finish line — and the bias runs
+against PRAXIS, which will have spent more precisely because it did more. Freezing acceptance
+before the work exists is D-0006 applied to the experiment instead of to the product.
+
+**The instrument is the harness**, because PRAXIS emits telemetry and the baseline emits none.
+Measuring one arm with its own instrument and the other by hand puts two accounting systems in
+charge of the result and makes a contestant its own referee — D-0014 generalised from the judge to
+the instrument. Since the transcript records a model per message, cost is reported twice: as run,
+and normalised to one price. The first says which costs less, the second which spends fewer tokens.
+
+**Scoring is blind and product-only** because the finding that started this was that a heavyweight
+framework bought documentation rather than software. A reviewer handed canvases and plans scores
+them. The corollary is accepted deliberately: process artifacts earn no credit in this score, which
+is D-0043 presenting its bill.
+
+**The baseline is not naive**, and the comparison is narrower and more interesting than it first
+looks. SPDD already carries the REASONS Canvas, the 4R-plus-architecture rubric, complexity
+tiering, per-phase model routing, a reviewer separated from the author, the never-invent-a-threshold
+rule, mandatory dependency scanning and mutation testing. PRAXIS took its canvas and its rubric from
+that lineage. What is left is one difference stated many ways — **computed rather than asked for** —
+and that is what the benchmark tests. A predictable consequence, recorded before the runs rather
+than after: quality will likely converge, the decision will fall mostly to cost, and the kill
+criterion is therefore more likely to fire here than against a weaker baseline. That is a fair test
+working, not a flaw in it.
+
 ---
 
 ## Decisions
@@ -822,6 +866,35 @@ framework is tested on the case it is most likely to lose rather than the one it
 Against it: a single task cannot generalise — a security-heavy task plausibly favours a framework
 whose differentiators are security-heavy, and that bias must be stated when the result is reported
 rather than discovered by a reader.
+
+### D-0051 · The benchmark is pre-registered, and the harness is the instrument — accepted · 2026-08-06
+**Context** — D-0044 makes its own validity conditional on the baseline being fixed in advance, and
+D-0045 fixed only the task. "A lightweight baseline" is not a fixed baseline: it does not say which
+harness, which model generation, when an arm is finished, who counts the tokens, how many runs, or
+what the reviewer is allowed to see. Each of those moves the result more than the difference being
+measured. Inspecting the candidate baseline made the gap concrete — it already implements canvas,
+rubric, tiering, model routing, author/reviewer separation, the report-do-not-invent rule,
+dependency scanning and mutation testing, so what remains under test is enforcement, not weight.
+**Decision** — pre-register the whole protocol in `benchmark/` before the MVP is built: baseline
+pinned by digest with every modification diffed, both arms on one harness and one model generation,
+a Gherkin stopping condition signed before any run and owned by neither framework, a measurement
+boundary that includes retries, the harness transcript as the sole instrument with cost reported
+both as-run and normalised, three runs per arm reported as median and range, and blind product-only
+scoring by a reviewer that produced neither output. Record limitations before the result, not after.
+**Rejected** — (a) fixing the baseline later, which D-0044 already rules out and which turns every
+subsequent parameter into a choice made with the answer in view; (b) measuring PRAXIS with its own
+telemetry, which is cheaper and makes a contestant its own referee — the same defect D-0014 forbids
+for review, one layer down; (c) giving the reviewer the full output including process artifacts,
+which re-measures documentation using the framework that produces the most of it; (d) a single run
+per arm, which D-0045 already calls an anecdote; (e) neutralising per-phase model routing to remove
+a variable, which would measure less than either framework actually is.
+**Consequences** — the central claim becomes falsifiable by an instrument neither side controls,
+and a cut, if it comes, is directed by evidence. The protocol also costs six full L2 runs before
+any of it can be read, and it forecloses arguments that would otherwise be available afterwards:
+process artifacts cannot be credited late, the boundary cannot be narrowed to a favourable phase,
+and a run cannot be discarded for being unrepresentative. Against it: with a baseline this close in
+methodology, quality will likely converge and the decision will fall to cost, which raises the
+chance the kill criterion fires — accepted, because a benchmark that cannot fail measures nothing.
 
 ---
 

@@ -177,6 +177,7 @@ beside the design they govern.
 | [D-0048](design/guardrails.md) | The toolchain is installed and run, not declared | `design/guardrails.md` |
 | [D-0049](design/guardrails.md) | Illustrative code inside guidelines is exempt from the formatter | `design/guardrails.md` |
 | [D-0050](design/guardrails.md) | Every temporary exclusion carries a check that outlives it | `design/guardrails.md` |
+| [D-0051](mvp.md) | The benchmark is pre-registered, and the harness is the instrument | `mvp.md` |
 
 ---
 

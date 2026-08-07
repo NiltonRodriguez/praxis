@@ -43,6 +43,12 @@ import register
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 PRAXIS = ROOT / "_praxis"
+#: The benchmark that decides whether the MVP is accepted (D-0044).
+#: In scope from the day the directory was created, not from the day
+#: someone notices it drifted: the recorded lesson is that a check's
+#: reach ages with the repository, and the fix is to widen it when the
+#: surface appears rather than after it rots.
+BENCHMARK = ROOT / "benchmark"
 
 #: Link targets not yet written. Reported, never hidden. Remove an
 #: entry the moment its file lands.
@@ -131,10 +137,10 @@ def python_files() -> list[pathlib.Path]:
     """Return the framework's own Python sources, sorted.
 
     Returns:
-        Sorted paths under ``tools/`` and ``engine/``.
+        Sorted paths under ``tools/``, ``engine/`` and ``benchmark/``.
     """
     found: list[pathlib.Path] = []
-    for folder in ("tools", "engine"):
+    for folder in ("tools", "engine", "benchmark"):
         base = ROOT / folder
         if base.is_dir():
             found += list(base.rglob("*.py"))
@@ -171,11 +177,15 @@ def check_links() -> None:
     """Gate that every relative Markdown link resolves.
 
     ``docs/`` and ``_praxis/`` link into each other; checking one
-    alone misses half of them.
+    alone misses half of them. ``benchmark/`` links into both.
     """
     broken: list[str] = []
     pending: list[str] = []
-    bases = markdown_files(DOCS) + markdown_files(PRAXIS)
+    bases = [
+        *markdown_files(DOCS),
+        *markdown_files(PRAXIS),
+        *markdown_files(BENCHMARK),
+    ]
     for path in bases:
         for match in LINK.finditer(path.read_text(encoding="utf-8")):
             target = match.group(1)
@@ -320,7 +330,12 @@ def check_markdown_style() -> None:
     """
     wide: list[str] = []
     trailing: list[str] = []
-    for path in [*markdown_files(DOCS), ROOT / "README.md"]:
+    authored = [
+        *markdown_files(DOCS),
+        *markdown_files(BENCHMARK),
+        ROOT / "README.md",
+    ]
+    for path in authored:
         if not any(part in MD_EXEMPT_DIRS for part in path.parts):
             _scan_style(path, wide, trailing)
     gate(
