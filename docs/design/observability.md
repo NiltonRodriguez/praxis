@@ -19,7 +19,7 @@ YAML file. The alternative — a proprietary ledger now and telemetry later — 
 data twice and reconciling it.
 
 **The framework demands of others what it does not do itself.**
-`_praxis/guidelines/observability-guidelines.md` §15.10 already states the correct rule:
+`core/guidelines/observability-guidelines.md` §15.10 already states the correct rule:
 *"Instrument with the OTel API, not vendor-specific SDKs — swap backends without code changes."*
 PRAXIS asks that of every system it builds and produces no telemetry of its own.
 

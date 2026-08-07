@@ -7,7 +7,7 @@ and code is generated from that structure rather than from a conversation.
 It is the PRAXIS implementation of SPDD's "structured prompt as a first-class artifact" — see
 [`spdd.md`](spdd.md). Renamed from v1.0's "AI Implementation Specs".
 
-**Template:** [`../_praxis/templates/reasons-canvas.md`](../_praxis/templates/reasons-canvas.md)
+**Template:** [`../core/templates/reasons-canvas.md`](../core/templates/reasons-canvas.md)
 
 ---
 
@@ -47,7 +47,7 @@ HA-1 (Abstraction First), enforced as a Gate 6 criterion with its own failure co
 
 The same canvas content lives in different places depending on project level. Agents must not
 branch on tier internally — they call the resolver in
-[`../_praxis/helpers.md`](../_praxis/helpers.md) § Canvas Location Resolution (Rule CANVAS-1).
+[`../core/helpers.md`](../core/helpers.md) § Canvas Location Resolution (Rule CANVAS-1).
 
 | Tier | Canvas location | Template |
 |---|---|---|
@@ -87,4 +87,4 @@ The template carries two blocks that make the canvas auditable:
 
 - [`spdd.md`](spdd.md) — the methodology the canvas comes from, and the sync rules
 - [`phases.md`](phases.md) — where Gate 6 sits
-- [`../_praxis/templates/reasons-canvas.md`](../_praxis/templates/reasons-canvas.md) — the template itself
+- [`../core/templates/reasons-canvas.md`](../core/templates/reasons-canvas.md) — the template itself

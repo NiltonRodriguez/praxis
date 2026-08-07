@@ -140,16 +140,37 @@ so no process wrapper is needed — which is a large part of why two adapters ar
 
 ## Target structure
 
-```
-core/                      ← harness-neutral. The framework.
-  methodology/             ← 10 phases, the workflows
-  governance/              ← golden rules, DoR/DoD, security domains, DORA map
-  agents/                  ← 12 agent definitions
-  templates/
-  extensions/              ← opt-in governance modules (see adaptive-plan.md)
-  transitions.yaml         ← the routing table, machine-readable
-  config.yaml
+**Two states, because the difference is eight ladder steps wide.** A destination tree with no step
+attached reads as the current layout, and someone builds against it. What step 2 creates is a
+straight move; what step 10 leaves is the consolidated shape.
 
+```
+AFTER STEP 2 — a move, nothing renamed     AFTER STEP 10 — consolidated
+core/                                      core/
+  workflows/    31 files                     methodology/  the 10 phases
+  agents/       16 definitions                agents/       12 definitions
+  governance/   8 files                       governance/   process rules
+  guidelines/   18 files                      guidelines/   technical standards
+  templates/    10 files                      templates/
+  helpers.md                                  helpers.md
+  config.yaml                                 config.yaml
+                                              extensions/   opt-in modules
+                                              transitions.yaml
+```
+
+`guidelines/` is its own directory rather than folding into `governance/`: an agent loads a
+guideline by technical domain — frontend, agentic security, NIST AI RMF — and a governance rule by
+cycle phase. Merging them makes anyone looking for one read the other. `helpers.md` sits at the
+root of `core/` for the same reason `config.yaml` does: both workflows and agents resolve against
+it. `extensions/` and `transitions.yaml` do not exist yet; they are created at steps 9 and later.
+
+**Step 2 moves without renaming, and that is deliberate.** `workflows/` → `methodology/` waits for
+step 10, where the surface is being consolidated anyway and the rename has context. The reason is
+mechanical: **a commit that moves and renames at once cannot be bisected** — if something breaks,
+the path and the name are indistinguishable as causes. One change per commit is cheap here and
+expensive to retrofit.
+
+```
 engine/                    ← Python, deterministic (see deterministic-engine.md)
 
 adapters/                  ← INPUT to the generator. No harness reads this.
@@ -443,7 +464,7 @@ Seven stages, each leaving the framework usable.
 
 | Stage | Work | Check |
 |---|---|---|
-| 1 | Extract `core/` — move `_praxis/` content, no rewriting | Everything below reads from its final home |
+| 1 | Extract `core/` — move `core/` content, no rewriting | Everything below reads from its final home |
 | 2 | Build `engine` with `state`, `verdict`, **`doctor`** | `doctor` runs clean |
 | 3 | `transitions.yaml` from the Markdown table; `orchestration-rules.md` becomes prose about it | `doctor` confirms table ↔ config agreement |
 | 4 | Consolidate the surface: 41 commands → 19 skills, 16 → 12 agents | `doctor` enforces the ceiling |
@@ -511,7 +532,7 @@ two manuals for one product are not both read, they disagree.
 **Decision** — no obsolete artifact survives inside the product as history. The decision register
 and the git tags are the archive. **Removal is preceded by extraction**: before a legacy document
 is deleted, it is read for anything still true and not yet captured in `docs/`, and that content is
-ported forward. Step 13 of the ladder carries the extraction and the deletion of `docs/reference/`,
+ported forward. Step 14 of the ladder carries the extraction and the deletion of `docs/reference/`,
 `.gemini/` and `.agents/workflows/`; step 44 composes `docs/reference/` v2 — a neutral `core.md`
 plus one document per harness, mirroring the profile model of D-0055, with `praxis-docs.html`
 rendered from it. The criterion a reader can apply: **no new reader should be able to find two
@@ -525,7 +546,7 @@ past rather than moving past it; (d) writing the v2 reference before the engine 
 which is documenting behaviour that has not been built — the defect the refoundation removed from
 the README.
 **Consequences** — the product carries one description of itself, and `doctor` can assert the
-absence of the retired surfaces once step 13 has run. Against it: between step 13 and step 44 the
+absence of the retired surfaces once step 14 has run. Against it: between step 14 and step 44 the
 framework has no deep reference manual at all, only `README.md` and `docs/`; the extraction pass is
 manual judgement over 7 792 lines and nothing verifies that it caught everything; and deleting
 documentation is the one action here that git history makes recoverable but that a reader landing
@@ -650,6 +671,57 @@ profile declares mechanics but not behaviour, so two harnesses can agree on ever
 differ in compaction, context isolation or how a deny is surfaced — which means "portable" here
 means the mechanical translation is free and the behavioural difference is visible, not that a
 harness swap is a non-event.
+
+### D-0059 · Path coupling is managed by generation and coverage, never by indirection — accepted · 2026-08-07
+**Context** — measured before the `core/` move. 597 references to the methodology directory across
+80 files resolve to only **59 distinct targets**, and the distribution is extreme: `helpers.md` is
+cited **98 times**, `orchestration-rules.md` 54, and the top twelve account for roughly 58% of all
+citations. Renaming one directory therefore touches 80 files. The instinct is to add an alias layer
+so that a path is written once.
+**Decision** — no indirection layer. References stay literal paths, and their correctness rests on
+two mechanisms already in this design: `doctor`'s path check, **extended to every authored surface**
+rather than the three directories it scans today, and the generator of D-0054, which makes the
+harness surfaces regenerate from `core/` so a path change propagates instead of being copied.
+**The generator is the indirection**, and inventing a second one would be paying twice.
+**Rejected** — (a) a `core/index.yaml` mapping logical names to paths, with documents citing
+`{helpers}`: it costs more than it saves across 59 targets, and it breaks D-0053, because
+`@core/helpers.md` is an instruction a model executes while `@{helpers}` is not until something
+expands it — and that something does not exist until the engine does; (b) cutting the citation
+count by inlining shared content into each consumer, which trades one coupling for duplication,
+the exact defect that had to be removed from the classification rule; (c) leaving check coverage
+where it is — `.agents/` holds 116 of these references and nothing scans it, which is the real
+exposure. **A path cited 597 times and checked is safe; one cited ten times and unchecked is not.**
+**Consequences** — a path change costs one scripted substitution plus a check that catches misses,
+and it costs less again once the adapters are generated rather than written. Against it: until
+`doctor`'s coverage is extended at step 6, hand-written harness surfaces can carry stale paths and
+still pass green; and the concentration itself is untouched — 98 citations of one file is a
+coupling this decision *manages* rather than removes, which is why whether that content belongs in
+the always-on layer is deferred to the surface consolidation at step 10 rather than answered here.
+
+### D-0060 · The repository holds the framework, not a sample project — accepted · 2026-08-07
+**Context** — found while moving `_praxis/` to `core/`. The repository versioned `backend/`,
+`frontend/` and `tests/`, each containing exactly one file: a `GEMINI.md` demonstrating how a
+consuming project places per-directory context. It also versions `_praxis-output/` — eight empty
+`README.md` placeholders plus a context template and `status.yaml` — which is the output tree a
+consuming project writes into. None of it is methodology, profile or engine, and two agent
+definitions cited the sample files as though they were framework assets.
+**Decision** — what is versioned is **methodology, profiles and engine**. User-side scaffolding —
+source directories, per-folder context files, output trees — is created by the installer or by the
+engine, never shipped as repository content. `backend/`, `frontend/` and `tests/` are removed now;
+`_praxis-output/` waits for step 4, where `state.py` becomes the single writer of `status.yaml` and
+can create the tree it needs. Removing it earlier would break that writer's destination before the
+writer exists.
+**Rejected** — (a) keeping them as examples: a sample project inside the framework is surface that
+`doctor` must classify, that every reader must discount, and that ages against the framework it
+illustrates — D-0057's argument applied to examples instead of to legacy; (b) moving them under
+`docs/` as documentation: it converts a stale artifact into a stale document and keeps the same
+maintenance; (c) removing `_praxis-output/` in the same pass, which would leave `status.yaml`
+without a home for two ladder steps.
+**Consequences** — the repository stops describing two things at once, and the boundary is stated
+rather than inferred, so the next scaffolding question has an answer already. Against it: cloning
+no longer shows what a configured project looks like, which was a real if accidental benefit — the
+installer at step 12 has to provide it or it is simply lost; and eight versioned placeholder files
+survive until step 4 purely because something depends on their existence.
 
 ---
 

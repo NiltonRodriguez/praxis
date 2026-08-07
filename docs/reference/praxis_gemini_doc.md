@@ -144,7 +144,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 |---------|-------------|
 | **10-Phase Pipeline** | Discover → Plan → Validate → Architect → Design → Stories → Build → Test → Review → Retro |
 | **16 Specialized Agents** | Functional roles (Analyst, PM, Validator, Architect, UX Designer, Scrum Master, Backend Dev, Frontend Dev, Test Engineer, Security Reviewer, Code Reviewer, Accessibility Checker, Doc Reviewer, **Process Analyst**, Builder, Project Setup) — no Orchestrator persona; routing is owned by the State Engine |
-| **State Engine (NEW v1.1)** | Deterministic table-lookup routing via `_praxis/governance/orchestration-rules.md` (§2 transition table, §3 verdict schema, §4 SYNC routing). Zero LLM tokens spent on "what comes next" |
+| **State Engine (NEW v1.1)** | Deterministic table-lookup routing via `core/governance/orchestration-rules.md` (§2 transition table, §3 verdict schema, §4 SYNC routing). Zero LLM tokens spent on "what comes next" |
 | **5-Level Scale Adaptation** | Tier 0 (1 file, hotfix) to Tier 4 (>40 files, enterprise) with automatic phase skipping |
 | **4-Layer Governance** | Methodology → Governance Overlay → Infrastructure Enforcement → Phase-Contextual Enforcement |
 | **10 Quality Gates** | One per phase; checkpoint-as-gate pattern with rollback capability |
@@ -155,7 +155,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Sync-not-Handoff (SPDD, NEW v1.1)** | Logic gaps route to `/spdd:prompt-update` (canvas update + regenerate); refactors route to `/spdd:sync` (mirror to canvas §S). In-place edge-case patches in source code are forbidden |
 | **Canvas Audit & Churn Metrics (NEW v1.1)** | Canvas events (created/updated/synced) tracked as first-class audit entries; Process Analyst produces per-sprint canvas-churn report (`canvas-churn-{N}.md`) — abstraction-quality leading indicator |
 | **Builder System** | Create custom agents, workflows, and templates without modifying core framework |
-| **DORA 2025 Alignment** | Each of the 7 DORA AI capabilities mapped to a mechanism and a verifiable file. No score claimed — see `_praxis/governance/dora-alignment.md` |
+| **DORA 2025 Alignment** | Each of the 7 DORA AI capabilities mapped to a mechanism and a verifiable file. No score claimed — see `core/governance/dora-alignment.md` |
 | **ISTQB Test Design** | Equivalence Partitioning, BVA, Decision Tables, State Transition, Pairwise, Use Case testing |
 | **Batch Limits** | Max 500 lines per invocation, ≤3 endpoints per story, ≤5 UI components per story |
 | **Dual-Mode Agents** | Autonomous (Tier 0–1) or Interactive (Tier 2+) with per-agent overrides |
@@ -269,7 +269,7 @@ All PRAXIS agents are **functional, not persona-based** — defined by capabilit
 | 13 | **Accessibility Checker** | Review (Phase 9) | `_praxis-output/reviews/` | `accessibility-review-{date}.md` | Always Autonomous |
 | 14 | **Documentation Reviewer** | Review (Phase 9) | `_praxis-output/reviews/` | `doc-review-{date}.md` | Interactive |
 | 15 | **Process Analyst** | Retro (Phase 10) | `_praxis-output/retro/` | `retro-sprint-{N}.md`, `course-correction-{N}.md`, `canvas-churn-{N}.md` | Interactive |
-| 16 | **Builder** | Meta (Framework Extension) | `_praxis/` | Custom agents, workflows, templates; extends `orchestration-rules.md` | Interactive |
+| 16 | **Builder** | Meta (Framework Extension) | `core/` | Custom agents, workflows, templates; extends `orchestration-rules.md` | Interactive |
 
 **Always Autonomous agents** (Validator, Backend/Frontend Dev, Security/Code Reviewer, Accessibility Checker) remain autonomous even in Tier 2+ interactive projects because their inputs are already validated by upstream phases. Asking for confirmation during execution adds friction without safety value.
 
@@ -502,7 +502,7 @@ Four rule categories govern all AI agent behavior:
 | **III. Operational Transparency** | Explain before acting. Clear decision logging. Stop on uncertainty. Purpose-driven actions only. | Audit trail in `_praxis-output/audit/`; status tracking in `status.yaml` |
 | **IV. Command Authorization** | PRAXIS command invocation = explicit authorization for scoped action. Outside commands → Rule I applies (explicit user approval needed). | Review phase exception: reviewers present findings interactively, never take autonomous remediation |
 
-**Gemini ecosystem enforcement**: Golden Rules are loaded via `GEMINI.md` `@_praxis/governance/golden-rules.md` import for Gemini CLI/Code Assist, inlined directly in `AGENTS.md` for Jules (since Jules cannot follow `@{...}` file imports), and placed in `.agents/rules/` for Antigravity.
+**Gemini ecosystem enforcement**: Golden Rules are loaded via `GEMINI.md` `@core/governance/golden-rules.md` import for Gemini CLI/Code Assist, inlined directly in `AGENTS.md` for Jules (since Jules cannot follow `@{...}` file imports), and placed in `.agents/rules/` for Antigravity.
 
 #### 1.9.2 Definition of Ready (DoR)
 
@@ -571,16 +571,16 @@ PRAXIS maps each of the 7 DORA 2025 AI capabilities to an implemented mechanism:
 | # | Capability | Mechanism | Where to verify |
 |---|-----------|-----------|-----------------|
 | 1 | Clear AI Stance | Governance stance document + approval modes and tool allowlists | `ai-governance-stance.md`, `.gemini/settings.json` |
-| 2 | Small Batches | Batch limits (500 lines / invocation), ≤3 endpoints per story | `_praxis/config.yaml` → `batch_limits` |
+| 2 | Small Batches | Batch limits (500 lines / invocation), ≤3 endpoints per story | `core/config.yaml` → `batch_limits` |
 | 3 | Healthy Data | Session validation, `status.yaml` as single source of truth, JIT loading | `.gemini/scripts/session-restore.py` |
-| 4 | User-Centric | INVEST validation, WCAG 2.2 AA, Given-When-Then acceptance criteria | `_praxis/workflows/validate/`, `_praxis/templates/story.md` |
+| 4 | User-Centric | INVEST validation, WCAG 2.2 AA, Given-When-Then acceptance criteria | `core/workflows/validate/`, `core/templates/story.md` |
 | 5 | AI-Accessible Data | Hierarchical context, modular imports, JIT context discovery, MCP | `GEMINI.md`, `AGENTS.md` |
 | 6 | Quality Platforms | 41 commands, 10 gates, hooks, extensible Builder system | `.gemini/commands/`, `orchestration-rules.md` |
 | 7 | Version Control | Checkpoint-as-gate, conventional commits, audit logs | `.gemini/scripts/gate-checkpoint.py` |
 
 **No score is given.** A self-assigned score on a framework the author also wrote is not
 evidence — the file path is. Each capability's stated limitations are documented in full in
-`_praxis/governance/dora-alignment.md`; several are material, in particular that batch limits
+`core/governance/dora-alignment.md`; several are material, in particular that batch limits
 are advisory text that nothing computes.
 
 ---
@@ -812,11 +812,11 @@ graph TD
 |--------|--------|
 | **Agent** | Backend Developer (if backend file) or Frontend Developer (if frontend file) — auto-selected by file location |
 | **Gemini CLI Command** | `/build:quick Fix the null pointer exception when an expired JWT token is passed to the /auth/refresh endpoint` |
-| **Context Loaded** | Root `GEMINI.md` + `backend/GEMINI.md` or `frontend/GEMINI.md` (auto-loaded by directory) + `_praxis/governance/definition-of-done-L0-L1.md` + `_praxis/governance/definition-of-ready-L0-L1.md` + `_praxis/templates/story-lite.md` |
+| **Context Loaded** | Root `GEMINI.md` + `backend/GEMINI.md` or `frontend/GEMINI.md` (auto-loaded by directory) + `core/governance/definition-of-done-L0-L1.md` + `core/governance/definition-of-ready-L0-L1.md` + `core/templates/story-lite.md` |
 | **Input** | Bug description (from command argument), project context |
 | **Process** | (1) Determine next spec number (highest SPEC-NNN + 1) → (2) Read the user's description and locate the affected file → (3) Read existing code in the affected area → (4) Identify affected dependencies (blast radius) → (5) Generate lightweight spec from story-lite template (Level 0 sections) → (6) **Present plan to user**: what will change, blast radius, proposed approach, risks → (7) **WAIT for user confirmation** |
 | **Output** | Spec file at `.gemini/specs/SPEC-{NNN}.md` using the story-lite template (Level 0) |
-| **Template** | `_praxis/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected file (max 1), affected dependencies, technical context, acceptance criteria (1 AC), security check, verification command, DoD checklist |
+| **Template** | `core/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected file (max 1), affected dependencies, technical context, acceptance criteria (1 AC), security check, verification command, DoD checklist |
 | **HITL Gate** | The user **must confirm** the plan before the agent proceeds. This is the Safe by Design guarantee: no code is written without human awareness and approval of what will change. |
 | **On user rejection** | Revise the spec based on feedback and re-present |
 | **On user approval** | Set spec status to `in_progress` and proceed to Step 2 |
@@ -914,9 +914,9 @@ graph TD
    ```
 3. Gemini CLI automatically:
    - Loads `GEMINI.md` (root) → reads golden rules, standards, command reference
-   - Loads DoR L0-L1 governance via `@_praxis/governance/definition-of-ready-L0-L1.md`
-   - Loads DoD L0-L1 governance via `@_praxis/governance/definition-of-done-L0-L1.md`
-   - Loads story-lite template via `@_praxis/templates/story-lite.md`
+   - Loads DoR L0-L1 governance via `@core/governance/definition-of-ready-L0-L1.md`
+   - Loads DoD L0-L1 governance via `@core/governance/definition-of-done-L0-L1.md`
+   - Loads story-lite template via `@core/templates/story-lite.md`
    - Validates DoR L0 (single file, no API changes)
    - Creates a lightweight spec with blast radius analysis
    - **Presents the plan to the user and waits for confirmation**
@@ -1030,10 +1030,10 @@ prompt = """
 You are a PRAXIS Level 0 bug-fix agent.
 
 Read and follow:
-- @_praxis/governance/definition-of-ready-L0-L1.md (DoR L0 section)
-- @_praxis/governance/definition-of-done-L0-L1.md (DoD L0 section)
-- @_praxis/governance/golden-rules.md
-- @_praxis/templates/story-lite.md
+- @core/governance/definition-of-ready-L0-L1.md (DoR L0 section)
+- @core/governance/definition-of-done-L0-L1.md (DoD L0 section)
+- @core/governance/golden-rules.md
+- @core/templates/story-lite.md
 
 TASK: Fix this bug → ${{description}}
 
@@ -1081,9 +1081,9 @@ WORKFLOW:
 
 ```
 GEMINI.md (root)                    ← Always loaded
-├── @_praxis/governance/golden-rules.md   ← Loaded by /build:quick prompt
-├── @_praxis/governance/definition-of-ready-L0-L1.md  ← Loaded by prompt
-├── @_praxis/governance/definition-of-done-L0-L1.md   ← Loaded by prompt
+├── @core/governance/golden-rules.md   ← Loaded by /build:quick prompt
+├── @core/governance/definition-of-ready-L0-L1.md  ← Loaded by prompt
+├── @core/governance/definition-of-done-L0-L1.md   ← Loaded by prompt
 └── backend/GEMINI.md OR frontend/GEMINI.md  ← Auto-loaded by working directory
 ```
 
@@ -1349,8 +1349,8 @@ Jules reads `AGENTS.md` at the project root. The relevant rules for Tier 0 are a
 ## Rules
 1. Read `_praxis-output/status.yaml` to understand current project state
 2. Create a lightweight spec (story-lite) before implementing: what changes, why, blast radius
-4. Follow coding standards in `_praxis/guidelines/dev-guidelines.md`
-5. Follow golden rules in `_praxis/governance/golden-rules.md`
+4. Follow coding standards in `core/guidelines/dev-guidelines.md`
+5. Follow golden rules in `core/governance/golden-rules.md`
 6. Max 500 lines per task. Commit after each logical layer.
 8. Run tests after implementation. All tests must pass.
 9. Archive spec (status: completed) when done.
@@ -1645,11 +1645,11 @@ graph TD
 |--------|--------|
 | **Agent** | Backend Developer or Frontend Developer (auto-selected by task type) |
 | **Gemini CLI Command** | `/build:spec Add a GET /api/users/{id}/preferences endpoint that returns user preferences` |
-| **Context Loaded** | Root `GEMINI.md` + `_praxis/governance/definition-of-ready-L0-L1.md` + `_praxis/governance/definition-of-done-L0-L1.md` + `_praxis/templates/story-lite.md` |
+| **Context Loaded** | Root `GEMINI.md` + `core/governance/definition-of-ready-L0-L1.md` + `core/governance/definition-of-done-L0-L1.md` + `core/templates/story-lite.md` |
 | **Input** | Task description from command argument, project context |
 | **Process** | (1) Determine next spec number (highest SPEC-NNN + 1) → (2) Fill story-lite template with: title, description, affected files (max 3), technical context, acceptance criteria (max 3, Given-When-Then), edge cases, security quick-check → (3) Run DoR L1 check against the completed spec |
 | **Output** | Spec file at `.gemini/specs/SPEC-{NNN}.md` |
-| **Template** | `_praxis/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected files, acceptance criteria, edge cases, security check, verification command, DoD checklist, escalation triggers |
+| **Template** | `core/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected files, acceptance criteria, edge cases, security check, verification command, DoD checklist, escalation triggers |
 | **DoR L1 Criteria** | (1) ≤3 files affected, (2) clear 1–2 sentence purpose, (3) no contract changes, (4) files identified beforehand, (5) ≥1 verifiable acceptance criterion |
 
 ##### Step 2: RUN FULL TEST SUITE BASELINE
@@ -1666,7 +1666,7 @@ graph TD
 | Aspect | Detail |
 |--------|--------|
 | **Agent** | Backend Developer or Frontend Developer (same as Step 1) |
-| **Context Loaded** | Spec file + `backend/GEMINI.md` or `frontend/GEMINI.md` (auto-loaded) + `_praxis/guidelines/dev-guidelines.md` (JIT) |
+| **Context Loaded** | Spec file + `backend/GEMINI.md` or `frontend/GEMINI.md` (auto-loaded) + `core/guidelines/dev-guidelines.md` (JIT) |
 | **Process** | (1) Read spec for requirements and ACs → (2) Read project architecture for conventions → (3) Implement following project architecture pattern → (4) Per-layer mini-check → (5) Commit after each logical unit → (6) Batch limit check |
 | **Output** | Source code changes across ≤3 files |
 | **Commit convention** | `feat({scope}): {description}` or `fix({scope}): {description}` |
@@ -1836,10 +1836,10 @@ prompt = """
 You are a PRAXIS Level 1 feature implementation agent.
 
 Read and follow:
-- @_praxis/governance/definition-of-ready-L0-L1.md (DoR L1 section)
-- @_praxis/governance/definition-of-done-L0-L1.md (DoD L1 section)
-- @_praxis/governance/golden-rules.md
-- @_praxis/templates/story-lite.md
+- @core/governance/definition-of-ready-L0-L1.md (DoR L1 section)
+- @core/governance/definition-of-done-L0-L1.md (DoD L1 section)
+- @core/governance/golden-rules.md
+- @core/templates/story-lite.md
 
 TASK: Implement this feature → ${{description}}
 
@@ -1877,11 +1877,11 @@ WORKFLOW:
 
 ```
 GEMINI.md (root)                         ← Always loaded
-├── @_praxis/governance/golden-rules.md        ← Loaded by /build:spec
-├── @_praxis/governance/definition-of-ready-L0-L1.md ← Loaded by prompt
-├── @_praxis/governance/definition-of-done-L0-L1.md  ← Loaded by prompt
-├── @_praxis/templates/story-lite.md           ← Loaded for spec creation
-├── @_praxis/guidelines/dev-guidelines.md      ← JIT loaded during build
+├── @core/governance/golden-rules.md        ← Loaded by /build:spec
+├── @core/governance/definition-of-ready-L0-L1.md ← Loaded by prompt
+├── @core/governance/definition-of-done-L0-L1.md  ← Loaded by prompt
+├── @core/templates/story-lite.md           ← Loaded for spec creation
+├── @core/guidelines/dev-guidelines.md      ← JIT loaded during build
 ├── backend/GEMINI.md OR frontend/GEMINI.md    ← Auto-loaded by directory
 └── tests/GEMINI.md                            ← Auto-loaded during test step
 ```
@@ -2245,7 +2245,7 @@ graph TD
 | **Agent** | Product Manager |
 | **Gemini CLI Command** | `/plan:brief` |
 | **Approval Mode** | `approve_always` — human reviews the product brief before proceeding |
-| **Context Loaded** | `GEMINI.md` + `_praxis/templates/product-brief.md` + project context |
+| **Context Loaded** | `GEMINI.md` + `core/templates/product-brief.md` + project context |
 | **Process** | (1) Explore scope with user → (2) Define Requirements (FRs with acceptance criteria, NFRs) → (3) MoSCoW prioritization → (4) Tech stack alignment → (5) Generate `product-brief.md` |
 | **Output** | `_praxis-output/planning/product-brief.md` |
 | **Gate 2 Criteria** | All FRs have testable ACs, NFRs are measurable, MoSCoW complete, dependencies identified |
@@ -2256,7 +2256,7 @@ graph TD
 |--------|--------|
 | **Agent** | Validator (always autonomous) |
 | **Gemini CLI Command** | `/validate:requirements` |
-| **Context Loaded** | `_praxis-output/planning/product-brief.md` + `_praxis/governance/definition-of-ready.md` |
+| **Context Loaded** | `_praxis-output/planning/product-brief.md` + `core/governance/definition-of-ready.md` |
 | **Process** | 5-step verification: (1) Granularity — atomic, no compound requirements → (2) INVEST compliance → (3) IEEE 830 quality — unambiguous, complete, consistent → (4) Completeness — entities, error paths, NFRs, dependencies → (5) Conflict detection — no contradictions |
 | **Output** | Annotated requirements with PASS/FAIL per check and remediation guidance |
 | **Gate 3 Criteria** | All 5 checks pass for all requirements |
@@ -2268,7 +2268,7 @@ graph TD
 | **Agent** | Architect |
 | **Commands** | `/architect:design` → `/architect:readiness` |
 | **Approval Mode** | `approve_always` — architecture decisions need human sign-off |
-| **Context Loaded** | Validated requirements + `_praxis/guidelines/knowledge-base.md` (JIT router) → architecture styles, design patterns, integration patterns |
+| **Context Loaded** | Validated requirements + `core/guidelines/knowledge-base.md` (JIT router) → architecture styles, design patterns, integration patterns |
 | **Process** | (1) Select architecture style → (2) Design component structure → (3) Define APIs and data models → (4) NFR strategies (caching, auth, logging) → (5) ADRs for significant decisions → (6) Readiness check: score 7 dimensions (component design, data model, API contracts, NFRs, error handling, security, dependencies) |
 | **Output** | `_praxis-output/architecture/architecture.md` + `adrs/ADR-{NNN}.md` |
 | **Gate 4 Criteria** | Weighted readiness score ≥ 90% across 7 dimensions |
@@ -2280,7 +2280,7 @@ graph TD
 | **Agent** | Scrum Master |
 | **Command** | `/stories:breakdown` |
 | **Approval Mode** | `auto_edit` — story generation is formulaic |
-| **Context Loaded** | Architecture + validated requirements + `_praxis/templates/story.md` |
+| **Context Loaded** | Architecture + validated requirements + `core/templates/story.md` |
 | **Process** | (1) Map requirements to epics → (2) Break epics into stories → (3) Each story carries a **REASONS Canvas** (R/E/A/S/O/N/Safeguards — see §3.5) authored in Abstraction-First order → (4) Estimate effort → (5) HITL canvas approval (binding Gate 6) → (6) Create sprint plan |
 | **Output** | `_praxis-output/stories/epics/{epic}/STORY-{NNN}.md` + `sprint-plan.yaml` |
 | **Gate 6 Criteria** | All requirements traced to stories, all stories estimated, sprint plan created |
@@ -2305,7 +2305,7 @@ graph TD
 |--------|--------|
 | **Agent** | Test Engineer |
 | **Commands** | `/test:strategy` → `/test:generate` |
-| **Context Loaded** | Source code + story ACs + `_praxis/guidelines/qa-guidelines.md` + `tests/GEMINI.md` |
+| **Context Loaded** | Source code + story ACs + `core/guidelines/qa-guidelines.md` + `tests/GEMINI.md` |
 | **Process** | (1) Create test strategy → (2) Generate unit tests (70%) → (3) Generate integration tests (20%) → (4) Apply ISTQB techniques: EP, BVA, Decision Tables → (5) Measure coverage |
 | **Output** | Test suites + coverage report |
 | **Gate 8 Criteria** | ≥80% line coverage, ≥70% branch coverage, **full project test suite passes**, edge cases covered |
@@ -2432,22 +2432,22 @@ Tier 2 is the **sweet spot for Gemini CLI** — it leverages all 4 governance la
 
 ```
 GEMINI.md (root)                              ← Always loaded
-├── @_praxis/governance/golden-rules.md             ← All phases
-├── @_praxis/governance/definition-of-ready.md      ← Validate phase (full DoR)
-├── @_praxis/governance/definition-of-done.md       ← Review phase (full DoD)
-├── @_praxis/templates/product-brief.md             ← Plan phase
-├── @_praxis/templates/story.md                     ← Stories phase (full template)
-├── @_praxis/guidelines/knowledge-base.md           ← Architect (JIT router)
+├── @core/governance/golden-rules.md             ← All phases
+├── @core/governance/definition-of-ready.md      ← Validate phase (full DoR)
+├── @core/governance/definition-of-done.md       ← Review phase (full DoD)
+├── @core/templates/product-brief.md             ← Plan phase
+├── @core/templates/story.md                     ← Stories phase (full template)
+├── @core/guidelines/knowledge-base.md           ← Architect (JIT router)
 │   ├── architecture-styles-backend.md              ← JIT loaded by router
 │   ├── architecture-styles-frontend.md             ← JIT loaded by router
 │   ├── design-patterns.md                          ← JIT loaded by router
 │   └── integration-patterns.md                     ← JIT loaded by router
-├── @_praxis/guidelines/dev-guidelines.md           ← Build phase
-├── @_praxis/guidelines/qa-guidelines.md            ← Test phase
-├── @_praxis/guidelines/web-security-guidelines.md  ← Review phase
-├── @_praxis/guidelines/llm-security-guidelines.md  ← Review phase (if AI features)
-├── @_praxis/guidelines/agentic-security-guidelines.md ← Review phase (if agents)
-├── @_praxis/guidelines/nist-ai-rmf-guidelines.md   ← Review phase (if AI governance)
+├── @core/guidelines/dev-guidelines.md           ← Build phase
+├── @core/guidelines/qa-guidelines.md            ← Test phase
+├── @core/guidelines/web-security-guidelines.md  ← Review phase
+├── @core/guidelines/llm-security-guidelines.md  ← Review phase (if AI features)
+├── @core/guidelines/agentic-security-guidelines.md ← Review phase (if agents)
+├── @core/guidelines/nist-ai-rmf-guidelines.md   ← Review phase (if AI governance)
 ├── backend/GEMINI.md                               ← Auto-loaded in backend/
 ├── frontend/GEMINI.md                              ← Auto-loaded in frontend/
 └── tests/GEMINI.md                                 ← Auto-loaded in tests/
@@ -2533,7 +2533,7 @@ Multi-file feature sets (≤10 files) with architecture requirements.
 1. Follow architecture in `_praxis-output/architecture/architecture.md`
 2. Implement one story at a time from `_praxis-output/stories/epics/`
 3. Maximum 500 lines per story
-4. Full DoD applies (see `_praxis/governance/definition-of-done.md`)
+4. Full DoD applies (see `core/governance/definition-of-done.md`)
 5. Run all tests after each story — ≥80% line / ≥70% branch coverage
 6. Commit per layer with conventional format
 7. Do not modify governance or architecture files
@@ -2773,7 +2773,7 @@ graph TD
 | **Agent** | Product Manager |
 | **Command** | `/plan:prd` (full PRD with FR-NNN, NFR-NNN numbering) |
 | **Approval Mode** | `approve_always` |
-| **Context** | Research brief + `_praxis/templates/prd.md` |
+| **Context** | Research brief + `core/templates/prd.md` |
 | **Process** | (1) Define FRs with Given-When-Then ACs → (2) Define NFRs with measurable targets → (3) MoSCoW prioritization → (4) Success metrics → (5) DORA AI considerations (fairness/bias section) |
 | **Output** | `_praxis-output/planning/PRD.md` (~400 lines) |
 | **Gate 2** | All FRs have testable ACs, NFRs measurable, MoSCoW complete, success metrics defined |
@@ -2794,7 +2794,7 @@ graph TD
 | **Agent** | Architect |
 | **Commands** | `/architect:design` → `/architect:readiness` |
 | **Approval Mode** | `approve_always` |
-| **Context** | Validated PRD + JIT Knowledge Base (`_praxis/guidelines/knowledge-base.md` router → architecture styles, design patterns, integration patterns) |
+| **Context** | Validated PRD + JIT Knowledge Base (`core/guidelines/knowledge-base.md` router → architecture styles, design patterns, integration patterns) |
 | **Process** | (1) Select architecture style from KB → (2) Full component design → (3) API contracts → (4) Data model with relationships → (5) NFR strategies → (6) ADRs → (7) Readiness scoring (7 dimensions) |
 | **Output** | `_praxis-output/architecture/architecture.md` + ADRs |
 | **Gate 4** | Readiness ≥ 90% |
@@ -2817,7 +2817,7 @@ graph TD
 | **Agent** | Scrum Master |
 | **Commands** | `/stories:breakdown` → `/stories:sprint` |
 | **Approval Mode** | `auto_edit` (formulaic from validated inputs) |
-| **Template** | `_praxis/templates/story.md` (full template with REASONS Canvas — embedded at L2; wrapper + `_praxis/templates/reasons-canvas.md` at L3/L4) |
+| **Template** | `core/templates/story.md` (full template with REASONS Canvas — embedded at L2; wrapper + `core/templates/reasons-canvas.md` at L3/L4) |
 | **Process** | (1) Map requirements to epics → (2) Break into stories → (3) Each story includes AI Impl Specs (data models, API contracts, business logic pseudocode, file maps) → (4) Estimate effort → (5) Sprint plan with dependency graph |
 | **Output** | Story files + `sprint-plan.yaml` |
 | **Gate 6** | All requirements traced, all estimated, sprint plan complete |
@@ -3612,12 +3612,12 @@ The Builder agent allows extending PRAXIS without modifying core framework files
 
 | Builder Action | Command | Output |
 |---------------|---------|--------|
-| Create custom agent | `/builder:create-agent` | `_praxis/agents/{name}.md` |
-| Create custom workflow | `/builder:create-workflow` | `_praxis/workflows/{phase}/{name}.md` |
-| Create custom template | `/builder:create-template` | `_praxis/templates/{name}.md` |
+| Create custom agent | `/builder:create-agent` | `core/agents/{name}.md` |
+| Create custom workflow | `/builder:create-workflow` | `core/workflows/{phase}/{name}.md` |
+| Create custom template | `/builder:create-template` | `core/templates/{name}.md` |
 
 **Builder Rules**:
-- New agents/workflows/templates are placed in the `_praxis/` directory
+- New agents/workflows/templates are placed in the `core/` directory
 - They follow the same structure as existing PRAXIS files
 - They integrate with existing governance (Golden Rules, DoR/DoD still apply)
 - Custom agents can be made `always_autonomous` via `config.yaml`
@@ -3633,7 +3633,7 @@ The Builder agent allows extending PRAXIS without modifying core framework files
 PRAXIS uses a **JIT (Just-In-Time) Knowledge Base** — a file-based RAG alternative that loads context only when needed.
 
 ```
-_praxis/guidelines/knowledge-base.md (ROUTER — ~200 lines)
+core/guidelines/knowledge-base.md (ROUTER — ~200 lines)
     │
     ├── "Architecture decision?" → architecture-styles-backend.md (~700 lines)
     ├── "Architecture decision?" → architecture-styles-frontend.md (~600 lines)
@@ -3655,7 +3655,7 @@ _praxis/guidelines/knowledge-base.md (ROUTER — ~200 lines)
 4. Agent loads only that catalog (~500-800 lines) — not all 5,800 lines
 5. Agent makes decision using catalog guidance
 
-**Gemini CLI Integration**: The router is loaded via `@_praxis/guidelines/knowledge-base.md` in TOML command prompts. Gemini CLI resolves the `@`-imports to load referenced catalogs.
+**Gemini CLI Integration**: The router is loaded via `@core/guidelines/knowledge-base.md` in TOML command prompts. Gemini CLI resolves the `@`-imports to load referenced catalogs.
 
 ### 3.4 Pre-Commit Quality Gates
 
@@ -3718,11 +3718,11 @@ The **REASONS Canvas** is PRAXIS's primary anti-hallucination mechanism — the 
 
 | Tier | Canvas location | Template | Rationale |
 |---|---|---|---|
-| L0 / L1 | Slim REASONS embedded in `.gemini/specs/SPEC-{NNN}.md` | `_praxis/templates/story-lite.md` | Single file, fast spec; canvas-churn at this scale is rare |
-| L2 | Full REASONS embedded in `STORY-{NNN}.md` | `_praxis/templates/story.md` (frontmatter `canvas_mode: embedded`) | Single file, low canvas churn at L2 |
-| L3 / L4 | Standalone canvas at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md` | `_praxis/templates/reasons-canvas.md`; story is a thin wrapper | Canvas updates produce isolated git diffs — honors SPDD's "prompts as versioned artifacts" |
+| L0 / L1 | Slim REASONS embedded in `.gemini/specs/SPEC-{NNN}.md` | `core/templates/story-lite.md` | Single file, fast spec; canvas-churn at this scale is rare |
+| L2 | Full REASONS embedded in `STORY-{NNN}.md` | `core/templates/story.md` (frontmatter `canvas_mode: embedded`) | Single file, low canvas churn at L2 |
+| L3 / L4 | Standalone canvas at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md` | `core/templates/reasons-canvas.md`; story is a thin wrapper | Canvas updates produce isolated git diffs — honors SPDD's "prompts as versioned artifacts" |
 
-The **canvas-location-resolution** rule (`_praxis/helpers.md#canvas-location-resolution`) is a single helper consumed by `/build:story`, `/spdd:prompt-update`, `/spdd:sync`, and Code Reviewer (Canvas-Code Sync dimension). Agents never branch on tier internally.
+The **canvas-location-resolution** rule (`core/helpers.md#canvas-location-resolution`) is a single helper consumed by `/build:story`, `/spdd:prompt-update`, `/spdd:sync`, and Code Reviewer (Canvas-Code Sync dimension). Agents never branch on tier internally.
 
 #### Gemini-specific resolution
 
@@ -3927,7 +3927,7 @@ refactoring_mode: advise  # advise (Medium, default) | enforce (High, blocking)
 
 The Code Reviewer's Refactoring Smell Detection dimension applies this enforcement during `/build:review`. Available at Tier 1+.
 
-See `_praxis/guidelines/refactoring-guidelines.md` for the full smell catalog (§14.2), technique reference (§14.3), and safety checklist (§14.5).
+See `core/guidelines/refactoring-guidelines.md` for the full smell catalog (§14.2), technique reference (§14.3), and safety checklist (§14.5).
 
 ---
 
@@ -3966,13 +3966,13 @@ The Code Reviewer's Observability Posture dimension applies this enforcement dur
 | `frontend/GEMINI.md` | Frontend-specific: Core Web Vitals, error reporting, trace interceptors |
 | `tests/GEMINI.md` | Observability test coverage requirements |
 
-See `_praxis/guidelines/observability-guidelines.md` for the full three-pillar reference (§15.2–§15.4) and OpenTelemetry patterns (§15.10).
+See `core/guidelines/observability-guidelines.md` for the full three-pillar reference (§15.2–§15.4) and OpenTelemetry patterns (§15.10).
 
 ---
 
 ### 3.11 Orchestration as Code
 
-PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic routing through TOML commands, hooks, and the rulebook at `_praxis/governance/orchestration-rules.md`. No agent decides "what comes next" via LLM judgment.
+PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic routing through TOML commands, hooks, and the rulebook at `core/governance/orchestration-rules.md`. No agent decides "what comes next" via LLM judgment.
 
 > Reference content: see `praxis_core_doc.md` §3.11 for the rulebook structure, state variables, transition table, and reason codes (model-agnostic). This section covers the **Gemini-specific implementation**.
 
@@ -3980,7 +3980,7 @@ PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — determin
 
 | Component | File | Purpose |
 |---|---|---|
-| Rulebook | `_praxis/governance/orchestration-rules.md` | §2 phase transition table, §3 verdict schema, §4 SYNC routing |
+| Rulebook | `core/governance/orchestration-rules.md` | §2 phase transition table, §3 verdict schema, §4 SYNC routing |
 | Routing query | `.gemini/commands/status.toml` | `/status` — applies §2 by table lookup; emits structured report |
 | Pure router | `.gemini/commands/praxis/next.toml` | `/praxis:next` — single-line output for hooks |
 | Verdict writer | `.gemini/scripts/gate-verdict.sh` + `gate-verdict.ps1` | Writes `gates.gate_{N}` to status.yaml; pure shell + yq |
@@ -4007,7 +4007,7 @@ PRAXIS v1.1 integrates the SPDD methodology — treating the structured prompt a
 
 #### SPDD commands in Gemini
 
-The `.gemini/commands/spdd/` directory contains the canvas-evolution commands. All canvas reads/writes go through `_praxis/helpers.md#canvas-location-resolution` — so the same TOML works regardless of tier.
+The `.gemini/commands/spdd/` directory contains the canvas-evolution commands. All canvas reads/writes go through `core/helpers.md#canvas-location-resolution` — so the same TOML works regardless of tier.
 
 | Command | TOML | Approval | Agent | When |
 |---|---|---|---|---|
@@ -4190,9 +4190,9 @@ All PRAXIS commands organized by phase, with tier availability:
 | **Gate** | Quality checkpoint between phases; blocks progress on failure |
 | **Green by Design** | PRAXIS sustainability principle — preventing computational waste through structural enforcement rather than measurement |
 | **REASONS Canvas** (formerly AI Implementation Spec) | Binding implementation specification (R/E/A/S/O/N/Safeguards) per story; HITL Gate 6 approval. See §3.5. |
-| **State Engine** | Deterministic routing (table lookup) defined in `_praxis/governance/orchestration-rules.md`. Replaces v1.0 Orchestrator agent. See §3.11. |
+| **State Engine** | Deterministic routing (table lookup) defined in `core/governance/orchestration-rules.md`. Replaces v1.0 Orchestrator agent. See §3.11. |
 | **SYNC-1 / SYNC-2** | Sync-not-Handoff routing: SYNC-1 = canvas update before code regenerate (logic correction); SYNC-2 = canvas mirror after refactor (structural). See §3.12. |
-| **Process Analyst** | Phase 10 owner; produces retrospective + course-correction + canvas-churn report. See `_praxis/agents/process-analyst.md`. |
+| **Process Analyst** | Phase 10 owner; produces retrospective + course-correction + canvas-churn report. See `core/agents/process-analyst.md`. |
 | **JIT Loading** | Just-In-Time loading of reference catalogs — loads only what's needed |
 | **Artifact Chain** | Linear context flow where each phase reads only its predecessor's output |
 | **TOML Command** | Custom command definition for Gemini CLI (`.gemini/commands/*.toml`) |
@@ -4212,15 +4212,15 @@ All PRAXIS commands organized by phase, with tier availability:
 
 | Template | File | Used By | Purpose |
 |----------|------|---------|---------|
-| Product Brief | `_praxis/templates/product-brief.md` | PM (Tier 2) | Lightweight planning document |
-| PRD | `_praxis/templates/prd.md` | PM (Tier 3-4) | Full product requirements document |
-| Architecture | `_praxis/templates/architecture.md` | Architect | System architecture template |
-| Story (Full) | `_praxis/templates/story.md` | Scrum Master (Tier 2+) | Full story with REASONS Canvas (embedded at L2; wrapper at L3/L4) |
-| REASONS Canvas (standalone) | `_praxis/templates/reasons-canvas.md` | Scrum Master (Tier 3/4) | L3/L4 standalone canvas linked from story wrapper |
-| Story (Lite) | `_praxis/templates/story-lite.md` | Dev (Tier 1) | Lightweight spec for small tasks |
-| Test Strategy | `_praxis/templates/test-strategy.md` | Test Engineer | Test approach document |
-| Security Review | `_praxis/templates/security-review.md` | Security Reviewer | 4-domain security audit template |
-| Retrospective | `_praxis/templates/retrospective.md` | Process Analyst | Sprint retro template |
+| Product Brief | `core/templates/product-brief.md` | PM (Tier 2) | Lightweight planning document |
+| PRD | `core/templates/prd.md` | PM (Tier 3-4) | Full product requirements document |
+| Architecture | `core/templates/architecture.md` | Architect | System architecture template |
+| Story (Full) | `core/templates/story.md` | Scrum Master (Tier 2+) | Full story with REASONS Canvas (embedded at L2; wrapper at L3/L4) |
+| REASONS Canvas (standalone) | `core/templates/reasons-canvas.md` | Scrum Master (Tier 3/4) | L3/L4 standalone canvas linked from story wrapper |
+| Story (Lite) | `core/templates/story-lite.md` | Dev (Tier 1) | Lightweight spec for small tasks |
+| Test Strategy | `core/templates/test-strategy.md` | Test Engineer | Test approach document |
+| Security Review | `core/templates/security-review.md` | Security Reviewer | 4-domain security audit template |
+| Retrospective | `core/templates/retrospective.md` | Process Analyst | Sprint retro template |
 
 ### C. Google Tool Feature Comparison Matrix
 
@@ -4261,7 +4261,7 @@ Comprehensive comparison of all four Google AI development tools for PRAXIS impl
 | File | Change |
 |---|---|
 | `.agents/skills/orchestrator/SKILL.md` | **Deleted** |
-| `.agents/skills/process-analyst/SKILL.md` | **Created** — Phase 10 owner; mirrors `_praxis/agents/process-analyst.md` |
+| `.agents/skills/process-analyst/SKILL.md` | **Created** — Phase 10 owner; mirrors `core/agents/process-analyst.md` |
 | `.agents/workflows/status.md` | **Edited** — points at orchestration-rules.md; drops "Orchestrator persona" framing |
 | `.agents/workflows/praxis-next.md` | **Created** — pure router (Antigravity equivalent of `/praxis:next`) |
 | `.agents/workflows/spdd-prompt-update.md` | **Created** — SYNC-1 workflow for Antigravity |

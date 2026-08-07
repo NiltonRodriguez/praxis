@@ -107,7 +107,7 @@ project gets the full four-domain security review whether or not it processes an
 sensitive. Uniform rigour is how rigour gets ignored.
 
 ```
-_praxis/extensions/
+core/extensions/
   security/baseline/
     security-baseline.md          ← the rules
     security-baseline.opt-in.md   ← the question asked during Plan
@@ -199,7 +199,7 @@ above.
 | `orchestration-rules.md` | New Rule PLAN-1: an approved execution plan overrides tier defaults |
 | Transition table | Gains Gate 0 |
 | `_praxis-output/planning/` | New artifact: `execution-plan.md` |
-| `_praxis/extensions/` | New directory |
+| `core/extensions/` | New directory |
 | `engine route` | Reads the approved plan first, falls back to tier defaults |
 | `engine doctor` | Checks that every skipped phase in an approved plan carries a justification |
 
@@ -242,7 +242,7 @@ friction on exactly the small tasks that least tolerate it — mitigated only by
 mostly pre-filled, never by making Gate 0 optional.
 
 ### D-0035 · The profile answers "can we"; the extension answers "should we, here" — accepted · 2026-08-06
-**Context** — `toolchain-profile.yaml` and `_praxis/extensions/` overlap by name. Two artifacts
+**Context** — `toolchain-profile.yaml` and `core/extensions/` overlap by name. Two artifacts
 appearing to govern one concept is the defect class the refoundation spent its time removing.
 **Decision** — they answer different questions with different lifetimes. The profile is per project
 and declares tool and threshold; the extension is per cycle and declares applicability with a

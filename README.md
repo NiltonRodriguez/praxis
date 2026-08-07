@@ -41,7 +41,7 @@ Enforcement is layered, from methodology down to infrastructure:
 
 **No model decides the sequence.** Routing is a lookup against a transition table keyed on
 `(current phase, gate verdict, project level)`, in
-[`orchestration-rules.md`](_praxis/governance/orchestration-rules.md). An LLM asked to dispatch
+[`orchestration-rules.md`](core/governance/orchestration-rules.md). An LLM asked to dispatch
 other LLMs hallucinates routing and spends tokens deciding what should be a lookup. Agents never
 invoke agents — they read artifacts.
 
@@ -61,7 +61,7 @@ The framework is mid-rebuild. This table is the authority on what runs today.
 | REASONS Canvas + SPDD sync rules | **Works** | [`docs/reasons-canvas.md`](docs/reasons-canvas.md) |
 | Governance layer (OWASP ×3, NIST, ISTQB) | **Works** | Consumed just-in-time, not preloaded |
 | Hooks: secret scan, audit, canvas events, drift · doc self-checks | **Works** | `.gemini/scripts/` · `python tools/check-docs.py` |
-| State Engine — verdict persistence | **Partially wired** | The writer is argument-driven and was never invoked; invocation is now contracted in [`helpers.md`](_praxis/helpers.md), but reliability needs the engine |
+| State Engine — verdict persistence | **Partially wired** | The writer is argument-driven and was never invoked; invocation is now contracted in [`helpers.md`](core/helpers.md), but reliability needs the engine |
 | Routing determinism | **Partially wired** | A table lookup performed by the model, not by code |
 | Harness adapters (Antigravity, Claude Code) | **In migration** | [`docs/design/harness-adapters.md`](docs/design/harness-adapters.md) |
 | Deterministic engine (Python) | **Designed, not built** | [`docs/design/deterministic-engine.md`](docs/design/deterministic-engine.md) |
@@ -110,7 +110,7 @@ guided mode removes in [`docs/design/interaction-model.md`](docs/design/interact
 ## Install
 
 ```bash
-cp -r PRAXIS_Framework/{_praxis,_praxis-output,.gemini,.agents} my-project/
+cp -r PRAXIS_Framework/{core,_praxis-output,.gemini,.agents} my-project/
 cp PRAXIS_Framework/{AGENTS.md,GEMINI.md} my-project/
 cd my-project && gemini --checkpointing
 /project:setup      # fills context templates

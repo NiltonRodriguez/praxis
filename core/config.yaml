@@ -1,0 +1,234 @@
+# PRAXIS Global Configuration
+# This file controls framework-level behavior.
+
+framework:
+  name: "PRAXIS"
+  version: "1.1"
+
+project:
+  # Set to auto for automatic level detection, or 0-4 to override
+  default_level: auto
+
+  # Phases skipped at each level. This is the SINGLE SOURCE OF TRUTH for tier
+  # skips (Rule TIER-1 in core/governance/orchestration-rules.md). The phase
+  # transition table consults this file; it never invents skip decisions.
+  #
+  # Derived from the gate applicability matrix:
+  #   L0 → gates 7, 8              → plan, build, test
+  #   L1 → gates 2, 7, 8, 9        → plan, build, test, review
+  #   L2 → gates 2,3,4,6,7,8,9     → plan, validate, architect, stories, build, test, review
+  #   L3 → all 10 gates
+  #   L4 → all 10 gates + sprint planning + performance testing
+  phase_skip_rules:
+    level_0: [discover, validate, architect, design, stories, review, retro]
+    level_1: [discover, validate, architect, design, stories, retro]
+    level_2: [discover, design, retro]
+    level_3: []
+    level_4: []
+
+agents:
+  # Default interaction mode per level
+  # autonomous: agent works without asking questions
+  # interactive: agent asks clarifying questions
+  mode_by_level:
+    level_0: autonomous
+    level_1: autonomous
+    level_2: interactive
+    level_3: interactive
+    level_4: interactive
+
+  # Agents that are always autonomous regardless of level.
+  #
+  # PRECEDENCE RULE: always_autonomous OVERRIDES mode_by_level for that
+  # specific agent. A backend-developer remains autonomous even in a
+  # Level 3 interactive project.
+  #
+  # RATIONALE: Technical execution agents (dev, security, QA) must
+  # operate autonomously to maintain velocity. Their inputs are already
+  # validated by upstream phases (validated PRD, approved architecture,
+  # ready stories). Re-asking the user during execution adds friction
+  # without adding safety.
+  #
+  # EXCEPTION: During Phase 9 (Review), security-reviewer and
+  # code-reviewer switch to interactive mode ONLY to present findings.
+  # They do not take autonomous remediation actions in Review phase.
+  always_autonomous:
+    - validator
+    - backend-developer
+    - frontend-developer
+    - security-reviewer
+    - code-reviewer
+    - accessibility-checker
+
+gates:
+  # Minimum readiness score for architecture gate (Phase 4)
+  architecture_readiness_threshold: 90
+
+  # Minimum coverage for test gate (Phase 8)
+  test_coverage:
+    lines: 80
+    branches: 70
+
+  # Maximum allowed security findings for review gate (Phase 9)
+  security_findings:
+    critical: 0
+    high: 0
+
+  # Pre-commit quality gate thresholds
+  pre_commit:
+    formatting: required        # Auto-fix; block on failure
+    linting_errors: required    # Block commit on errors
+    linting_warnings: advisory  # Track but don't block
+    type_checking: required     # Block commit on type errors
+    complexity_max: 10          # Max cyclomatic complexity per function
+    coverage_min_lines: 80      # Block merge below this
+    coverage_min_branches: 70   # Block merge below this
+
+batch_limits:
+  # Maximum lines of generated code per invocation
+  max_lines_per_invocation: 500
+
+  # Threshold for flagging changesets as "consider splitting"
+  split_warning_threshold: 250
+
+  # Maximum endpoints per story
+  max_endpoints_per_story: 3
+
+  # Maximum UI components per story
+  max_components_per_story: 5
+
+# Generated paths — excluded from the file count in /task:classify
+# `files_affected` is evidence of complexity, and a file nobody reasoned
+# about is not evidence of anything. These globs are subtracted from the
+# diff before the criterion is resolved (D-0052).
+#
+# NOT `.gitignore`. That answers a different question — what should not be
+# versioned — and generated files are routinely committed on purpose:
+# API clients, ORM migrations, protobuf stubs, and PRAXIS's own harness
+# adapters, which D-0054 generates and commits. A path can be generated
+# and tracked at the same time, so the two lists are not the same list.
+#
+# Extend this per project. An incomplete list inflates the count and
+# classifies upward, which is the safe direction to be wrong in.
+generated_paths:
+  - "**/node_modules/**"
+  - "**/vendor/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/.next/**"
+  - "**/__pycache__/**"
+  - "**/*.lock"
+  - "**/*-lock.json"
+  - "**/*.g.*"           # protoc, OpenAPI, codegen conventions
+  - "**/*.generated.*"
+  - "**/migrations/**"   # ORM-emitted; hand-written SQL lives elsewhere
+  - "**/*.snap"          # snapshot tests are recorded, not authored
+  - ".agents/**"         # generated from adapters/ per D-0054
+  - ".claude/**"         # idem
+
+# Green by Design — sustainability enforcement mode
+# Controls how efficiency findings are treated across Code Reviewer and Readiness Check.
+#
+# enforce: Efficiency findings are High severity (blocking) — for greenfield / early / not-mature projects
+#          Code Reviewer: efficiency issues = High severity (block merge)
+#          Readiness Check: Resource Efficiency <50% = FAIL (block Gate 4)
+#
+# advise:  Efficiency findings are Medium severity (advisory) — for mature / brownfield projects
+#          Code Reviewer: efficiency issues = Medium severity (advisory)
+#          Readiness Check: Resource Efficiency <50% = WARNING (does not block)
+#
+# Set to 'enforce' for new projects. Switch to 'advise' when the project reaches maturity.
+green_enforcement: enforce
+
+# Refactoring — code smell detection and refactoring guidance mode
+# Controls how refactoring opportunities are surfaced by Code Reviewer and refactoring workflows.
+#
+# advise:  (default) Refactoring findings are Medium severity (advisory) — detected smells
+#          are reported with technique recommendations, but do not block gates.
+#          User invokes /refactor:analyze or /refactor:plan to get detailed analysis.
+#
+# enforce: Refactoring findings are High severity (blocking) — detected smells
+#          above threshold (CC >10, functions >40 lines, classes >300 lines) block Gate 7/9.
+#          Use sparingly — refactoring decisions should generally be user-led.
+#
+# Refactoring guidelines follow the Refactoring Guru methodology:
+# Smell catalog (22 smells in 5 categories) → Technique catalog (6 groups) → Safety checklist.
+# See: core/guidelines/refactoring-guidelines.md
+refactoring_mode: advise
+
+# Observability — three-pillar observability enforcement mode
+# Controls how observability findings are treated by Code Reviewer, Architect, and observability workflows.
+#
+# enforce: Observability findings are High severity (blocking) — missing instrumentation
+#          blocks Gate 7/9. Architect readiness scores observability with full weight.
+#          Use when: project has existing telemetry infrastructure (OpenTelemetry, Datadog, etc.)
+#          or observability is a stated NFR requirement.
+#
+# advise:  (default) Observability findings are Medium severity (advisory) — reported
+#          but do not block gates. Architect readiness treats observability as weighted
+#          but not gating.
+#          Use when: brownfield projects, or observability infrastructure is pending.
+#
+# off:     Observability checks are skipped entirely. No findings generated.
+#          Use when: prototypes, POCs, or internal tools where observability is out of scope.
+#
+# Three pillars: Metrics (RED method + business), Logs (structured JSON, leveled, safe),
+# Traces (distributed context propagation, spans, sampling).
+# Three focuses: Backend, Frontend, Agentic.
+# See: core/guidelines/observability-guidelines.md
+observability_enforcement: advise
+
+artifacts:
+  # Output directory for all generated artifacts
+  output_dir: "_praxis-output"
+
+  # Status tracking file
+  status_file: "_praxis-output/status.yaml"
+
+  # Audit log directory
+  audit_dir: "_praxis-output/audit"
+
+  # Lightweight specs directory (Level 0-1)
+  specs_dir: ".gemini/specs"
+
+templates:
+  # Story template selection by project level.
+  # The Scrum Master and /stories:breakdown use this mapping.
+  #
+  # Tier-mode rendering (see core/helpers.md#canvas-location-resolution):
+  #   L0/L1 → story-lite.md, slim REASONS embedded inline
+  #   L2    → story.md, full REASONS embedded inline (single file)
+  #   L3/L4 → story.md as a thin wrapper that links to a standalone reasons-canvas.md
+  #
+  # The same story.md file serves L2 and L3/L4 — the agent renders different sections
+  # based on `project.level` resolved from status.yaml.
+  story:
+    level_0: "core/templates/story-lite.md"
+    level_1: "core/templates/story-lite.md"
+    level_2: "core/templates/story.md"          # mode: embedded REASONS
+    level_3_plus: "core/templates/story.md"     # mode: wrapper + canvas link
+
+  # REASONS Canvas standalone artifact — L3/L4 only.
+  # At L0/L1/L2 the canvas lives inline in the story file.
+  canvas:
+    level_3_plus: "core/templates/reasons-canvas.md"
+    output_path: "_praxis-output/stories/epics/{epic}/canvases/{story_id}-canvas.md"
+
+# Canvas Health — SPDD-derived telemetry thresholds and audit pipeline configuration.
+# Consumed by the Process Analyst agent (Phase 10) to render canvas-churn-{N}.md.
+# See core/agents/process-analyst.md and core/helpers.md#canvas-events.
+canvas_health:
+  # Stories with canvas_updates_count strictly greater than this threshold
+  # are flagged as high-churn in the canvas-churn report.
+  high_churn_threshold: 2
+
+  # If `safeguards_late_addition_rate` (canvases where Safeguards first appeared
+  # in a gate-triggered update) exceeds this percentage, the churn report flags
+  # an abstraction-debt warning at the sprint level.
+  safeguards_late_max_pct: 30
+
+  # Optional dedicated directory for streaming canvas events.
+  # When set, audit-canvas.{sh,ps1} writes one file per day to this path
+  # in addition to appending to the per-session audit file.
+  # When empty/null, only the per-session audit file is written.
+  audit_events_dir: "_praxis-output/audit/canvas-events/"

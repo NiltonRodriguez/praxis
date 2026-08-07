@@ -26,8 +26,8 @@ path out of the loop, it keeps coverage green, and without mutation testing it i
 other guardrail in this document is secondary to that one.
 
 The framework's current answer is a `Scope` line in each agent file. It is prose, nothing enforces
-it, and it does not even hold as prose: `_praxis/agents/backend-developer.md` grants write access
-to `src/**` while `_praxis/agents/test-engineer.md` claims `**/*.test.*`. In the standard
+it, and it does not even hold as prose: `core/agents/backend-developer.md` grants write access
+to `src/**` while `core/agents/test-engineer.md` claims `**/*.test.*`. In the standard
 TypeScript layout — `src/checkout.test.ts` — the first glob contains the second.
 
 ---
@@ -38,10 +38,10 @@ Verified by reading, not assumed.
 
 | Already present | Where |
 |---|---|
-| Line 80% / branch 70% coverage (90/80 critical path), cyclomatic ≤10 | `_praxis/guidelines/qa-guidelines.md` § Coverage Requirements, `_praxis/config.yaml` → `gates` |
+| Line 80% / branch 70% coverage (90/80 critical path), cyclomatic ≤10 | `core/guidelines/qa-guidelines.md` § Coverage Requirements, `core/config.yaml` → `gates` |
 | ISTQB risk-based technique selection, pyramid, AAA, mocking policy | `qa-guidelines.md` § Applying Techniques by Risk Level |
 | SAST / DAST / dependency scanning with remediation SLAs | `qa-guidelines.md` § Security Testing |
-| Formatting, lint, types as pre-commit; ~60-item Definition of Done | `_praxis/config.yaml` → `gates.pre_commit`, `_praxis/governance/definition-of-done.md` |
+| Formatting, lint, types as pre-commit; ~60-item Definition of Done | `core/config.yaml` → `gates.pre_commit`, `core/governance/definition-of-done.md` |
 
 ```
 grep -riE "mutation test|mutmut|jqwik|stryker|property-based|hypothesis"  → only v2 design docs
@@ -52,7 +52,7 @@ grep -riE "cognitive complexity"                                          → 0 
 |---|---|
 | **Mutation testing** | Coverage says "the line ran". Mutation says "a test would notice if it broke". The gap between the two is where the confidence actually lives |
 | **Property-based testing** | Only what someone imagined gets tested |
-| **Executable Gherkin** | `_praxis/workflows/test/specialized/gherkin-scenarios.md` has a model *generate* scenarios in Phase 8. Nothing runs them. They are a deliverable, not a gate |
+| **Executable Gherkin** | `core/workflows/test/specialized/gherkin-scenarios.md` has a model *generate* scenarios in Phase 8. Nothing runs them. They are a deliverable, not a gate |
 | **Tamper resistance** | The hole above |
 | **Cognitive complexity** | Cyclomatic counts paths; cognitive counts what it costs to understand. For generated code the second predicts maintenance cost better, and it is absent |
 | **Computed maintainability** | Formatting, lint, types and complexity are DoD checkboxes — text a model evaluates — not verdicts an engine computes |
@@ -88,7 +88,7 @@ against. The bias is answered by layers 2 and 3, not by removing layer 1's freed
    be shaped to fit an implementation that does not exist yet.
 3. **Changing it requires the human.** Editing an acceptance criterion means editing §R, and that
    is SYNC-1: update the canvas, re-approve at Gate 6 with a signature. The mechanism already
-   exists in `_praxis/governance/orchestration-rules.md` §4; only the acceptance suite is new.
+   exists in `core/governance/orchestration-rules.md` §4; only the acceptance suite is new.
 4. **Drift is detectable.** Reason code `ACCEPTANCE_DRIFT`: a `.feature` file modified without a
    paired change in canvas §R.
 
@@ -386,7 +386,7 @@ into documentation.
 
 ## New reason codes
 
-Extending the taxonomy in `_praxis/governance/orchestration-rules.md` §3. Codes are stable strings.
+Extending the taxonomy in `core/governance/orchestration-rules.md` §3. Codes are stable strings.
 The review-side codes are in [`review-rubric.md`](review-rubric.md).
 
 | Code | Gate | Meaning |
@@ -577,7 +577,7 @@ generated file to the repository and a periodic obligation to refresh it.
 ### D-0049 · Illustrative code inside guidelines is exempt from the formatter — accepted · 2026-08-06
 
 **Context** — Ruff 0.16 formats Python fenced inside Markdown. Applied to
-`_praxis/guidelines/`, it expanded the compressed one-line method bodies that make a pattern
+`core/guidelines/`, it expanded the compressed one-line method bodies that make a pattern
 readable at a glance into production layout, tripling the height of examples whose only job is to
 fit on one screen next to the prose explaining them.
 **Decision** — the formatter excludes `*.md`. The rule is strict formatting for code that runs;
@@ -591,7 +591,7 @@ them, so syntax errors do not survive.
 
 ### D-0050 · Every temporary exclusion carries a check that outlives it — accepted · 2026-08-06
 
-**Context** — `.gemini/` holds 22 lint errors in code that ladder step 13 deletes outright, and
+**Context** — `.gemini/` holds 22 lint errors in code that ladder step 14 deletes outright, and
 formatting code on its way out is waste. The obvious move is to exclude it. The framework has
 already been bitten by exactly this: `check-docs.py` once carried an exclusion for five decision
 numbers that had since been written, and passed green because of it. The exclusion outlived its

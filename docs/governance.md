@@ -13,10 +13,10 @@ certification, and referencing a standard is not compliance with it.
 
 | Domain | Coverage | Guideline file |
 |--------|----------|----------------|
-| **Application security** | OWASP Top 10 Web 2021 (A01–A10) | `../_praxis/guidelines/web-security-guidelines.md` |
-| **AI / LLM security** | OWASP Top 10 for LLM Applications 2025 (LLM01–LLM10) | `../_praxis/guidelines/llm-security-guidelines.md` |
-| **Agentic security** | OWASP Top 10 Agentic Applications 2026 (ASI01–ASI10) | `../_praxis/guidelines/agentic-security-guidelines.md` |
-| **AI governance** | NIST AI RMF 100-1 / 600-1 | `../_praxis/guidelines/nist-ai-rmf-guidelines.md` |
+| **Application security** | OWASP Top 10 Web 2021 (A01–A10) | `../core/guidelines/web-security-guidelines.md` |
+| **AI / LLM security** | OWASP Top 10 for LLM Applications 2025 (LLM01–LLM10) | `../core/guidelines/llm-security-guidelines.md` |
+| **Agentic security** | OWASP Top 10 Agentic Applications 2026 (ASI01–ASI10) | `../core/guidelines/agentic-security-guidelines.md` |
+| **AI governance** | NIST AI RMF 100-1 / 600-1 | `../core/guidelines/nist-ai-rmf-guidelines.md` |
 
 Each risk is documented as **Threat context → Risk → Vulnerability types → Prevention and
 mitigation**, with mitigations specific enough to act on. They are consumed by
@@ -31,7 +31,7 @@ anti-patterns is worth quoting because it is the standard this framework should 
 
 The concrete governance artifact NIST §4.1.1 requires — approved tools, decision authority,
 prohibited AI actions, per-phase human oversight — is
-[`../_praxis/governance/ai-governance-stance.md`](../_praxis/governance/ai-governance-stance.md).
+[`../core/governance/ai-governance-stance.md`](../core/governance/ai-governance-stance.md).
 
 ---
 
@@ -61,7 +61,7 @@ Each capability is mapped to a mechanism and the file where it can be verified. 
 claimed.** A self-assigned score on a framework the author also wrote is not evidence.
 
 The full map, including each capability's stated limitations, is
-[`../_praxis/governance/dora-alignment.md`](../_praxis/governance/dora-alignment.md). Two of
+[`../core/governance/dora-alignment.md`](../core/governance/dora-alignment.md). Two of
 those limitations are material and worth surfacing here:
 
 - **Small Batches** — the 500-line limit is advisory text. The reason code
@@ -94,7 +94,7 @@ Applied contextually:
 Also specified: test pyramid ratios, AAA structure, naming, independence, mocking policy,
 coverage minimums, and SAST/DAST/dependency-scanning policy with remediation SLAs.
 
-Full reference: [`../_praxis/guidelines/qa-guidelines.md`](../_praxis/guidelines/qa-guidelines.md).
+Full reference: [`../core/guidelines/qa-guidelines.md`](../core/guidelines/qa-guidelines.md).
 
 ---
 
@@ -108,9 +108,9 @@ Full reference: [`../_praxis/guidelines/qa-guidelines.md`](../_praxis/guidelines
 | **Complexity** | Cyclomatic complexity ≤10 (Radon / ESLint) | Commit |
 | **Coverage** | ≥80% lines (pytest-cov / c8) | Merge |
 
-Thresholds live in `../_praxis/config.yaml` → `gates.pre_commit`. Tool recommendations cover
+Thresholds live in `../core/config.yaml` → `gates.pre_commit`. Tool recommendations cover
 Python, TypeScript, JavaScript, Go, Rust and Java — see
-[`../_praxis/guidelines/dev-guidelines.md`](../_praxis/guidelines/dev-guidelines.md).
+[`../core/guidelines/dev-guidelines.md`](../core/guidelines/dev-guidelines.md).
 
 These are the one part of the quality layer that is genuinely computed rather than judged,
 because they delegate to real tools with exit codes. That is the model the deterministic engine
@@ -136,8 +136,8 @@ Enforced through the Documentation Reviewer (`/review:docs`):
 
 Two pairs of files, split by tier so that small work is not held to enterprise ceremony:
 
-- `../_praxis/governance/definition-of-ready.md` and `-L0-L1.md`
-- `../_praxis/governance/definition-of-done.md` and `-L0-L1.md`
+- `../core/governance/definition-of-ready.md` and `-L0-L1.md`
+- `../core/governance/definition-of-done.md` and `-L0-L1.md`
 
 The full-tier Definition of Ready carries the SPDD HA-skill criteria; the Definition of Done
 carries the green criteria described in
@@ -155,4 +155,4 @@ the start of a cycle rather than imposed on every cycle — see
 
 - [`architecture.md`](architecture.md) — how the layers fit together
 - [`phases.md`](phases.md) — where each gate sits
-- [`../_praxis/governance/`](../_praxis/governance/) — the governance files themselves
+- [`../core/governance/`](../core/governance/) — the governance files themselves

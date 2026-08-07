@@ -13,12 +13,12 @@ Every feature follows: DISCOVER → PLAN → VALIDATE → ARCHITECT → DESIGN �
 2. Only implement stories from `_praxis-output/stories/epics/` or specs from `.gemini/specs/`.
 3. **The REASONS Canvas is the binding spec** for every story. Read it via tier-based resolution: L0/L1 inline in spec; L2 inline in story; L3/L4 standalone at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md`. Implement Operations from §O, honor Safeguards, apply Norms.
 4. Follow architecture in `_praxis-output/architecture/architecture.md`.
-5. Follow coding standards in `_praxis/guidelines/dev-guidelines.md`.
-6. Follow golden rules in `_praxis/governance/golden-rules.md`.
-7. **State Engine owns routing**. Never decide "what comes next" — the rulebook at `_praxis/governance/orchestration-rules.md` does that via deterministic table lookup.
+5. Follow coding standards in `core/guidelines/dev-guidelines.md`.
+6. Follow golden rules in `core/governance/golden-rules.md`.
+7. **State Engine owns routing**. Never decide "what comes next" — the rulebook at `core/governance/orchestration-rules.md` does that via deterministic table lookup.
 8. **Sync-not-Handoff**: when a test fails for an edge case not in canvas §Safeguards, do NOT patch the code. Emit Gate 7 verdict with `EDGE_CASE_MISSING_FROM_SAFEGUARDS`; the engine routes to `/spdd:prompt-update`.
 9. Max 500 lines per task. Commit after each logical layer.
-10. Never modify `.gemini/`, `_praxis/`, or `_praxis-output/` governance files.
+10. Never modify `.gemini/`, `core/`, or `_praxis-output/` governance files.
 11. Run the **full project test suite** after implementation. ALL project tests must pass.
 12. For new projects, run `/project:setup` before starting development.
 13. Use `/task:classify` to determine the right workflow for ambiguous tasks.
@@ -49,7 +49,7 @@ These rules are always active and cannot be overridden.
 
 ## Build Phase Quality Gate (DoD — Inline for Jules)
 
-> **Sync requirement**: This section is inlined from `_praxis/governance/definition-of-done-L0-L1.md` because Jules cannot follow file references. If that file changes, update this section to match.
+> **Sync requirement**: This section is inlined from `core/governance/definition-of-done-L0-L1.md` because Jules cannot follow file references. If that file changes, update this section to match.
 
 Before marking any task complete, verify **all criteria for the task's level**:
 
@@ -72,7 +72,7 @@ All Level 0 criteria, plus:
 - [ ] Spec file status set to `completed`
 
 ### Level 2+ — Full
-All Level 1 criteria, plus full DoD from `_praxis/governance/definition-of-done.md` (8 categories: Code Quality, Testing, Security, Accessibility, Documentation, Version Control, Efficiency & Sustainability, Traceability).
+All Level 1 criteria, plus full DoD from `core/governance/definition-of-done.md` (8 categories: Code Quality, Testing, Security, Accessibility, Documentation, Version Control, Efficiency & Sustainability, Traceability).
 
 ## Batch Limits
 
@@ -160,16 +160,16 @@ See `JULES.md` for detailed prompt templates and setup instructions.
 
 ## File Map
 
-- `_praxis/agents/` — Agent definitions (16 agents — no Orchestrator; Process Analyst owns Phase 10)
-- `_praxis/workflows/` — Workflow task definitions (by phase)
-- `_praxis/templates/` — Document templates (story.md, story-lite.md, **reasons-canvas.md**)
+- `core/agents/` — Agent definitions (16 agents — no Orchestrator; Process Analyst owns Phase 10)
+- `core/workflows/` — Workflow task definitions (by phase)
+- `core/templates/` — Document templates (story.md, story-lite.md, **reasons-canvas.md**)
 - `_praxis-output/` — Generated artifacts (PRD, architecture, stories, canvases, reviews, retro)
 - `_praxis-output/stories/epics/{epic}/canvases/` — L3/L4 standalone REASONS canvases
 - `_praxis-output/audit/` — Session audit + canvas_events: blocks (SPDD telemetry)
 - `_praxis-output/retro/canvas-churn-{N}.md` — Process Analyst's abstraction-quality reports
-- `_praxis/governance/` — Golden rules, DORA, DoR/DoD, **orchestration-rules.md** (State Engine)
+- `core/governance/` — Golden rules, DORA, DoR/DoD, **orchestration-rules.md** (State Engine)
 - `.gemini/context/` — Project architecture, tech stack, domain knowledge
-- `_praxis/guidelines/` — Standards, security (4 domains), architecture knowledge base
+- `core/guidelines/` — Standards, security (4 domains), architecture knowledge base
 - `.gemini/specs/` — Lightweight specifications with slim REASONS embedded (Level 0-1)
 - `.gemini/commands/` — TOML command definitions (Gemini CLI only)
 - `.gemini/scripts/` — Hook scripts (gate-verdict, sync-check, audit-canvas — Bash + PowerShell pairs)

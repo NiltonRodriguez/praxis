@@ -30,12 +30,12 @@ Each of these is verifiable by reading the file named.
 
 | Mechanism | Prevents | Where |
 |-----------|----------|-------|
-| **Batch limits (≤500 lines / invocation)** | Runaway generation cycles | `../_praxis/config.yaml` → `batch_limits` |
+| **Batch limits (≤500 lines / invocation)** | Runaway generation cycles | `../core/config.yaml` → `batch_limits` |
 | **Split warning at 250 lines** | Changesets too large to review | same |
 | **Story scoping (≤3 endpoints or ≤5 components)** | Stories that cannot land in one cycle | same |
-| **JIT knowledge loading** | Loading a 5,800-line catalogue to answer one question | `../_praxis/guidelines/knowledge-base.md` |
+| **JIT knowledge loading** | Loading a 5,800-line catalogue to answer one question | `../core/guidelines/knowledge-base.md` |
 | **Artifact chain** | Re-loading full project history every phase | [`architecture.md`](architecture.md) |
-| **Phase skipping by tier** | Running Discover for a typo fix — L0 skips seven of ten phases | `../_praxis/config.yaml` → `phase_skip_rules` |
+| **Phase skipping by tier** | Running Discover for a typo fix — L0 skips seven of ten phases | `../core/config.yaml` → `phase_skip_rules` |
 | **Zero-model audit path** | Spending tokens to record an event | `.gemini/scripts/audit-canvas.{sh,ps1}` |
 | **Context compression threshold** | Unbounded context growth in long sessions | `.gemini/settings.json` → `model.compressionThreshold` |
 | **Cyclomatic complexity ≤10** | Branch-heavy code that is expensive to test and run | Pre-commit gates, Code Reviewer |
@@ -90,7 +90,7 @@ producing it.
 ### Enforcement mode
 
 ```yaml
-# ../_praxis/config.yaml
+# ../core/config.yaml
 # enforce: findings are High severity (blocking) — greenfield / early projects
 # advise:  findings are Medium severity (advisory) — mature / brownfield projects
 green_enforcement: enforce
@@ -132,7 +132,7 @@ Note the interaction with SPDD: a refactor that touches a file mapped in canvas 
 be mirrored back via `/spdd:sync` (Rule SYNC-2), or it fails Gate 7. Refactoring does not get to
 silently decouple code from spec.
 
-Full catalogue: [`../_praxis/guidelines/refactoring-guidelines.md`](../_praxis/guidelines/refactoring-guidelines.md).
+Full catalogue: [`../core/guidelines/refactoring-guidelines.md`](../core/guidelines/refactoring-guidelines.md).
 
 ---
 
@@ -165,7 +165,7 @@ There is an obvious asymmetry here worth naming: PRAXIS requires the systems it 
 cost, latency and token usage, and reports none of its own. Telemetry closes that gap — see
 [`design/observability.md`](design/observability.md).
 
-Full reference: [`../_praxis/guidelines/observability-guidelines.md`](../_praxis/guidelines/observability-guidelines.md).
+Full reference: [`../core/guidelines/observability-guidelines.md`](../core/guidelines/observability-guidelines.md).
 
 ---
 

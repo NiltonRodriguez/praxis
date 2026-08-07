@@ -184,6 +184,8 @@ beside the design they govern.
 | [D-0055](design/harness-adapters.md) | A harness is a declarative profile; the generator is harness-agnostic | `design/harness-adapters.md` |
 | [D-0056](design/deterministic-engine.md) | The hazard group measures blast radius, and an unanswered hazard blocks | `design/deterministic-engine.md` |
 | [D-0057](design/harness-adapters.md) | Legacy is extracted and removed, never deprecated in place | `design/harness-adapters.md` |
+| [D-0059](design/harness-adapters.md) | Path coupling is managed by generation and coverage, never by indirection | `design/harness-adapters.md` |
+| [D-0060](design/harness-adapters.md) | The repository holds the framework, not a sample project | `design/harness-adapters.md` |
 | [D-0058](design/guardrails.md) | A reference into a live file is by heading, never by line | `design/guardrails.md` |
 
 ---

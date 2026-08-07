@@ -18,11 +18,11 @@ This is not a citation. Each item below is a mechanism that exists in the reposi
 |---|---|---|
 | Structured prompt as binding spec | REASONS Canvas (R/E/A/S/O/N/Safeguards) | [`reasons-canvas.md`](reasons-canvas.md) |
 | Six-step SPDD workflow | Mapped onto the 10 phases (step 1→Phase 2, 2→3, 3→4, 4→6, 5→7, 6→8) | `reference/praxis_core_doc.md` §3.12 |
-| Human-AI (HA) skills | Operationalised as Gate 6 pass criteria with their own failure codes | `../_praxis/governance/definition-of-ready.md` |
-| Sync-not-Handoff | Rules SYNC-1 and SYNC-2, with routing consequences and two dedicated commands | `../_praxis/governance/orchestration-rules.md` §4 |
-| Prompts version-controlled with code | L3/L4 standalone canvas so diffs are isolated | `../_praxis/config.yaml` → `templates.canvas` |
+| Human-AI (HA) skills | Operationalised as Gate 6 pass criteria with their own failure codes | `../core/governance/definition-of-ready.md` |
+| Sync-not-Handoff | Rules SYNC-1 and SYNC-2, with routing consequences and two dedicated commands | `../core/governance/orchestration-rules.md` §4 |
+| Prompts version-controlled with code | L3/L4 standalone canvas so diffs are isolated | `../core/config.yaml` → `templates.canvas` |
 | Iterative review across iterations | Canvas-churn report feeding next sprint's breakdown | This document, below |
-| Granularity rules | INVEST 1–5 days, method-level Operations, mandatory decomposition | `../_praxis/governance/definition-of-ready.md` |
+| Granularity rules | INVEST 1–5 days, method-level Operations, mandatory decomposition | `../core/governance/definition-of-ready.md` |
 
 ---
 
@@ -102,7 +102,7 @@ Per story: `canvas_updates_count`, `sync_events_count`, `gate_triggered_updates`
 Per sprint: `mean_canvas_updates_per_story`, `high_churn_stories`,
 `safeguards_late_addition_rate`, `sync_1_to_sync_2_ratio`.
 
-Thresholds live in `../_praxis/config.yaml` → `canvas_health`.
+Thresholds live in `../core/config.yaml` → `canvas_health`.
 
 **What these measure is specification quality, not team sentiment.** A high
 `safeguards_late_addition_rate` means Safeguards keep appearing only after a gate failure —
@@ -125,5 +125,5 @@ see [`design/pdcl-loop.md`](design/pdcl-loop.md).
 ## Related
 
 - [`reasons-canvas.md`](reasons-canvas.md) — the artifact itself
-- [`../_praxis/governance/orchestration-rules.md`](../_praxis/governance/orchestration-rules.md) §4 — the sync rules as routing law
+- [`../core/governance/orchestration-rules.md`](../core/governance/orchestration-rules.md) §4 — the sync rules as routing law
 - `reference/praxis_core_doc.md` §3.12 — the full SPDD reference including the six-step mapping

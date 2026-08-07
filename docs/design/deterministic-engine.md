@@ -166,8 +166,8 @@ $ python -m engine doctor
 
 ✗ transitions.yaml row 8 skips `design` at L2, but config.yaml
   phase_skip_rules.level_2 does not list it
-✗ _praxis/agents/process-analyst.md references
-  _praxis/templates/course-correction.md — file does not exist
+✗ core/agents/process-analyst.md references
+  core/templates/course-correction.md — file does not exist
 ✗ README.md states "38 TOML commands"; found 41
 ✗ reason code BATCH_LIMIT_EXCEEDED declared in orchestration-rules.md §3
   but no verdict computation emits it
@@ -353,7 +353,7 @@ Steps 1 and 2 come before anything else in the v2 programme, including the harne
 `doctor` is what stops the migration itself introducing new drift, and what makes the adapters'
 purity check meaningful **while they are being written** rather than six steps later.
 
-The one thing that precedes even this: extracting `core/` from `_praxis/`, so the engine reads
+The one thing that precedes even this: extracting `core/` from `core/`, so the engine reads
 from its final home from the first line. The ordering is in
 [`../mvp.md`](../mvp.md) § Full priority ladder.
 

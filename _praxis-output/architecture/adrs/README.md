@@ -10,5 +10,5 @@ adr-001-{short-title}.md
 
 ## Template
 
-See `_praxis/templates/architecture.md` for the full architecture document template.
+See `core/templates/architecture.md` for the full architecture document template.
 Each ADR follows the Context → Decision → Consequences structure defined in `.gemini/context/architecture-decisions.md`.

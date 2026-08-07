@@ -5,12 +5,12 @@ files. It is how a team adapts PRAXIS to its own practice while remaining able t
 changes.
 
 ```
-/builder:create-agent      → _praxis/agents/{name}.md
-/builder:create-workflow   → _praxis/workflows/{phase}/{name}.md  (+ matching command file)
-/builder:create-template   → _praxis/templates/{name}.md
+/builder:create-agent      → core/agents/{name}.md
+/builder:create-workflow   → core/workflows/{phase}/{name}.md  (+ matching command file)
+/builder:create-template   → core/templates/{name}.md
 ```
 
-Definition: [`../_praxis/agents/builder.md`](../_praxis/agents/builder.md).
+Definition: [`../core/agents/builder.md`](../core/agents/builder.md).
 
 ---
 
@@ -22,7 +22,7 @@ PRAXIS: What should this agent do?
 User: Review database migrations for safety — data loss, long-running
       locks, backwards compatibility.
 
-→ writes the agent definition   as _praxis/agents/{name}.md
+→ writes the agent definition   as core/agents/{name}.md
 → writes the invocation wrapper as .gemini/commands/review/{name}.toml
 ```
 
@@ -37,11 +37,11 @@ same way as the built-in sixteen.
 The Builder may:
 
 1. **Add rows to the phase transition table** in
-   [`../_praxis/governance/orchestration-rules.md`](../_praxis/governance/orchestration-rules.md) §2,
+   [`../core/governance/orchestration-rules.md`](../core/governance/orchestration-rules.md) §2,
    for new workflows.
 2. **Add reason codes** to the verdict schema in §3, for new gate failure modes — and extend the
    verdict-writer script to handle them.
-3. **Add agents, workflows and templates** under `_praxis/`.
+3. **Add agents, workflows and templates** under `core/`.
 
 The Builder may **not**:
 

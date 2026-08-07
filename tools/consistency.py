@@ -106,7 +106,7 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 #: that could legitimately be what they are counting.
 #:
 #: A phrase can be ambiguous without being wrong: "30 workflows" counts
-#: the files under ``_praxis/workflows/``, "11 workflows" counts the
+#: the files under ``core/workflows/``, "11 workflows" counts the
 #: categories mirrored into ``.agents/``, and both sentences are true.
 #: So the assertion is *a stated count corresponds to something that
 #: exists*, not *to one particular directory*. Weaker than it first
@@ -118,13 +118,13 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 #: nothing prints identically to one covering everything.
 DECLARED: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
     (r"(\d+) TOML commands", ((".gemini", "*.toml"),)),
-    (r"(\d+) agents", (("_praxis/agents", "*.md"),)),
+    (r"(\d+) agents", (("core/agents", "*.md"),)),
     (
         r"(\d+) workflows",
-        (("_praxis/workflows", "*.md"), (".agents/workflows", "*")),
+        (("core/workflows", "*.md"), (".agents/workflows", "*")),
     ),
-    (r"(\d+) templates", (("_praxis/templates", "*"),)),
-    (r"(\d+) governance files", (("_praxis/governance", "*"),)),
+    (r"(\d+) templates", (("core/templates", "*"),)),
+    (r"(\d+) governance files", (("core/governance", "*"),)),
 )
 
 #: Numbers that are targets or ceilings rather than claims about disk.
@@ -176,7 +176,7 @@ def scanned_files(root: pathlib.Path) -> list[pathlib.Path]:
         root: Repository root.
 
     Returns:
-        Markdown under ``docs/``, ``_praxis/`` and ``benchmark/``, the
+        Markdown under ``docs/``, ``core/`` and ``benchmark/``, the
         README, and ``pyproject.toml`` — which states the toolchain in
         prose and so can drift the same way a document can.
 
@@ -185,7 +185,7 @@ def scanned_files(root: pathlib.Path) -> list[pathlib.Path]:
     excluded from the checks is a surface that drifts unobserved,
     which is the lesson this module exists to encode.
     """
-    bases = (root / "docs", root / "_praxis", root / "benchmark")
+    bases = (root / "docs", root / "core", root / "benchmark")
     files = [
         p
         for base in bases
@@ -338,7 +338,7 @@ def check_exclusions(root: pathlib.Path) -> tuple[str, bool, str]:
     """Assert a temporary tool exclusion has not outlived its cause.
 
     ``pyproject.toml`` excludes ``.gemini/`` from Ruff because ladder
-    step 13 deletes that directory outright and formatting code on its
+    step 14 deletes that directory outright and formatting code on its
     way out is waste. The exclusion is correct exactly until the
     directory is gone — after which it is a rule nobody can see the
     reason for. This is the recorded lesson from ``check-docs.py``,
@@ -357,7 +357,7 @@ def check_exclusions(root: pathlib.Path) -> tuple[str, bool, str]:
     stale = excluded and not present
     detail = (
         f"{PYPROJECT} still excludes .gemini/ from Ruff, but the "
-        "directory is gone (ladder step 13). Remove the exclusion."
+        "directory is gone (ladder step 14). Remove the exclusion."
         if stale
         else f".gemini/ present={present}, excluded={excluded}"
     )

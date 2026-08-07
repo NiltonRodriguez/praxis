@@ -1,9 +1,9 @@
 # Agents and Commands
 
 Counts in this document are verified against the filesystem: **16** agent definitions in
-`_praxis/agents/`, **41** TOML commands under `.gemini/commands/`, **11** Markdown workflows and
-**5** skills under `.agents/`, **30** workflow definitions under `_praxis/workflows/`, and **10**
-templates in `_praxis/templates/`.
+`core/agents/`, **41** TOML commands under `.gemini/commands/`, **11** Markdown workflows and
+**5** skills under `.agents/`, **30** workflow definitions under `core/workflows/`, and **10**
+templates in `core/templates/`.
 
 ---
 
@@ -17,7 +17,7 @@ Each agent supports two modes:
 - **Autonomous** (Level 0–1): takes its input artifact and produces output without asking.
 - **Interactive** (Level 2+): asks clarifying questions.
 
-`_praxis/config.yaml` → `agents.always_autonomous` overrides the level default for execution
+`core/config.yaml` → `agents.always_autonomous` overrides the level default for execution
 agents, on the grounds that their inputs were already validated upstream.
 
 | # | Agent | Phase | Writes to |
@@ -36,7 +36,7 @@ agents, on the grounds that their inputs were already validated upstream.
 | 12 | Accessibility Checker | Review | `_praxis-output/reviews/` — WCAG 2.2 AA |
 | 13 | Documentation Reviewer | Build, Review | `_praxis-output/reviews/` |
 | 14 | Process Analyst | Retro | `_praxis-output/retro/` — retro, course correction, canvas churn |
-| 15 | Builder | Meta | `_praxis/` — extends core without editing it |
+| 15 | Builder | Meta | `core/` — extends core without editing it |
 | 16 | Project Setup | Init | `.gemini/context/`, `_praxis-output/` |
 
 **There is no orchestrator agent.** The Process Analyst owns Phase 10 and explicitly does not
@@ -55,7 +55,7 @@ Each file follows the same shape, which is what makes them substitutable across 
 ## Scope             — Read / Write / Forbidden globs
 ## Process           — per-workflow steps, with approval mode
 ## Quality Criteria  — what "done" means for this agent
-## Helpers           — @-references into _praxis/helpers.md
+## Helpers           — @-references into core/helpers.md
 ```
 
 ---
@@ -251,7 +251,7 @@ There are three places behaviour is defined, and they are not duplicates:
 
 | Layer | Location | Count | Role |
 |-------|----------|-------|------|
-| Workflow | `_praxis/workflows/{phase}/{name}.md` | 30 | The prose procedure — harness-neutral |
+| Workflow | `core/workflows/{phase}/{name}.md` | 30 | The prose procedure — harness-neutral |
 | Command | `.gemini/commands/{phase}/{name}.toml` | 41 | Gemini CLI invocation wrapper |
 | Workflow (Antigravity) | `.agents/workflows/{name}.md` | 11 | Antigravity invocation wrapper |
 
@@ -267,9 +267,9 @@ closes.
 The Builder creates custom agents, workflows and templates without editing framework core:
 
 ```
-/builder:create-agent      → _praxis/agents/{name}.md
-/builder:create-workflow   → _praxis/workflows/{phase}/{name}.md  (+ command file)
-/builder:create-template   → _praxis/templates/{name}.md
+/builder:create-agent      → core/agents/{name}.md
+/builder:create-workflow   → core/workflows/{phase}/{name}.md  (+ command file)
+/builder:create-template   → core/templates/{name}.md
 ```
 
 See [`builders.md`](builders.md) for the extension contract and its limits.

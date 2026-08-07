@@ -48,7 +48,7 @@ metrics:
   sync_2_count: 0
 
 # Gate verdicts — written by .gemini/scripts/gate-verdict.{sh,ps1}.
-# Schema: see _praxis/helpers.md#gate-verdict-schema
+# Schema: see core/helpers.md#gate-verdict-schema
 # The State Engine routes on these; agents do not write here directly.
 gates:
   gate_1: { status: unknown, last_run: null, reasons: [] }
@@ -64,7 +64,7 @@ gates:
 
 # State Engine routing surface — last command computed by /praxis:next or /status.
 # Advisory: the user (or a hook) invokes the command; the engine does not auto-execute.
-# See _praxis/governance/orchestration-rules.md §2 for the lookup table.
+# See core/governance/orchestration-rules.md §2 for the lookup table.
 routing:
   next_command: null
   computed_at: null

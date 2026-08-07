@@ -33,7 +33,7 @@ is being made to run at cycle level as well as sprint level.
 **How verdicts are recorded.** The agent computes the verdict; the verdict-writer script
 persists it. The writer is argument-driven and invoked explicitly at the end of each
 gate-bearing workflow — it is not a hook, because a tool-event hook cannot know which gate ran.
-See [`../_praxis/helpers.md`](../_praxis/helpers.md) § Gate Verdict Schema, Rule VERDICT-WRITE-1,
+See [`../core/helpers.md`](../core/helpers.md) § Gate Verdict Schema, Rule VERDICT-WRITE-1,
 and [D-0029](decisions.md).
 
 **Gate criteria are evaluated by the model, not computed from tool output.** Two runs of the
@@ -60,7 +60,7 @@ that governs it rather than restating the reasoning — that is what the registe
 
 ### Why the Gherkin move is not a scheduling tweak
 
-Today [`../_praxis/workflows/test/specialized/gherkin-scenarios.md`](../_praxis/workflows/test/specialized/gherkin-scenarios.md)
+Today [`../core/workflows/test/specialized/gherkin-scenarios.md`](../core/workflows/test/specialized/gherkin-scenarios.md)
 has a **model write** the acceptance scenarios in Phase 8, three phases after a human approved the
 criteria they come from. The same loop that writes the code phrases the standard it is judged by.
 
@@ -101,7 +101,7 @@ Not every project needs all ten phases. The level determines which run.
 
 ### Where skips are defined
 
-`_praxis/config.yaml` → `project.phase_skip_rules` is the **single source of truth**. The
+`core/config.yaml` → `project.phase_skip_rules` is the **single source of truth**. The
 transition table consults it; it never invents skip decisions (Rule TIER-1). The skip sets are
 derived from the gate applicability matrix:
 
@@ -140,4 +140,4 @@ commands remain available for expert mode, one per phase, running the identical 
 - [`agents-and-commands.md`](agents-and-commands.md) — who runs each phase
 - [`reasons-canvas.md`](reasons-canvas.md) — the Gate 6 artifact that binds Build
 - [`design/interaction-model.md`](design/interaction-model.md) — how a human drives all of this
-- [`../_praxis/governance/orchestration-rules.md`](../_praxis/governance/orchestration-rules.md) — transition table and reason codes
+- [`../core/governance/orchestration-rules.md`](../core/governance/orchestration-rules.md) — transition table and reason codes

@@ -106,7 +106,7 @@ extend-exclude = [
     "venv",
     "node_modules",
     "_praxis-output",
-    # Dead: Gemini CLI retired 2026-06-18, and ladder step 13 deletes
+    # Dead: Gemini CLI retired 2026-06-18, and ladder step 14 deletes
     # this directory outright. Formatting code on its way out is waste.
     # The exclusion is correct exactly until `.gemini/` is gone, so
     # tools/consistency.py fails the build the moment it outlives its
@@ -157,7 +157,7 @@ max-complexity = 10
 [tool.ruff.format]
 docstring-code-format = true
 # Ruff 0.16 formats Python fenced in Markdown. Not wanted here: the
-# code in _praxis/guidelines/ is illustrative, deliberately compressed
+# code in core/guidelines/ is illustrative, deliberately compressed
 # to keep an example on one screen, and expanding it to production
 # layout would make the guideline worse at the only job it has. The
 # rule is strict formatting for code that runs; these blocks do not.

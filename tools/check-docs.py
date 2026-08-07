@@ -2,7 +2,7 @@
 """Self-consistency checks for the PRAXIS documentation and scripts.
 
 Standalone on purpose. This is the seed of ``engine doctor`` (roadmap
-step 12): when the engine package exists these checks move into
+step 6): when the engine package exists these checks move into
 ``engine/doctor.py`` and this file is removed. It lives in ``tools/``
 rather than ``engine/`` so as not to imply a half-built engine package.
 
@@ -42,7 +42,7 @@ import register
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-PRAXIS = ROOT / "_praxis"
+PRAXIS = ROOT / "core"
 #: The benchmark that decides whether the MVP is accepted (D-0044).
 #: In scope from the day the directory was created, not from the day
 #: someone notices it drifted: the recorded lesson is that a check's
@@ -189,7 +189,7 @@ def check_encoding() -> None:
 def check_links() -> None:
     """Gate that every relative Markdown link resolves.
 
-    ``docs/`` and ``_praxis/`` link into each other; checking one
+    ``docs/`` and ``core/`` link into each other; checking one
     alone misses half of them. ``benchmark/`` links into both.
     """
     broken: list[str] = []

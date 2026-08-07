@@ -156,7 +156,7 @@ single review would show it.
 - **ATLAS — yes, and it is cheap.** It is ATT&CK for AI systems: concrete adversarial techniques
   with real cases. It complements what we have exactly — OWASP LLM and Agentic give the *risk
   categories*, ATLAS gives the *techniques*. It enters as a mapping column in
-  `_praxis/guidelines/agentic-security-guidelines.md` and as threat-modelling input in Phase 4,
+  `core/guidelines/agentic-security-guidelines.md` and as threat-modelling input in Phase 4,
   **not** as a code-review dimension. New files: none. And it applies reflexively: PRAXIS builds
   agentic systems and is one.
 - **ATT&CK — no.** It describes how an adversary operates across networks and hosts, not code

@@ -61,7 +61,7 @@ enforcement strength is Layer 1's, not Layer 3's.
 ## No orchestrator agent
 
 Routing between phases is not delegated to an agent. It is a lookup against the transition
-table in [`../_praxis/governance/orchestration-rules.md`](../_praxis/governance/orchestration-rules.md) §2,
+table in [`../core/governance/orchestration-rules.md`](../core/governance/orchestration-rules.md) §2,
 keyed on `(current.phase, gate verdict, project.level)`.
 
 The reasoning: an LLM asked to dispatch other LLMs hallucinates routing decisions, drifts from
@@ -153,7 +153,7 @@ project-root/
 ├── AGENTS.md                    ← Root context, cross-harness entry point
 ├── GEMINI.md                    ← Gemini CLI context (legacy surface)
 │
-├── _praxis/                     ← Methodology engine — HOW work is done
+├── core/                     ← Methodology engine — HOW work is done
 │   ├── agents/                  ← 16 agent definitions
 │   ├── workflows/               ← 30 workflow definitions, by phase
 │   ├── templates/               ← 10 document templates
@@ -188,7 +188,7 @@ project-root/
 
 | Directory | Purpose | Modified by |
 |-----------|---------|-------------|
-| `_praxis/` | **How** work is done — methodology, governance, guidelines | Framework maintainers / Builder |
+| `core/` | **How** work is done — methodology, governance, guidelines | Framework maintainers / Builder |
 | `_praxis-output/` | **What** was produced — artifacts | Agents during workflows |
 | `.gemini/`, `.agents/` | **Integration** with a specific harness | Project leads |
 
@@ -203,4 +203,4 @@ only and never methodology — see
 - [`phases.md`](phases.md) — the 10 phases, gates and scale adaptation
 - [`agents-and-commands.md`](agents-and-commands.md) — the 16 agents and 41 commands
 - [`governance.md`](governance.md) — security domains, DORA map, ISTQB, pre-commit gates
-- [`../_praxis/governance/orchestration-rules.md`](../_praxis/governance/orchestration-rules.md) — the State Engine contract
+- [`../core/governance/orchestration-rules.md`](../core/governance/orchestration-rules.md) — the State Engine contract

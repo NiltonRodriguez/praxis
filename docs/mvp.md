@@ -82,14 +82,14 @@ being re-litigated: the model supplies a readiness score, the engine applies the
 moment to clean the repository, because everything Gemini-specific is being replaced anyway rather
 than carried forward. But its two central steps — the adapters — have an acceptance criterion only
 `doctor` can check, so writing them before the engine means writing them unverified. The migration
-starts at the first step of the ladder (`/task:classify`, `core/`) and resumes at step 7 once
+starts at the first step of the ladder (`/task:classify`, `core/`) and resumes at step 8 once
 `doctor` exists. See [§ Surface consolidation](#surface-consolidation) before porting
 anything.
 
 ### The full scope
 
 1. Fix the `/task:classify` promotion rule *before* porting it
-2. `core/` — move `_praxis/` content unchanged
+2. `core/` — move `core/` content unchanged
 3. `engine/` skeleton — port the four Python hook scripts *(Phase 0)*
 4. Retire the three `.sh`/`.ps1` pairs into single Python implementations
 5. `adapters/antigravity/profile.yaml` — the generator emits `.agents/` from it
@@ -105,7 +105,7 @@ anything.
 10 skills. Item 9 folds into the hook consolidation; item 10 is dropped: `.gemini/`
 is deleted, not frozen ([D-0022](decisions.md)).**
 
-**Item 1 — fix classify first.** [`classify.md`](../_praxis/workflows/task/classify.md#criteria)
+**Item 1 — fix classify first.** [`classify.md`](../core/workflows/task/classify.md#criteria)
 used to read *"If ANY criterion matches a higher level, the task is classified at that higher
 level."* That was a `max()` over six criteria where no criterion could ever lower the level.
 Combined with *files affected > 40 → L4*, scaffolding a new project classified as Enterprise and
@@ -130,7 +130,7 @@ folders.
 
 The separate *"two or more criteria before promoting"* rule was **dropped rather than built** —
 the median of three already is it. Twelve acceptance vectors pin the behaviour in
-[`classify-vectors.yaml`](../_praxis/workflows/task/classify-vectors.yaml).
+[`classify-vectors.yaml`](../core/workflows/task/classify-vectors.yaml).
 
 Port it fixed. Porting the defect and fixing it afterwards means fixing it twice.
 
@@ -273,7 +273,7 @@ which workflow they point at. Three concrete duplications:
 
 - `/review:observability` is a 50-line command, and **"Observability Posture" is already the 8th
   dimension of the Code Reviewer**
-  ([`code-reviewer.md`](../_praxis/agents/code-reviewer.md#observability-posture)).
+  ([`code-reviewer.md`](../core/agents/code-reviewer.md#observability-posture)).
   The same check has two entry points and one of them is invisible from the other.
 - `/build:quick` (69 lines), `/build:spec` (49) and `/build:story` (62) are 180 lines describing
   the same act — generate code from a spec — differentiated only by tier.
@@ -344,7 +344,7 @@ process-analyst.
 
 The Builder exists so that *teams* can extend the framework without forking it. There are no
 teams and no external users. It is, precisely, **Speculative Generality** — a smell in the
-framework's own catalogue ([`refactoring-guidelines.md`](../_praxis/guidelines/refactoring-guidelines.md),
+framework's own catalogue ([`refactoring-guidelines.md`](../core/guidelines/refactoring-guidelines.md),
 Dispensables).
 
 It is deferred, not deleted: the three commands and the agent stay retrievable at `v1.1.0` and
@@ -414,31 +414,33 @@ model. Two adjacent rows can therefore show the same rounded percentage; the `W`
 distinguishes them, and that is a rounding artifact rather than a defect.
 
 **Weights change when the scope does, and the percentages are recomputed rather than frozen.**
-Step 13 grew from 1 to 3 when it absorbed an extraction pass over 7 792 lines of legacy
-reference; step 44 is new. The total is 105 weight units against the original 100, so every
-cumulative below shifted — **the MVP reads 77% where it used to read 79%, and no work was
-removed from it.** The MVP is the same steps 1–29; what grew is the whole it is a share of.
+The legacy-retirement step grew from 1 to 3 when it absorbed an extraction pass over 7 792
+lines of legacy reference; step 44 is new. The total is 105 weight units against the original
+100, so every cumulative below shifted — **the MVP reads 77% where it used to read 79%, and no
+work was removed from it.** The MVP is the same steps 1–29; what grew is the whole it is a share
+of. The order changed too: `compile-acceptance` moved from 17 to 7, which shifts the numbering of
+every step between them without changing what any of them contains.
 
 | # | Track | Step | W | Cum. | In MVP |
 |---|---|---|---|------|--------|
 | 0 | Decisions | **Record every decision — the 15 step-0 documents. No code before this** | — | — | ✅ |
 | 1 | Migration | Fix `/task:classify` promotion rule — median of size, maximum of hazard, exclude generated files, reversibility caps size ([D-0052](decisions.md)) | 2 | 2% | ✅ |
-| 2 | Migration | `core/` — move `_praxis/` content unchanged, so everything below reads from its final home. **Rewrite `_praxis/` with the trailing slash: `_praxis-output/` is a different directory and does not move** | 2 | 4% | ✅ |
+| 2 | Migration | `core/` — move `core/` content unchanged, so everything below reads from its final home. **Rewrite `core/` with the trailing slash: `_praxis-output/` is a different directory and does not move** | 2 | 4% | ✅ |
 | 3 | Engine | `engine/` skeleton, `uv` + Ruff toolchain, **first test** — the framework's own coverage gate stops being red | 3 | 7% | ✅ |
 | 4 | Engine | `state.py` — single writer for `status.yaml` | 3 | 10% | ✅ |
 | 5 | Engine | `verdict.py` — gates 7/8a/9 computed, attempt counting | 4 | 13% | ✅ |
 | 6 | Engine | **`doctor.py`** — the 11 checks, absorbing `tools/check-docs.py`. *Everything below is verifiable as it is written* | 4 | 17% | ✅ |
-| 7 | Migration | Retire the 3 `.sh`/`.ps1` pairs into single Python implementations | 2 | 19% | ✅ |
-| 8 | Engine | `transitions.yaml` + `route`, with `execution` and `tier` columns | 3 | 22% | ✅ |
-| 9 | Migration | Consolidate the surface: 41 → 19 skills, 16 → 12 agents; split the reviewer | 3 | 25% | ✅ |
-| 10 | Migration | The profile-driven generator + `adapters/antigravity/profile.yaml` → generates `.agents/` ([D-0055](decisions.md)) | 4 | 29% | ✅ |
-| 11 | Migration | `adapters/claude-code/profile.yaml` → generates `.claude/`; `generic/profile.yaml` as the degenerate case | 4 | 32% | ✅ |
-| 12 | Migration | `AGENTS.md` canonical; governance mapped in every profile; retire `.agents/workflows/` | 1 | 33% | ✅ |
-| 13 | Migration | **Retire every legacy surface** — extract what is still true from `docs/reference/`, then delete it together with `.gemini/` and `.agents/workflows/` ([D-0057](decisions.md)) | 3 | 36% | ✅ |
-| 14 | Interaction | **Guided mode** — the loop executes `route`; expert mode is auto-advance off | 3 | 39% | ✅ |
-| 15 | Interaction | Mid-flight interjection triaged into the spec; `SPEC_CHANGED_BY_INTERJECTION` | 2 | 41% | ✅ |
-| 16 | Guardrails | `toolchain-profile.yaml` + setup wizard + the per-language matrix | 3 | 44% | ✅ |
-| 17 | Guardrails | `engine compile-acceptance` — canvas §R → `.feature`, zero model | 3 | 47% | ✅ |
+| 7 | Guardrails | `engine compile-acceptance` — canvas §R → `.feature`, zero model | 3 | 20% | ✅ |
+| 8 | Migration | Retire the 3 `.sh`/`.ps1` pairs into single Python implementations | 2 | 22% | ✅ |
+| 9 | Engine | `transitions.yaml` + `route`, with `execution` and `tier` columns | 3 | 25% | ✅ |
+| 10 | Migration | Consolidate the surface: 41 → 19 skills, 16 → 12 agents; split the reviewer | 3 | 28% | ✅ |
+| 11 | Migration | The profile-driven generator + `adapters/antigravity/profile.yaml` → generates `.agents/` ([D-0055](decisions.md)) | 4 | 31% | ✅ |
+| 12 | Migration | `adapters/claude-code/profile.yaml` → generates `.claude/`; `generic/profile.yaml` as the degenerate case | 4 | 35% | ✅ |
+| 13 | Migration | `AGENTS.md` canonical; governance mapped in every profile; retire `.agents/workflows/` | 1 | 36% | ✅ |
+| 14 | Migration | **Retire every legacy surface** — extract what is still true from `docs/reference/`, then delete it together with `.gemini/` and `.agents/workflows/` ([D-0057](decisions.md)) | 3 | 39% | ✅ |
+| 15 | Interaction | **Guided mode** — the loop executes `route`; expert mode is auto-advance off | 3 | 42% | ✅ |
+| 16 | Interaction | Mid-flight interjection triaged into the spec; `SPEC_CHANGED_BY_INTERJECTION` | 2 | 44% | ✅ |
+| 17 | Guardrails | `toolchain-profile.yaml` + setup wizard + the per-language matrix | 3 | 47% | ✅ |
 | 18 | Guardrails | Gate 7 extended: **computed maintainability** — Ruff, mypy, radon, complexipy, pylint duplication | 3 | 50% | ✅ |
 | 19 | Guardrails | Gate 8a extended: mutation score (cosmic-ray) + baseline + property-based presence | 3 | 52% | ✅ |
 | 20 | Guardrails | Gate 8b — chartered exploratory session, blocked until 8a is green | 2 | 54% | ✅ |
@@ -451,22 +453,22 @@ removed from it.** The MVP is the same steps 1–29; what grew is the whole it i
 | 27 | Adaptive | `route` honours the approved plan | 1 | 71% | ✅ |
 | 28 | PDCL | Cycle boundaries in state; the ledger as a projection over telemetry | 3 | 74% | ✅ |
 | 29 | PDCL | Threshold aggregation + `lessons.md` + JIT feed-forward + closing rule | 3 | **77%** | ✅ |
-| — | — | **🎯 Benchmark: login with KYC, PRAXIS against a lightweight baseline** | — | — |
-| 30 | Migration | Port the remaining consolidated skills, in both adapters | 4 | 81% |
-| 31 | Security | **MITRE ATLAS** threat-modelling input wired into Phase 4 | 2 | 83% |
-| 32 | Guardrails | Recursive verification — the checkers check themselves | 2 | 85% |
-| 33 | Engine | `check-batch` — `BATCH_LIMIT_EXCEEDED` finally computed | 1 | 86% |
-| 34 | Engine | `validate-canvas` — canvas schema validation | 1 | 87% |
-| 35 | Adaptive | Opt-in governance extensions, blocking once selected | 2 | 89% |
-| 36 | Adaptive | Structured multiple-choice questions in files | 1 | 90% |
-| 37 | Observability | Tier-2 recipes: Phoenix / Langfuse compose files | 1 | 90% |
-| 38 | PDCL | Process Analyst queries the telemetry; sprint metrics | 1 | 91% |
-| 39 | Engine | `trace` — requirement → story → canvas → test matrix | 1 | 92% |
-| 40 | Brownfield | `specs/` structure; canvas sections gain baseline references | 2 | 94% |
-| 41 | Brownfield | `specs-fold` at cycle close | 1 | 95% |
-| 42 | Brownfield | Bootstrap `specs/` from an existing codebase — **needs Code Memory** | 1 | 96% |
-| 43 | Brownfield | `/change:propose`; Gate 6 requires a capability reference | 1 | 97% |
-| 44 | Docs | Compose `docs/reference/` v2 — `core.md` neutral plus one per harness, mirroring the profile model ([D-0055](decisions.md)); the rebuilt `praxis-docs.html` renders from it | 3 | 100% | |
+| — | — | **🎯 Benchmark: login with KYC, PRAXIS against a lightweight baseline** | — | — | — |
+| 30 | Migration | Port the remaining consolidated skills, in both adapters | 4 | 81% |  |
+| 31 | Security | **MITRE ATLAS** threat-modelling input wired into Phase 4 | 2 | 83% |  |
+| 32 | Guardrails | Recursive verification — the checkers check themselves | 2 | 85% |  |
+| 33 | Engine | `check-batch` — `BATCH_LIMIT_EXCEEDED` finally computed | 1 | 86% |  |
+| 34 | Engine | `validate-canvas` — canvas schema validation | 1 | 87% |  |
+| 35 | Adaptive | Opt-in governance extensions, blocking once selected | 2 | 89% |  |
+| 36 | Adaptive | Structured multiple-choice questions in files | 1 | 90% |  |
+| 37 | Observability | Tier-2 recipes: Phoenix / Langfuse compose files | 1 | 90% |  |
+| 38 | PDCL | Process Analyst queries the telemetry; sprint metrics | 1 | 91% |  |
+| 39 | Engine | `trace` — requirement → story → canvas → test matrix | 1 | 92% |  |
+| 40 | Brownfield | `specs/` structure; canvas sections gain baseline references | 2 | 94% |  |
+| 41 | Brownfield | `specs-fold` at cycle close | 1 | 95% |  |
+| 42 | Brownfield | Bootstrap `specs/` from an existing codebase — **needs Code Memory** | 1 | 96% |  |
+| 43 | Brownfield | `/change:propose`; Gate 6 requires a capability reference | 1 | 97% |  |
+| 44 | Docs | Compose `docs/reference/` v2 — `core.md` neutral plus one per harness, mirroring the profile model ([D-0055](decisions.md)); the rebuilt `praxis-docs.html` renders from it | 3 | 100% |  |
 
 ### Why the engine comes before the adapters
 
@@ -474,17 +476,25 @@ An earlier version of this ladder put the whole migration first, on the grounds 
 gone and nothing can be validated without a harness. That ordering contradicted two design
 documents and, more importantly, it did not work.
 
-Steps 10 and 11 have a stated acceptance criterion — **no adapter file exceeds ~40 lines of
-non-invocation prose** — and only `doctor` can check it. With `doctor` at step 12 of the old
-ordering, both adapters would have been written with no way to verify the one property that makes
-them adapters, and checked retroactively six steps later. **That is precisely the pattern that left
-the State Engine inert**: a mechanism designed, written, and never exercised.
+Steps 11 and 12 have a stated acceptance criterion — **no adapter file exceeds ~40 lines of
+non-invocation prose** — and only `doctor` can check it. Under the ordering this replaced, both
+adapters would have been written with no way to verify the one property that makes them adapters,
+and checked retroactively six steps later. **That is precisely the pattern that left the State
+Engine inert**: a mechanism designed, written, and never exercised.
 
 The engine is the one component whose correctness depends on nothing else: it is harness-neutral
 and testable with pytest alone. So it can come first, and once `doctor` exists at step 6, every
 subsequent step is verifiable as it is written rather than in retrospect.
 
-**The honest cost: nothing runs on a harness until step 10.** Steps 3–9 produce a tested Python
+**`compile-acceptance` moved from step 17 to step 7** on 2026-08-07. It is the most differentiated
+mechanism in the design — the acceptance layer is *compiled* from the canvas before code exists, so
+the loop that must satisfy it cannot soften it — and it was sitting behind sixteen steps of
+migration and surface work that it does not depend on. It needs the engine skeleton and the canvas,
+both of which land by step 3. Ordering by dependency put the most falsifiable idea last; ordering
+by differentiation puts it directly after `doctor`, which is also the first point at which it can
+be verified as it is written.
+
+**The honest cost: nothing runs on a harness until step 11.** Steps 3–10 produce a tested Python
 package and no user-visible capability. That is a real stretch without gratification, accepted
 deliberately — the alternative is building the migration on top of checks that do not exist yet.
 
@@ -600,7 +610,7 @@ flowchart TB
         HK["6 AfterTool hooks"]
         SC["10 scripts — 4 Python, 3 sh/ps1 pairs<br/>verdict writer never invoked"]
     end
-    subgraph M [" _praxis/ — methodology, harness-neutral in content "]
+    subgraph M [" core/ — methodology, harness-neutral in content "]
         AG["16 agents"]
         WF["30 workflows"]
         GV["8 governance files"]

@@ -16,7 +16,7 @@
 > **Type**: Model-Agnostic Instruction Manual
 > **Companion**: See `praxis_gemini_doc.md` for Google Ecosystem implementation specifics.
 >
-> **v1.1 changes**: Functional **State Engine** replaces the orchestrator agent (deterministic routing via `_praxis/governance/orchestration-rules.md`). **REASONS Canvas** (R/E/A/S/O/N/Safeguards) replaces AI Implementation Specs as the binding implementation artifact. **Sync-not-Handoff** routing for canvas/code synchronization. **Process Analyst** owns Phase 10 with three retro outputs including a canvas-churn report. New sections: §3.11 (Orchestration as Code), §3.12 (SPDD), §3.13 (Canvas Audit & Churn Metrics).
+> **v1.1 changes**: Functional **State Engine** replaces the orchestrator agent (deterministic routing via `core/governance/orchestration-rules.md`). **REASONS Canvas** (R/E/A/S/O/N/Safeguards) replaces AI Implementation Specs as the binding implementation artifact. **Sync-not-Handoff** routing for canvas/code synchronization. **Process Analyst** owns Phase 10 with three retro outputs including a canvas-churn report. New sections: §3.11 (Orchestration as Code), §3.12 (SPDD), §3.13 (Canvas Audit & Churn Metrics).
 
 ---
 
@@ -127,7 +127,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 |---------|-------------|
 | **10-Phase Pipeline** | Discover → Plan → Validate → Architect → Design → Stories → Build → Test → Review → Retro |
 | **16 Specialized Agents** | Functional roles (Analyst, PM, Validator, Architect, UX Designer, Scrum Master, Backend Dev, Frontend Dev, Test Engineer, Security Reviewer, Code Reviewer, Accessibility Checker, Doc Reviewer, **Process Analyst**, Builder, Project Setup) — no Orchestrator persona; routing is owned by the State Engine |
-| **State Engine (NEW v1.1)** | Deterministic table-lookup routing via `_praxis/governance/orchestration-rules.md` (§2 transition table, §3 verdict schema, §4 SYNC routing). Zero LLM tokens spent on "what comes next" |
+| **State Engine (NEW v1.1)** | Deterministic table-lookup routing via `core/governance/orchestration-rules.md` (§2 transition table, §3 verdict schema, §4 SYNC routing). Zero LLM tokens spent on "what comes next" |
 | **5-Level Scale Adaptation** | Tier 0 (1 file, hotfix) to Tier 4 (>40 files, enterprise) with automatic phase skipping |
 | **4-Layer Governance** | Methodology → Governance Overlay → Infrastructure Enforcement → Phase-Contextual Enforcement |
 | **10 Quality Gates** | One per phase; checkpoint-as-gate pattern with rollback capability |
@@ -138,7 +138,7 @@ PRAXIS solves these by providing **a single, scalable framework** where:
 | **Sync-not-Handoff (SPDD, NEW v1.1)** | Logic gaps route to `/spdd:prompt-update` (canvas update + regenerate); refactors route to `/spdd:sync` (mirror to canvas §S). In-place edge-case patches in source code are forbidden |
 | **Canvas Audit & Churn Metrics (NEW v1.1)** | Canvas events (created/updated/synced) tracked as first-class audit entries; Process Analyst produces per-sprint canvas-churn report (`canvas-churn-{N}.md`) — abstraction-quality leading indicator |
 | **Builder System** | Create custom agents, workflows, and templates without modifying core framework |
-| **DORA 2025 Alignment** | Each of the 7 DORA AI capabilities mapped to a mechanism and a verifiable file. No score claimed — see `_praxis/governance/dora-alignment.md` |
+| **DORA 2025 Alignment** | Each of the 7 DORA AI capabilities mapped to a mechanism and a verifiable file. No score claimed — see `core/governance/dora-alignment.md` |
 | **ISTQB Test Design** | Equivalence Partitioning, BVA, Decision Tables, State Transition, Pairwise, Use Case testing |
 | **Batch Limits** | Max 500 lines per invocation, ≤3 endpoints per story, ≤5 UI components per story |
 | **Dual-Mode Agents** | Autonomous (Tier 0–1) or Interactive (Tier 2+) with per-agent overrides |
@@ -243,7 +243,7 @@ All PRAXIS agents are **functional, not persona-based** — defined by capabilit
 | 13 | **Accessibility Checker** | Review (Phase 9) | `_praxis-output/reviews/` | `accessibility-review-{date}.md` | Always Autonomous |
 | 14 | **Documentation Reviewer** | Review (Phase 9) | `_praxis-output/reviews/` | `doc-review-{date}.md` | Interactive |
 | 15 | **Process Analyst** | Retro (Phase 10) | `_praxis-output/retro/` | `retro-sprint-{N}.md`, `course-correction-{N}.md`, `canvas-churn-{N}.md` | Interactive |
-| 16 | **Builder** | Meta (Framework Extension) | `_praxis/` | Custom agents, workflows, templates; extends `orchestration-rules.md` | Interactive |
+| 16 | **Builder** | Meta (Framework Extension) | `core/` | Custom agents, workflows, templates; extends `orchestration-rules.md` | Interactive |
 
 **Always Autonomous agents** (Validator, Backend/Frontend Dev, Security/Code Reviewer, Accessibility Checker) remain autonomous even in Tier 2+ interactive projects because their inputs are already validated by upstream phases. Asking for confirmation during execution adds friction without safety value.
 
@@ -517,16 +517,16 @@ PRAXIS maps each of the 7 DORA 2025 AI capabilities to an implemented mechanism:
 | # | Capability | Mechanism | Where to verify |
 |---|-----------|-----------|-----------------|
 | 1 | Clear AI Stance | Governance stance document + approval modes and tool allowlists | `ai-governance-stance.md`, `.gemini/settings.json` |
-| 2 | Small Batches | Batch limits (500 lines / invocation), ≤3 endpoints per story | `_praxis/config.yaml` → `batch_limits` |
+| 2 | Small Batches | Batch limits (500 lines / invocation), ≤3 endpoints per story | `core/config.yaml` → `batch_limits` |
 | 3 | Healthy Data | Session validation, `status.yaml` as single source of truth, JIT loading | `.gemini/scripts/session-restore.py` |
-| 4 | User-Centric | INVEST validation, WCAG 2.2 AA, Given-When-Then acceptance criteria | `_praxis/workflows/validate/`, `_praxis/templates/story.md` |
+| 4 | User-Centric | INVEST validation, WCAG 2.2 AA, Given-When-Then acceptance criteria | `core/workflows/validate/`, `core/templates/story.md` |
 | 5 | AI-Accessible Data | Hierarchical context, modular imports, JIT context discovery, MCP | `GEMINI.md`, `AGENTS.md` |
 | 6 | Quality Platforms | 41 commands, 10 gates, hooks, extensible Builder system | `.gemini/commands/`, `orchestration-rules.md` |
 | 7 | Version Control | Checkpoint-as-gate, conventional commits, audit logs | `.gemini/scripts/gate-checkpoint.py` |
 
 **No score is given.** A self-assigned score on a framework the author also wrote is not
 evidence — the file path is. Each capability's stated limitations are documented in full in
-`_praxis/governance/dora-alignment.md`; several are material, in particular that batch limits
+`core/governance/dora-alignment.md`; several are material, in particular that batch limits
 are advisory text that nothing computes.
 
 ---
@@ -753,7 +753,7 @@ graph TD
 | **Input** | Bug description (user-provided), project context |
 | **Process** | (1) Determine next spec number (highest SPEC-NNN + 1) → (2) Read the user's description and locate the affected file → (3) Read existing code in the affected area to understand context → (4) Identify affected dependencies (blast radius): which files import or depend on the affected file → (5) Generate lightweight spec using story-lite template (Level 0 sections) → (6) **Present plan to the user**: what will change, blast radius, proposed approach, risks → (7) **WAIT for user confirmation** |
 | **Output** | Spec file at `.gemini/specs/SPEC-{NNN}.md` using the story-lite template (Level 0) |
-| **Template** | `_praxis/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected files (max 1), affected dependencies, technical context, acceptance criteria (1 AC), security check, verification command, DoD checklist |
+| **Template** | `core/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected files (max 1), affected dependencies, technical context, acceptance criteria (1 AC), security check, verification command, DoD checklist |
 | **HITL Gate** | The user **must confirm** the plan before the agent proceeds. This is the Safe by Design guarantee: no code is written without human awareness and approval of what will change. |
 | **On user rejection** | Revise the spec based on feedback and re-present |
 | **On user approval** | Set spec status to `in_progress` and proceed to Step 2 |
@@ -1209,7 +1209,7 @@ graph TD
 | **Input** | Task description from user, project context |
 | **Process** | (1) Determine next spec number (highest SPEC-NNN + 1) → (2) Fill story-lite template with: title, description, affected files (max 3), technical context, acceptance criteria (max 3, Given-When-Then), edge cases, security quick-check → (3) Run DoR L1 check against the completed spec |
 | **Output** | Spec file at `.gemini/specs/SPEC-{NNN}.md` using the story-lite template |
-| **Template** | `_praxis/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected files, acceptance criteria, edge cases, security check, verification command, DoD checklist, escalation triggers |
+| **Template** | `core/templates/story-lite.md` — lightweight spec with: metadata, what/why, affected files, acceptance criteria, edge cases, security check, verification command, DoD checklist, escalation triggers |
 | **DoR L1 Criteria** | (1) ≤3 files affected, (2) clear 1–2 sentence purpose, (3) no contract changes, (4) files identified beforehand, (5) ≥1 verifiable acceptance criterion |
 | **Escalation triggers** | >3 files needed, public API/schema change, new dependency required, new architecture component needed |
 
@@ -1595,9 +1595,9 @@ graph TD
 |--------|--------|
 | **Agent** | Product Manager |
 | **Input** | User's feature description, project context, domain knowledge |
-| **Process** | (1) Read project context and domain info → (2) Create product brief using `_praxis/templates/product-brief.md`: Problem Statement (2–3 sentences), Proposed Solution (2–3 sentences), Target Users, Key Features (3–8 items), Success Criteria, Out of Scope, Technical Considerations → (3) Define Functional Requirements (FR-NNN) with acceptance criteria in Given-When-Then → (4) Define Non-Functional Requirements (NFR-NNN) with measurable targets → (5) Apply MoSCoW prioritization (Must/Should/Could/Won't) |
+| **Process** | (1) Read project context and domain info → (2) Create product brief using `core/templates/product-brief.md`: Problem Statement (2–3 sentences), Proposed Solution (2–3 sentences), Target Users, Key Features (3–8 items), Success Criteria, Out of Scope, Technical Considerations → (3) Define Functional Requirements (FR-NNN) with acceptance criteria in Given-When-Then → (4) Define Non-Functional Requirements (NFR-NNN) with measurable targets → (5) Apply MoSCoW prioritization (Must/Should/Could/Won't) |
 | **Output** | `_praxis-output/planning/product-brief.md` (< 100 lines for Tier 2; escalate to PRD.md if scope exceeds) |
-| **Template** | `_praxis/templates/product-brief.md` |
+| **Template** | `core/templates/product-brief.md` |
 | **Quality** | Every FR has acceptance criteria; every NFR has measurable target (not "fast" but "< 200ms p95") |
 
 ##### Step 2: VALIDATE (Requirement Quality Gates)
@@ -1623,8 +1623,8 @@ graph TD
 | **Input** | Validated requirements (product brief/PRD), tech stack, project architecture context, knowledge base (JIT-loaded) |
 | **Process** | (1) Read validated requirements and tech stack → (2) Consult knowledge base router for architecture style selection → (3) Create architecture document with: System Overview (diagram + components + data flow), Component Breakdown (responsibility, structure, dependencies, owned entities), Data Model (ER diagram, entities with fields/types/constraints/relationships/indexes), API Design (method, path, request/response schemas, auth, rate limit), Auth & Authorization (method, token lifecycle, RBAC/ABAC, roles matrix), NFR Strategies (per NFR: implementation strategy, tech choices, target, monitoring), Integration Points (external systems, methods, data formats), Technology Decisions (ADRs for significant choices) |
 | **Output** | `_praxis-output/architecture/architecture.md` + `_praxis-output/architecture/adrs/ADR-{NNN}.md` |
-| **Template** | `_praxis/templates/architecture.md` |
-| **Knowledge base** | Router (`_praxis/guidelines/knowledge-base.md`) is always loaded; detailed catalogs (`architecture-styles-backend.md`, `design-patterns.md`, etc.) are loaded JIT as needed per decision point |
+| **Template** | `core/templates/architecture.md` |
+| **Knowledge base** | Router (`core/guidelines/knowledge-base.md`) is always loaded; detailed catalogs (`architecture-styles-backend.md`, `design-patterns.md`, etc.) are loaded JIT as needed per decision point |
 
 ##### Step 4: READINESS CHECK
 
@@ -1653,7 +1653,7 @@ graph TD
 |--------|--------|
 | **Agent** | Scrum Master |
 | **Input** | Validated requirements + architecture document |
-| **Process** | (1) Identify epics (group related FRs) → (2) Break into stories (each story = 1–3 FRs, ≤3 endpoints OR ≤5 components, ≤500 lines estimated) → (3) Write story files using `_praxis/templates/story.md` with the full **REASONS Canvas** (R/E/A/S/O/N/Safeguards — see §3.5; embedded at L2, standalone at L3/L4): |
+| **Process** | (1) Identify epics (group related FRs) → (2) Break into stories (each story = 1–3 FRs, ≤3 endpoints OR ≤5 components, ≤500 lines estimated) → (3) Write story files using `core/templates/story.md` with the full **REASONS Canvas** (R/E/A/S/O/N/Safeguards — see §3.5; embedded at L2, standalone at L3/L4): |
 | | • **Data Model** — entity/field/type/constraints table |
 | | • **API Contracts** — method/path/request/response JSON schemas, validation rules, error codes |
 | | • **Business Logic** — pseudocode steps for service layer |
@@ -2035,7 +2035,7 @@ Tier 3 activates all 10 phases documented in Section 1.6. Here we detail the **a
 | Tier 3 Addition | Detail |
 |-----------------|--------|
 | **PRFAQ option** | For strategic features, can use Amazon's "Working Backwards" approach: Press Release (customer perspective) → External FAQ (5–10 customer questions) → Internal FAQ (5–10 stakeholder questions) |
-| **Full PRD** | Uses `_praxis/templates/prd.md` instead of product-brief.md. Includes: Executive Summary, FR-NNN (with GWT acceptance criteria), NFR-NNN (with measurable targets per category), User Stories, MoSCoW, Out of Scope, Success Metrics, Fairness & Bias Considerations, Dependencies & Assumptions |
+| **Full PRD** | Uses `core/templates/prd.md` instead of product-brief.md. Includes: Executive Summary, FR-NNN (with GWT acceptance criteria), NFR-NNN (with measurable targets per category), User Stories, MoSCoW, Out of Scope, Success Metrics, Fairness & Bias Considerations, Dependencies & Assumptions |
 | **Output** | `_praxis-output/planning/PRD.md` (~400 lines) |
 
 ##### Phase 5: DESIGN (New at Tier 3)
@@ -2218,7 +2218,7 @@ Orchestrator → Determines current phase → Invokes phase-specific agent
 ```
 This is the canonical "orchestrator-as-prompt" pattern. Many AI-development frameworks adopt it.
 
-> **PRAXIS v1.1 deliberately does NOT use this pattern.** The orchestrator-as-prompt approach has known problems: the LLM hallucinates routing decisions, drifts from its role under load, and burns tokens deciding things that should be a pure lookup. PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic table-lookup routing in `_praxis/governance/orchestration-rules.md` (see §3.11). If you are adapting PRAXIS to a tool that lacks deterministic-routing primitives (no TOML/hook system), Option C is a reasonable fallback — but accept the antipattern's limitations and ensure the orchestrator's prompt loads `orchestration-rules.md` §2 as authoritative routing logic so it behaves as close to a deterministic lookup as a prompt-driven loop allows.
+> **PRAXIS v1.1 deliberately does NOT use this pattern.** The orchestrator-as-prompt approach has known problems: the LLM hallucinates routing decisions, drifts from its role under load, and burns tokens deciding things that should be a pure lookup. PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic table-lookup routing in `core/governance/orchestration-rules.md` (see §3.11). If you are adapting PRAXIS to a tool that lacks deterministic-routing primitives (no TOML/hook system), Option C is a reasonable fallback — but accept the antipattern's limitations and ensure the orchestrator's prompt loads `orchestration-rules.md` §2 as authoritative routing logic so it behaves as close to a deterministic lookup as a prompt-driven loop allows.
 
 ##### Context Management at Scale
 
@@ -2649,9 +2649,9 @@ The Builder agent enables extensibility without modifying the core framework. It
 
 | Command/Workflow | Creates | Output Location | Also Creates |
 |-----------------|---------|-----------------|-------------|
-| Create Agent | Custom agent definition | `_praxis/agents/{name}.md` | Command file for invocation |
-| Create Workflow | Custom workflow steps | `_praxis/workflows/{phase}/{name}.md` | Command file for invocation |
-| Create Template | Custom document template | `_praxis/templates/{name}.md` | — |
+| Create Agent | Custom agent definition | `core/agents/{name}.md` | Command file for invocation |
+| Create Workflow | Custom workflow steps | `core/workflows/{phase}/{name}.md` | Command file for invocation |
+| Create Template | Custom document template | `core/templates/{name}.md` | — |
 
 #### How It Works
 
@@ -2787,11 +2787,11 @@ The **REASONS Canvas** is PRAXIS's primary anti-hallucination mechanism — the 
 
 | Tier | Canvas location | Template | Rationale |
 |---|---|---|---|
-| L0 / L1 | Slim REASONS embedded in `.gemini/specs/SPEC-{NNN}.md` | `_praxis/templates/story-lite.md` | Single file, fast spec; canvas-churn at this scale is rare |
-| L2 | Full REASONS embedded in `STORY-{NNN}.md` | `_praxis/templates/story.md` (frontmatter `canvas_mode: embedded`) | Single file, low canvas churn at L2 |
-| L3 / L4 | Standalone canvas at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md` | `_praxis/templates/reasons-canvas.md`; story is a thin wrapper | Canvas updates produce isolated git diffs — honors SPDD's "prompts as versioned artifacts" |
+| L0 / L1 | Slim REASONS embedded in `.gemini/specs/SPEC-{NNN}.md` | `core/templates/story-lite.md` | Single file, fast spec; canvas-churn at this scale is rare |
+| L2 | Full REASONS embedded in `STORY-{NNN}.md` | `core/templates/story.md` (frontmatter `canvas_mode: embedded`) | Single file, low canvas churn at L2 |
+| L3 / L4 | Standalone canvas at `_praxis-output/stories/epics/{epic}/canvases/STORY-{NNN}-canvas.md` | `core/templates/reasons-canvas.md`; story is a thin wrapper | Canvas updates produce isolated git diffs — honors SPDD's "prompts as versioned artifacts" |
 
-The **canvas-location-resolution** rule (`_praxis/helpers.md#canvas-location-resolution`) is a single helper consumed by `/build:story`, `/spdd:prompt-update`, `/spdd:sync`, and Code Reviewer. Agents do not branch on tier internally.
+The **canvas-location-resolution** rule (`core/helpers.md#canvas-location-resolution`) is a single helper consumed by `/build:story`, `/spdd:prompt-update`, `/spdd:sync`, and Code Reviewer. Agents do not branch on tier internally.
 
 #### Why It Works
 
@@ -2981,7 +2981,7 @@ refactoring_mode: advise  # advise (Medium, default) | enforce (High, blocking)
 
 The Code Reviewer's **Refactoring Smell Detection** dimension (one of 8 review dimensions) applies this enforcement during `/build:review`.
 
-See `_praxis/guidelines/refactoring-guidelines.md` for the full smell catalog (§14.2), technique reference (§14.3), smoke→technique mapping (§14.4), and safety checklist (§14.5).
+See `core/guidelines/refactoring-guidelines.md` for the full smell catalog (§14.2), technique reference (§14.3), smoke→technique mapping (§14.4), and safety checklist (§14.5).
 
 ---
 
@@ -3022,7 +3022,7 @@ The Code Reviewer's **Observability Posture** dimension (one of 8 review dimensi
 
 The Architect's readiness check includes an Observability dimension (5% weight) referencing `observability-guidelines.md §15.8`.
 
-See `_praxis/guidelines/observability-guidelines.md` for the full three-pillar reference (§15.2–§15.4), implementation decision guide (§15.8), and OpenTelemetry patterns (§15.10).
+See `core/guidelines/observability-guidelines.md` for the full three-pillar reference (§15.2–§15.4), implementation decision guide (§15.8), and OpenTelemetry patterns (§15.10).
 
 ---
 
@@ -3225,14 +3225,14 @@ Quick-reference DoR/DoD checklists per tier:
 
 | Template | Purpose | Used By | Location |
 |----------|---------|---------|----------|
-| `architecture.md` | System design document | `/architect:design` | `_praxis/templates/` |
-| `prd.md` | Comprehensive requirements | `/plan:prd` | `_praxis/templates/` |
-| `product-brief.md` | Lightweight requirements | `/plan:brief` | `_praxis/templates/` |
-| `story.md` | Full story with AI Impl Spec | `/stories:breakdown` (L2+) | `_praxis/templates/` |
-| `story-lite.md` | Lightweight spec | `/build:spec` (L0-L1) | `_praxis/templates/` |
-| `test-strategy.md` | Test planning document | `/test:strategy` | `_praxis/templates/` |
-| `security-review.md` | Security findings report | `/review:security` | `_praxis/templates/` |
-| `retrospective.md` | Sprint retrospective | `/retro:run` | `_praxis/templates/` |
+| `architecture.md` | System design document | `/architect:design` | `core/templates/` |
+| `prd.md` | Comprehensive requirements | `/plan:prd` | `core/templates/` |
+| `product-brief.md` | Lightweight requirements | `/plan:brief` | `core/templates/` |
+| `story.md` | Full story with AI Impl Spec | `/stories:breakdown` (L2+) | `core/templates/` |
+| `story-lite.md` | Lightweight spec | `/build:spec` (L0-L1) | `core/templates/` |
+| `test-strategy.md` | Test planning document | `/test:strategy` | `core/templates/` |
+| `security-review.md` | Security findings report | `/review:security` | `core/templates/` |
+| `retrospective.md` | Sprint retrospective | `/retro:run` | `core/templates/` |
 
 ### C. Platform Adaptation Checklist
 
@@ -3276,7 +3276,7 @@ Use this checklist when implementing PRAXIS on a new tool/platform:
 
 ### 3.11 Orchestration as Code
 
-PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic routing through TOML commands, hooks, and the rulebook at `_praxis/governance/orchestration-rules.md`. No agent decides "what comes next" via LLM judgment.
+PRAXIS v1.1 replaces the orchestrator agent with a **State Engine** — deterministic routing through TOML commands, hooks, and the rulebook at `core/governance/orchestration-rules.md`. No agent decides "what comes next" via LLM judgment.
 
 #### Why this exists
 
@@ -3284,13 +3284,13 @@ The "orchestrator-as-prompt" antipattern is well-documented: an LLM asked to dis
 
 #### The rulebook structure
 
-`_praxis/governance/orchestration-rules.md` is system law (Layer 1 + Layer 3) — not a persona. It contains:
+`core/governance/orchestration-rules.md` is system law (Layer 1 + Layer 3) — not a persona. It contains:
 
 1. **§1 State variables** — exact keys read from `status.yaml`: `project.level`, `phases.{name}.status`, `current.phase`, `gates.gate_{N}.status`, `gates.gate_{N}.score`, `gates.gate_{N}.blocking_findings`, `metrics.gates_passed`, `last_classification`, `routing.next_command`.
 2. **§2 Phase transition table** — IF/THEN rows. `(current_phase, gate_status, project.level)` → `(next_command, agent, approval_mode)`. Tier-aware skip resolution consults `config.yaml.project.phase_skip_rules`.
 3. **§3 Gate verdict schema** — every gate emits a structured block with `status`, `score`, `blocking_findings`, `reasons[].code`, `reasons[].detail`, `reasons[].artifact`, optional `canvas_drift`. Reason codes are stable strings (`EDGE_CASE_MISSING_FROM_SAFEGUARDS`, `OPERATIONS_NOT_IMPLEMENTED`, `SAFEGUARD_VIOLATION`, `CANVAS_DRIFT_REFACTOR`, `READINESS_BELOW_THRESHOLD`, `COVERAGE_BELOW_THRESHOLD`, `CRITICAL_OR_HIGH_FINDINGS`, `BATCH_LIMIT_EXCEEDED`, `INPUT_VALIDATION_MISSING`, `SECRET_DETECTED`).
 4. **§4 SYNC routing** — see §3.12 (SPDD).
-5. **§5 Status update protocol** — extends `_praxis/helpers.md#status-update-protocol`. After each gate, the gate-verdict script writes the verdict block + checkpoint name to status.yaml. Agents never own these writes.
+5. **§5 Status update protocol** — extends `core/helpers.md#status-update-protocol`. After each gate, the gate-verdict script writes the verdict block + checkpoint name to status.yaml. Agents never own these writes.
 6. **§6 Agent dispatch contract** — TOML commands load only the specific agent + workflow + helpers needed; commands terminate without recommending the next phase. Engine decides via §2.
 7. **§7 HITL gate anchors** — Gate 6 canvas approval is binding. `approve_always` rows in §2 preserve user confirmation. Anti-regression baseline (full test suite) precedes Gate 7.
 8. **§8 Extension points** — Builder edits §2 and §3. Builder NEVER creates an "orchestrator", "coordinator", or "router" agent.
@@ -3325,7 +3325,7 @@ PRAXIS v1.1 integrates the SPDD methodology (Wei Zhang & Jessie Jie Xia, martinf
 
 1. **REASONS Canvas as the binding spec** — see §3.5. R/E/A/S/O/N/Safeguards. Tier-gated rendering (slim/embedded/external).
 2. **Sync-not-Handoff** — when Gate 7/8 fails for a SYNC-class reason, the engine routes the canvas update path, not a code patch.
-3. **HA Skills (Human-AI competencies) as Gate 6 criteria** — explicit failure conditions in `_praxis/governance/definition-of-ready.md`.
+3. **HA Skills (Human-AI competencies) as Gate 6 criteria** — explicit failure conditions in `core/governance/definition-of-ready.md`.
 
 #### SPDD 6-step workflow → PRAXIS phase mapping
 
@@ -3485,9 +3485,9 @@ Events accumulate in `_praxis-output/audit/session-{date}.yaml` under a `canvas_
 
 #### The cross-iteration loop
 
-The "Patterns to Surface" section is JIT-loaded by the Scrum Master at the start of the next sprint's `/stories:breakdown` (per `_praxis/agents/scrum-master.md`). Surfaced patterns become input to next-sprint canvas authoring — closing SPDD's "iterative review across iterations" loop without burning context every sprint. Only the report's summary is loaded; full canvas history stays out of the context window.
+The "Patterns to Surface" section is JIT-loaded by the Scrum Master at the start of the next sprint's `/stories:breakdown` (per `core/agents/scrum-master.md`). Surfaced patterns become input to next-sprint canvas authoring — closing SPDD's "iterative review across iterations" loop without burning context every sprint. Only the report's summary is loaded; full canvas history stays out of the context window.
 
-#### Configuration (`_praxis/config.yaml`)
+#### Configuration (`core/config.yaml`)
 
 ```yaml
 canvas_health:
