@@ -1,0 +1,22 @@
+# Line-ending policy belongs to the repository, not to each clone's
+# local `core.autocrlf`. Without this file the guarantee holds only as
+# long as every machine happens to be configured the same way, and one
+# clone with a different setting is enough to commit mixed endings —
+# after which whole files show as changed for no reason.
+#
+# Added 2026-08-07, when the index was measured at 218/218 LF. Because
+# the repository is already normalised, this file renormalises nothing:
+# it makes explicit what was already true, rather than changing it.
+
+# Text is stored as LF; working trees keep whatever the platform uses.
+* text=auto
+
+# Executed by a shell, where a CR breaks the shebang line
+# (`bad interpreter: /bin/bash^M`). These are retired into Python at
+# ladder step 8 (D-0028); until then they must stay LF on disk.
+*.sh text eol=lf
+
+# Read by tools that are line-ending sensitive or byte-compared.
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
