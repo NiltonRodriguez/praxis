@@ -1,0 +1,335 @@
+# Acceptance vectors for the /task:classify promotion rule (D-0052).
+#
+# Written BEFORE the rule was rewritten, so it is the rule that has to
+# satisfy the cases and not the cases that get adjusted to the rule.
+# Same reasoning as D-0006: the acceptance layer is fixed before the
+# thing it judges exists.
+#
+# `criteria` holds RESOLVED LEVELS, not raw observations. Turning an
+# observation into a level is a separate step, and a separate source of
+# error; these vectors test the arithmetic only. `observed` records the
+# raw facts so a human can check the resolution by eye.
+#
+# SIZE   = files_affected, new_dependencies, projected_stories -> median
+# HAZARD = public_contract, schema_change, new_architecture    -> maximum
+# level  = max(size, hazard), with reversibility capping size at 1.
+#
+# `legacy_max` is what the old `max()` rule returned, and it is COMPUTED
+# AND ASSERTED, not annotated. It is the maximum over all six criteria
+# with every null read as 0, which is what max() did with an unknown.
+# Where the generated-file exclusion changes the file count, the vector
+# carries `legacy_files_affected` with the pre-exclusion level, because
+# max() excluded nothing -- without that field the number could not be
+# recomputed and would be a hand-written claim sitting next to a checked
+# one, which is the defect this repository keeps finding.
+
+meta:
+  rule: D-0052
+  written: 2026-08-07
+  phase: "step 1, phase 1.2"
+
+# Resolution table. A criterion takes the LOWEST level whose cell its
+# observation satisfies. This is not decoration: the published table is
+# ambiguous without it, and the ambiguity only became load-bearing when
+# the rule stopped being max(). See the two notes at the end of the file.
+resolution:
+  files_affected:    {"<=1": 0, "<=3": 1, "<=10": 2, "<=40": 3, ">40": 4}
+  new_dependencies:  {"0": 0, "1": 2, "2-3": 3, ">3": 4}
+  projected_stories: {"0": 0, "1": 1, "2-8": 2, "9-15": 3, ">15": 4}
+  public_contract:   {"none": 0, "internal": 2, "external": 3, "cross-system": 4}
+  schema_change:     {"none": 0, "additive": 2, "migration": 3, "cross-service": 4}
+  new_architecture:  {"none": 0, "yes": 3, "cross-domain": 4}
+
+vectors:
+
+  - id: V1-typo
+    description: "Fix a typo in the README."
+    observed: "1 file, no dependencies, no stories, nothing else"
+    criteria:
+      files_affected: 0
+      new_dependencies: 0
+      projected_stories: 0
+      public_contract: 0
+      schema_change: 0
+      new_architecture: 0
+    reversible: false
+    expect: {level: 0, confidence: HIGH, level_source: size_median}
+    legacy_max: 0
+    note: >-
+      Regression anchor. The cheapest possible task must stay at L0; a
+      rule that moves this one has broken something else.
+
+  - id: V2-scaffold-greenfield
+    description: >-
+      Initialise the monorepo: Next.js app, Nest API, shared config, CI.
+    observed: >-
+      60 files touched of which 52 are lockfiles and generated config ->
+      8 hand-written; more than 3 new dependencies; 1 story; greenfield,
+      so nothing depends on the result yet
+    criteria:
+      files_affected: 2
+      new_dependencies: 4
+      projected_stories: 1
+      public_contract: 0
+      schema_change: 0
+      new_architecture: 0
+    reversible: false
+    expect: {level: 2, confidence: HIGH, level_source: size_median}
+    legacy_max: 4
+    legacy_files_affected: 4   # 60 files before excluding the generated 52
+    note: >-
+      The case that motivated the whole fix. `new_architecture` reads 0
+      and that is not a fudge: the hazard criteria measure blast radius
+      into a running system, and greenfield has none. Scaffolding is
+      high-importance and low-hazard, which are different axes -- the
+      floor measures the second. Pair with V2b, which is the same
+      architectural work against a system that already exists.
+
+  - id: V2b-architecture-into-a-running-system
+    description: >-
+      Add a message queue between the API and the notification service.
+    observed: >-
+      8 hand-written files, 1 new dependency, 3 stories, and a new
+      architectural component inside a system already in production
+    criteria:
+      files_affected: 2
+      new_dependencies: 2
+      projected_stories: 2
+      public_contract: 0
+      schema_change: 0
+      new_architecture: 3
+    reversible: false
+    expect: {level: 3, confidence: HIGH, level_source: hazard_floor}
+    legacy_max: 3
+    note: >-
+      The contrast vector, and the reason V2's zero is a rule rather
+      than an exception. Nearly the same size profile as V2; the only
+      difference is that something is already running and can break.
+      Without this vector the greenfield reading would be untested and
+      would look like a way to talk any task down to L2.
+
+  - id: V3-one-line-contract-break
+    description: >-
+      Change the `phone` field from E.164 to national format in the
+      public /users response.
+    observed: >-
+      1 file, no dependencies, 1 story, but external consumers parse
+      this field
+    criteria:
+      files_affected: 0
+      new_dependencies: 0
+      projected_stories: 1
+      public_contract: 4
+      schema_change: 0
+      new_architecture: 0
+    reversible: false
+    expect: {level: 4, confidence: HIGH, level_source: hazard_floor}
+    legacy_max: 4
+    note: >-
+      The vector that exists to kill the plain median. Sorted, the six
+      criteria are [0,0,0,0,1,4] and a median over all six returns 0 --
+      a breaking change routed to /build:quick. The hazard floor is the
+      only thing standing between this task and the door built for
+      typos. Agreeing with max() here is the point, not a coincidence.
+
+  - id: V4-reversible-spike
+    description: >-
+      Throwaway spike: try three charting libraries on a branch, delete
+      the branch afterwards.
+    observed: "15 files, 3 new dependencies, 1 story, discarded within the hour"
+    criteria:
+      files_affected: 3
+      new_dependencies: 4
+      projected_stories: 1
+      public_contract: 0
+      schema_change: 0
+      new_architecture: 0
+    reversible: true
+    expect: {level: 1, confidence: HIGH, level_source: reversibility_cap}
+    legacy_max: 4
+    note: >-
+      Size median is 3 before the cap and 1 after it. Work that can be
+      thrown away does not earn ceremony, and nothing here can hurt
+      anyone -- which is exactly the condition under which the cap is
+      safe to apply.
+
+  - id: V5-reversible-flag-set-wrongly
+    description: >-
+      Spike: try a new index in production. Requires a schema migration.
+      Flagged reversible by mistake.
+    observed: >-
+      2 files, no dependencies, 1 story, a migration is required, and
+      someone ticked reversible anyway
+    criteria:
+      files_affected: 1
+      new_dependencies: 0
+      projected_stories: 1
+      public_contract: 0
+      schema_change: 3
+      new_architecture: 0
+    reversible: true
+    expect: {level: 3, confidence: HIGH, level_source: hazard_floor}
+    legacy_max: 3
+    note: >-
+      Defence in depth, and the reason the cap applies to size only.
+      The reversibility flag is wrong here and it does not matter: the
+      cap cannot reach the hazard half, so both mechanisms would have to
+      fail together to under-classify a migration.
+
+  - id: V6-too-vague-to-classify
+    description: "Make the checkout faster."
+    observed: >-
+      no file estimate, no dependency estimate, no story estimate; only
+      "no schema change" is knowable from the sentence
+    criteria:
+      files_affected: null
+      new_dependencies: 0
+      projected_stories: null
+      public_contract: null
+      schema_change: 0
+      new_architecture: null
+    reversible: false
+    expect: {level: null, confidence: LOW, level_source: hazard_undetermined}
+    legacy_max: 0
+    note: >-
+      The path nobody would have tested, and the one D-0053 forces to be
+      specified. Both groups are short of evidence, and the hazard group
+      is reported first on purpose: its three questions are closed and
+      cheap to answer, while "how many files" needs an estimate. Ask the
+      cheap questions before the expensive one. Note what max() did
+      here -- every unknown read as "no", so it answered L0 with total
+      confidence. A wrong answer delivered confidently is worse than a
+      refusal.
+
+  - id: V11-hazard-alone-is-undetermined
+    description: >-
+      Add pagination to the orders listing. Whether the response shape
+      is part of the published API contract is not known.
+    observed: >-
+      size is fully determined -- 4 files, no dependencies, 2 stories --
+      and the public-contract question has no answer yet
+    criteria:
+      files_affected: 2
+      new_dependencies: 0
+      projected_stories: 2
+      public_contract: null
+      schema_change: 0
+      new_architecture: 0
+    reversible: false
+    expect: {level: null, confidence: LOW, level_source: hazard_undetermined}
+    legacy_max: 2
+    note: >-
+      The vector that isolates D-0056. Size alone would answer L2 with
+      no hesitation, and the only unknown is the one that can raise the
+      answer to L3. Excluding it would have meant classifying as though
+      no contract were at stake -- an invented measurement, in the one
+      direction that is expensive. One unanswered hazard question blocks;
+      the question costs seconds and the wrong route costs a cycle.
+
+  - id: V7-two-determined-takes-the-lower
+    description: >-
+      Add a health-check endpoint. File count and story count are known;
+      whether a dependency is needed is not.
+    observed: "5 files, 1 story, dependency need unknown, no hazard of any kind"
+    criteria:
+      files_affected: 2
+      new_dependencies: null
+      projected_stories: 1
+      public_contract: 0
+      schema_change: 0
+      new_architecture: 0
+    reversible: false
+    expect: {level: 1, confidence: MEDIUM, level_source: size_median}
+    legacy_max: 2
+    note: >-
+      Two determined size criteria, [2,1]. Taking the lower gives 1;
+      taking the higher would give 2. The vector discriminates on
+      purpose -- with equal values it would prove nothing. Leaning low
+      is safe here precisely because the hazard half is fully determined
+      and empty.
+
+  - id: V8-schema-migration
+    description: >-
+      Split the `orders` table into `orders` + `order_items`, with a
+      backfill.
+    observed: "8 files, no new dependencies, 3 stories, migration required"
+    criteria:
+      files_affected: 2
+      new_dependencies: 0
+      projected_stories: 2
+      public_contract: 2
+      schema_change: 3
+      new_architecture: 0
+    reversible: false
+    expect: {level: 3, confidence: HIGH, level_source: hazard_floor}
+    legacy_max: 3
+    note: >-
+      Regression anchor for the direction the fix must not break. A real
+      migration has to keep its level, and it does -- through the hazard
+      floor rather than through the file count.
+
+  - id: V9-size-and-hazard-agree
+    description: "Add API-key authentication to six internal endpoints."
+    observed: "6 files, 1 new dependency, 2 stories, internal contract change"
+    criteria:
+      files_affected: 2
+      new_dependencies: 2
+      projected_stories: 2
+      public_contract: 2
+      schema_change: 0
+      new_architecture: 0
+    reversible: false
+    expect: {level: 2, confidence: HIGH, level_source: size_median}
+    legacy_max: 2
+    note: >-
+      The uneventful case. Both halves agree, and the split costs
+      nothing when there is no disagreement to resolve -- worth pinning
+      so a future change to the rule cannot make ordinary work weird.
+
+  - id: V10-generated-files-excluded
+    description: >-
+      Recompile 59 SVG icons into React components from the design
+      system; the hand-written change is one index file.
+    observed: >-
+      60 files in the diff, 59 of them emitted by the generator; no
+      dependencies; 3 visual-verification stories; no hazard
+    criteria:
+      files_affected: 0
+      new_dependencies: 0
+      projected_stories: 2
+      public_contract: 0
+      schema_change: 0
+      new_architecture: 0
+    reversible: false
+    expect: {level: 0, confidence: HIGH, level_source: size_median}
+    legacy_max: 4
+    legacy_files_affected: 4   # 60 files before excluding the generated 59
+    note: >-
+      The vector that isolates the generated-file exclusion. Without it
+      files_affected resolves to 4, the size median becomes 2, and the
+      answer is L2. With it the median is 0. Constructed so the file
+      count is the pivot -- in most tasks the median absorbs it and the
+      exclusion changes nothing, which is why an ordinary example would
+      not have tested this at all.
+
+# ---------------------------------------------------------------------
+# Two ambiguities in the published criteria table, found while writing
+# these vectors rather than while applying the rule. Both were harmless
+# under max() and both become load-bearing under a median.
+#
+# 1. FOUR CRITERIA HAVE NO L1 CELL. `public_contract`, `new_dependencies`,
+#    `schema_change` and `new_architecture` all read "No" in both the L0
+#    and the L1 column. Under max() an ambiguity between 0 and 1 almost
+#    never changed the answer, because those criteria only mattered when
+#    they were high. Under a median the difference between 0 and 1 moves
+#    the middle value. Resolved by lowest-level-wins: "no hazard" is 0.
+#
+# 2. THE STORY RANGES OVERLAP. L2 is "2-8" and L3 is "5-15", so 5, 6, 7
+#    and 8 stories satisfy two cells at once. Lowest-level-wins resolves
+#    it to L2 and, more importantly, resolves it the SAME WAY every run
+#    -- which is the actual requirement, since a criterion that resolves
+#    differently between runs is D-0053's failure mode with extra steps.
+#
+# Neither was introduced by D-0052. Both were already there, and both
+# were invisible while the rule could only ever promote.
+# ---------------------------------------------------------------------

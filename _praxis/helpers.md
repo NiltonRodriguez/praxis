@@ -158,35 +158,16 @@ Output artifacts follow consistent naming:
 
 ## Prospective Level Classification
 
-Use this **before** implementation — when a user describes a task but hasn't started work. The `/task:classify` command uses these criteria.
+Use this **before** implementation — when a user describes a task but hasn't started work.
 
-### Objective Criteria
+**The rule lives in [`workflows/task/classify.md`](workflows/task/classify.md) and only there.**
+Criteria, the promotion procedure, the three blocking questions, the output record and the entry
+command table are all in that file. Its acceptance fixture is
+[`workflows/task/classify-vectors.yaml`](workflows/task/classify-vectors.yaml).
 
-| Criterion | Level 0 (Micro) | Level 1 (Small) | Level 2 (Medium) | Level 3 (Large) | Level 4 (Enterprise) |
-|-----------|----------------|-----------------|-------------------|-----------------|---------------------|
-| Files affected | ≤ 1 | ≤ 3 | ≤ 10 | ≤ 40 | > 40 |
-| Public contract change | No | No | Internal only | Yes | Cross-system |
-| New dependencies | No | No | ≤ 1 | ≤ 3 | > 3 |
-| Schema / DB change | No | No | Additive only | Migration required | Cross-service schema |
-| New architecture component | No | No | No | Yes | Cross-domain |
-| Projected stories | 0 | 1 | 2–8 | 5–15 | > 15 |
-
-### Decision Protocol
-
-1. Evaluate each criterion against the task description
-2. **Promotion rule**: If ANY criterion matches a higher level, classify at that higher level
-3. If classification confidence is LOW, ask up to 3 clarifying questions before deciding
-4. Record classification in `_praxis-output/status.yaml` under `last_classification`
-
-### Recommended Entry Command
-
-| Level | Command |
-|-------|---------|
-| 0 | `/build:quick {description}` |
-| 1 | `/build:spec {description}` |
-| 2 | `/plan:brief` → `/stories:breakdown` → `/build:story {id}` |
-| 3 | `/discover:research` → `/plan:prd` → full pipeline |
-| 4 | `/plan:prfaq` → full enterprise pipeline |
+This section used to restate the whole thing. The two copies had already drifted in wording before
+anyone noticed, which is the reason for the rule that replaced them: one canonical location, every
+other mention a reference (D-0053).
 
 ---
 

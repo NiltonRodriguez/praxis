@@ -57,13 +57,18 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ),
     (
         "60% of v2",
-        "the MVP is 79% of v2 (mvp.md, ladder)",
+        "the MVP is 77% of v2 (mvp.md, ladder)",
         (REGISTER,),
     ),
     (
         "7 consistency checks",
-        "doctor has 10 checks (deterministic-engine.md)",
+        "doctor has 11 checks (deterministic-engine.md)",
         (REGISTER,),
+    ),
+    (
+        "If ANY criterion matches a higher level",
+        "classify promotes on median of size and max of hazard (D-0052)",
+        ("mvp.md", REGISTER),
     ),
     (
         "ledger.yaml",
