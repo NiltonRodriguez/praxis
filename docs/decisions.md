@@ -178,6 +178,12 @@ beside the design they govern.
 | [D-0049](design/guardrails.md) | Illustrative code inside guidelines is exempt from the formatter | `design/guardrails.md` |
 | [D-0050](design/guardrails.md) | Every temporary exclusion carries a check that outlives it | `design/guardrails.md` |
 | [D-0051](mvp.md) | The benchmark is pre-registered, and the harness is the instrument | `mvp.md` |
+| [D-0052](design/deterministic-engine.md) | Classification takes the median of size and the maximum of hazard | `design/deterministic-engine.md` |
+| [D-0053](design/interaction-model.md) | Authored instructions are written to be executed, not only read | `design/interaction-model.md` |
+| [D-0054](design/harness-adapters.md) | The harness directories are the adapter output; `core/` is the source | `design/harness-adapters.md` |
+| [D-0055](design/harness-adapters.md) | A harness is a declarative profile; the generator is harness-agnostic | `design/harness-adapters.md` |
+| [D-0056](design/deterministic-engine.md) | The hazard group measures blast radius, and an unanswered hazard blocks | `design/deterministic-engine.md` |
+| [D-0057](design/harness-adapters.md) | Legacy is extracted and removed, never deprecated in place | `design/harness-adapters.md` |
 
 ---
 
@@ -188,12 +194,13 @@ running through it, for a reader who wants the argument rather than the sequence
 
 | Thread | Decisions | The claim |
 |---|---|---|
-| **Claim no more than the evidence** | D-0001 · D-0002 · D-0003 · D-0005 · D-0020 · D-0039 · D-0047 · D-0048 | Describe the mechanism, never adjective the quality. Null over estimated, inferred labelled as inferred, and a gate called active only after someone ran it |
-| **One source of truth per fact** | D-0004 · D-0017 · D-0029 · D-0030 · D-0050 | Anything written twice will disagree, and an exception written once outlives what justified it. Ledgers become projections; tables become data; waivers carry an expiry check |
+| **Claim no more than the evidence** | D-0001 · D-0002 · D-0003 · D-0005 · D-0020 · D-0039 · D-0047 · D-0048 · D-0055 | Describe the mechanism, never adjective the quality. Null over estimated, inferred labelled as inferred, a gate called active only after someone ran it, and a capability a harness lacks reported rather than quietly dropped |
+| **One source of truth per fact** | D-0004 · D-0017 · D-0029 · D-0030 · D-0050 · D-0054 | Anything written twice will disagree, and an exception written once outlives what justified it. Ledgers become projections; tables become data; waivers carry an expiry check; adapters are generated and diffed |
 | **Nobody grades their own work** | D-0006 · D-0010 · D-0014 · D-0025 · D-0027 | Separate who writes a test from who judges it, which model judges, and whose context it inherits |
 | **Gates are the floor** | D-0008 · D-0009 · D-0011 · D-0012 · D-0026 · D-0046 · D-0049 | What a tool can compute, a tool computes — and a strong gate downstream licenses a cheaper model upstream |
 | **Rigour that fits the work** | D-0007 · D-0015 · D-0031 · D-0034 · D-0035 · D-0036 | Uniform rigour is how rigour gets ignored. Scale it, but never below the floor |
 | **The framework must be usable** | D-0040 · D-0041 · D-0042 · D-0043 | Friction is a cost like any other, and a benchmark says so |
+| **A model is the reader** | D-0043 · D-0052 · D-0053 | Almost everything shipped is prose a model executes. An instruction that has to be interpreted is resolved differently between runs, so ambiguity is a defect and arithmetic belongs in arithmetic |
 | **Prove it or cut it** | D-0044 · D-0045 | Every claim above is a hypothesis until one measured comparison says otherwise |
 
 The last row governs the others. If the benchmark in [`mvp.md`](mvp.md) says PRAXIS costs more for

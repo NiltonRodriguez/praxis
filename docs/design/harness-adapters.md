@@ -43,7 +43,7 @@ The mapping turns out to be close to 1:1, which is what makes it affordable.
 | Command namespacing | Hyphens: `/build-story` | Subdirectories become colons: `commands/build/story.md` → `/build:story` |
 | Agents | `agents/` in the plugin | `.claude/agents/*.md` subagents |
 | Per-agent model | Agent definition | `model:` in subagent frontmatter — this is where D-0014 is configured |
-| Hooks | `hooks.json` or `settings.json`; **5 consolidated checkpoints** (down from 11 legacy events) | `.claude/settings.json` → `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop` |
+| Hooks | `hooks.json` in `.agents/` or `~/.gemini/config/`; **5 events** — `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop` | `.claude/settings.json` → `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop` |
 | **Write scoping** | `hooks.json` matcher denying the write | `permissions.deny` |
 | MCP | `mcp_config.json`; remote servers use `serverUrl`, not `url` | `.mcp.json` |
 | Packaging | **Plugin**: `plugin.json`, `hooks.json`, `skills/`, `agents/`, `rules/`, `mcp_config.json` | `.claude/` directory, committed to the repo |
@@ -54,6 +54,80 @@ Claude Code's subdirectory-to-colon namespacing happens to reproduce the Gemini 
 (`/build:story`), so command names survive the migration on that side and change on the
 Antigravity side. Neither is a reason to prefer a harness; it is a reason for the core never to
 hard-code a command name.
+
+### Verified against the vendors, 2026-08-07
+
+The mapping above was written from research. These rows were then checked against
+[Antigravity's own documentation](https://antigravity.google/docs/home), and the exact paths matter
+because they are what the adapter has to produce:
+
+| Primitive | Antigravity workspace path | Claude Code |
+|---|---|---|
+| Rules | `.agents/rules/` (back-compat `.agent/rules`), Markdown, 12 000-char limit | `CLAUDE.md` |
+| Skills | `.agents/skills/<name>/SKILL.md`, YAML frontmatter `name` + `description` | `.claude/skills/<name>/SKILL.md`, same two fields |
+| Subagents | `.agents/agents/<name>.md`, frontmatter with `subagent: true` | `.claude/agents/<name>.md` |
+| Hooks | `hooks.json` under `.agents/` or `~/.gemini/config/` | `.claude/settings.json` |
+| Plugin | `~/.gemini/antigravity-cli/plugins/<name>/` — `plugin.json`, `hooks.json`, `skills/`, `agents/`, `rules/` | `.claude/`, committed |
+
+**`workflows/` is not a primitive of the Antigravity CLI.** The plugin specification lists
+`skills/`, `agents/` and `rules/` and nothing else; the CLI compiles `.agents/skills/` into slash
+commands. The repository's existing `.agents/workflows/` — eleven files — is surface built for the
+Antigravity *IDE*, and `agy` does not read it. `.agents/skills/`, `.agents/rules/` and
+`.agents/agents/` are correct and stay.
+
+**The two harnesses have converged, and it cuts both ways.** `SKILL.md` with `name` +
+`description`, subagents as Markdown with frontmatter, and three of the five hook events —
+`PreToolUse`, `PostToolUse`, `Stop` — are byte-identical names across both. That is adoption of an
+existing convention, not coincidence, and it makes the second adapter far cheaper than this
+document budgeted.
+
+It also **narrows what the second adapter proves**. D-0024 justified two adapters as evidence: with
+one, an accidental coupling and a genuine necessity look identical. That argument assumes the two
+harnesses differ. Where they have converged, a coupling to the shape *both* share is invisible to
+both, so the seam is not exercised. The decision stands — it got cheaper, not wrong — but its
+evidentiary claim is smaller than written, and the honest consequence is that
+**`adapters/generic/` rises in value**: `AGENTS.md` alone is now the only surface that assumes no
+primitive at all, which makes it the one that still tests neutrality.
+
+None of this weakens D-0023. What exists here is a *de facto* convention with no governing body,
+no versioning and no deprecation commitment. `AGENTS.md` has multi-vendor adoption and no
+specification; the `SKILL.md` shape is one vendor's format that others adopted. A convergence that
+fast can reverse that fast. The correct posture is to exploit it for cost without writing it down
+as an assumption — which is what D-0023 already says. The convergence did not change the strategy;
+it lowered its price.
+
+### How other frameworks solve portability
+
+Checked before designing ours, so the strategy is chosen rather than invented:
+
+| | Primitive relied on | Harnesses | Mechanism | Enforcement |
+|---|---|---|---|---|
+| [AI-DLC](https://github.com/awslabs/aidlc-workflows) (AWS) | rules / steering only | 7+ | `cp` the same Markdown into each harness's path, commit the copies | none — prose |
+| [Spec Kit](https://github.com/github/spec-kit) (GitHub) | commands + rules | 30+ | a CLI generates per-agent command files from a template stack | none — prose |
+| **PRAXIS** | rules + skills + subagents + **hooks that deny** | **2** | see D-0054 | `PreToolUse: deny` |
+
+The pattern is a trade, not a ranking:
+
+> **The number of harnesses supported is inversely proportional to the depth of the primitive
+> relied on.**
+
+AI-DLC reaches seven harnesses because it uses the shallowest primitive every agent has, and it
+installs *only* rules — no hooks, no subagents, no skills. Its "blocking constraints" are prose the
+model is asked to honour. Two adapters is therefore not a shortfall against AWS; it is the price of
+D-0010 and D-0014. That is worth stating without flattery in either direction: **AWS, with more
+resources than this project will ever have, chose prose.** That is real evidence that the industry's
+answer to portability is to give up enforcement, and it is precisely the hypothesis the benchmark
+in [`../mvp.md`](../mvp.md) exists to test — kill criterion included.
+
+Two things are worth taking from them rather than re-deriving:
+
+- **AI-DLC's `common/` rule** — *"Do not duplicate content across rules — place shared guidance in
+  `common/` and reference it"* — is the same repair this framework independently chose for the
+  promotion rule that had drifted across three files.
+- **AI-DLC's extension shape** — each extension is a rules file plus a matching `<name>.opt-in.md`
+  holding a structured question — is D-0036 arrived at by another route, and its categories
+  (security, property-based testing, resiliency) land on the 5R rubric. The pairing is a concrete
+  mechanism to adopt rather than design.
 
 ### Correction to the source research
 
@@ -78,18 +152,80 @@ core/                      ← harness-neutral. The framework.
 
 engine/                    ← Python, deterministic (see deterministic-engine.md)
 
-adapters/
-  antigravity/             ← plugin.json, hooks.json, skills/*.md, agents/, rules/
-  claude-code/             ← .claude/commands/, .claude/agents/, settings.json
-  generic/                 ← AGENTS.md only, for any harness that reads it
+adapters/                  ← INPUT to the generator. No harness reads this.
+  antigravity/profile.yaml ← paths, frontmatter shapes, capabilities
+  claude-code/profile.yaml
+  generic/profile.yaml     ← the degenerate profile: context file, nothing else
 
+.agents/                   ← GENERATED and committed. Antigravity reads this.
+.claude/                   ← GENERATED and committed. Claude Code reads this.
 AGENTS.md                  ← canonical entry point
 ```
+
+**The two halves of that tree are not the same kind of thing, and the previous version of this
+document conflated them.** `adapters/` is input the generator reads; the dot-directories are output
+a harness reads. Nothing under `adapters/` is ever loaded by a harness, and nothing in a
+dot-directory is ever edited by hand. See D-0054 and D-0055.
 
 **There is no `gemini-cli/` adapter.** `.gemini/` is deleted, not archived — see D-0022.
 
 `AGENTS.md` is canonical because it is the emerging cross-harness convention: Antigravity reads it,
 and `CLAUDE.md` can be a two-line pointer to it. One context file, two harnesses.
+
+### A harness is a profile, not an adapter
+
+The first version of this design stated portability as a property — *"the harness is an execution
+surface, not the framework"* — and then built it as a special case: two adapters, written by hand,
+one per vendor. **The intent was declared and the mechanism was not.** That is the same defect as a
+gate that was written and never run, applied to portability instead of to verification, and it
+shows up as a specific cost: the third harness costs as much as the second.
+
+That cost is the whole point of the exercise. New agents ship monthly; the licences a team holds
+this year are not the ones it holds next year. A framework whose escape from vendor lock-in
+requires writing a new adapter has not escaped it, it has bought two.
+
+So the generator is harness-agnostic and each harness is a **declarative profile**:
+
+```yaml
+# adapters/cursor/profile.yaml
+context_file:  .cursor/rules/praxis.mdc
+primitives:
+  skill:     {path: ".cursor/commands/{name}.md",   frontmatter: [description]}
+  subagent:  null                       # not supported
+  rule:      {path: ".cursor/rules/{name}.mdc",     frontmatter: [description, globs]}
+capabilities:
+  write_scoping:   unavailable          # D-0010 degrades to convention here
+  distinct_judge:  unavailable          # D-0014 cannot be configured
+  hook_events:     []
+```
+
+Three things this buys, and each one is checkable rather than asserted:
+
+**Adding a harness is one file.** Not a new code path, not a new set of hand-written wrappers. This
+is the same shape as `toolchain-profile.yaml` in [`guardrails.md`](guardrails.md) — the framework
+declares what it needs, the profile binds it to a concrete implementation, and D-0007 already
+established that pattern for languages. Extending it to harnesses is one idea reused, not a second
+idea introduced.
+
+**Degradation becomes honest instead of silent.** § Where the guarantees live already says write
+scoping and the impartial judge cannot live in a neutral core. A profile turns that from a caveat
+in prose into a field: `unavailable` is a value `doctor` reads, so running PRAXIS on a harness that
+cannot deny a write reports *"D-0010 not enforced on this profile"* rather than appearing to work.
+It is D-0020 — null, never estimated — applied to harness capability.
+
+**Two adapters stop being the unit of work.** The MVP still ships two, but the marginal cost of the
+third drops from *write an adapter* to *write a profile*, which is what makes the lock-in claim
+true rather than aspirational. It also repairs what the convergence finding took away from D-0024:
+a profile-driven generator is exercised by every profile, including `generic/`, so the seam is
+tested by the degenerate case even when two real harnesses look alike.
+
+**The honest limit, stated so it is not discovered later.** A profile declares *mechanics* — paths,
+frontmatter keys, which primitives exist. It cannot declare *behaviour*. Two harnesses can both
+accept a `PreToolUse` deny and still differ in what they do under context pressure, how aggressively
+they compact, or whether a subagent really gets a clean context. So the trivial part is genuinely
+trivial and the rest is declared and reported, not solved. **"Portable" here means the mechanical
+translation is free and the behavioural difference is visible — not that a harness swap is a
+non-event.** Claiming more than that would be the overclaiming this project exists to remove.
 
 ### The rule that makes it portable
 
@@ -139,12 +275,28 @@ scripts duplicated across `.sh` and `.ps1`.
 
 | Function | Absorbs | Antigravity | Claude Code |
 |---|---|---|---|
-| `scope-guard` | *new* — enforces the three test layers | `hooks.json` matcher denying the write | `permissions.deny` |
-| `security-scan` | `security-scan.py` | pre-write checkpoint | `PreToolUse` on write tools |
-| `audit` | `audit-log.py`, `audit-canvas.{sh,ps1}` | post-tool checkpoint | `PostToolUse` |
-| `drift` | `sync-check.{sh,ps1}` → `engine drift` | post-tool checkpoint | `PostToolUse` |
-| `telemetry` | *new* — span emission | post-tool + session end | `PostToolUse` + `Stop` |
-| `session-restore` | `session-restore.py` → `engine state` | session-start checkpoint | `SessionStart` |
+| `scope-guard` | *new* — enforces the three test layers | `PreToolUse` → `decision: "deny"` | `permissions.deny` |
+| `security-scan` | `security-scan.py` | `PreToolUse` on write tools | `PreToolUse` on write tools |
+| `audit` | `audit-log.py`, `audit-canvas.{sh,ps1}` | `PostToolUse` | `PostToolUse` |
+| `drift` | `sync-check.{sh,ps1}` → `engine drift` | `PostToolUse` | `PostToolUse` |
+| `telemetry` | *new* — span emission | `PostToolUse` + `Stop` | `PostToolUse` + `Stop` |
+| `session-restore` | `session-restore.py` → `engine state` | **no equivalent** — see below | `SessionStart` |
+
+**Corrected 2026-08-07, against the vendor documentation.** The previous version of this table
+mapped `session-restore` to an Antigravity *"session-start checkpoint"*. **There is no such event.**
+Antigravity's five are `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation` and `Stop`;
+`SessionStart` belongs to Claude Code. The parity table was written against an event that does not
+exist, which is the same class of defect as a gate nobody ever ran — asserted, never checked.
+
+The gap is real and stays open: `PreInvocation` fires before *every* model call, not once per
+session, so restoring state through it means either an idempotent restore or a sentinel. It is
+recorded here as unresolved rather than papered over, and it is the first place D-0024's
+"both adapters produce the same verdicts" will be tested for real.
+
+Verified in the same pass, and better than assumed: `PreToolUse` accepts a `decision` field of
+`allow` · `deny` · `ask` · `force_ask` · `deny_unless_prior_grant`, where `deny` hard-blocks the
+call. **D-0010's write scoping is available on Antigravity with more granularity than this document
+credited**, and on the same event name Claude Code uses.
 
 **The gate verdict is not in this table, and the previous version of this document was wrong to
 put it there.** `engine verdict` is argument-driven: it must be told which gate ran and against
@@ -348,6 +500,37 @@ longer follows. Git history and tag `v1.1.0` are the archive, and they are a bet
 adapter-purity check stops needing an exception. Against it: anyone still on Gemini CLI must check
 out `v1.1.0`, so from the working tree's point of view the migration is one-way.
 
+### D-0057 · Legacy is extracted and removed, never deprecated in place — accepted · 2026-08-07
+**Context** — D-0022 settled `.gemini/` and left the general case open, and the general case is
+larger than it looked. `docs/reference/` holds 9 272 lines — **roughly 29% of the repository's
+Markdown** — describing the v1.1 Gemini-era framework: 41 commands, TOML, the `max()` promotion
+rule, the old skip rules. Exactly three links point into it. Migrating it to v2 would mean
+rewriting ~7 800 lines of manual against 56 decisions and producing a *second* v2 manual beside
+`docs/design/`, which is D-0004's failure at the largest scale available and fails D-0043's test:
+two manuals for one product are not both read, they disagree.
+**Decision** — no obsolete artifact survives inside the product as history. The decision register
+and the git tags are the archive. **Removal is preceded by extraction**: before a legacy document
+is deleted, it is read for anything still true and not yet captured in `docs/`, and that content is
+ported forward. Step 13 of the ladder carries the extraction and the deletion of `docs/reference/`,
+`.gemini/` and `.agents/workflows/`; step 44 composes `docs/reference/` v2 — a neutral `core.md`
+plus one document per harness, mirroring the profile model of D-0055, with `praxis-docs.html`
+rendered from it. The criterion a reader can apply: **no new reader should be able to find two
+answers to the same question.**
+**Rejected** — (a) migrating the reference manuals in place, which costs more than all of step 0
+and yields a duplicate of `docs/`; (b) keeping them labelled *legacy* or *archived*: a dead
+document inside a live product is surface every check must keep classifying and every reader must
+keep discounting, and D-0022 already rejected exactly this for `.gemini/`; (c) deleting without the
+extraction pass — fast, and it discards the parts that are still correct, which is destroying the
+past rather than moving past it; (d) writing the v2 reference before the engine and adapters exist,
+which is documenting behaviour that has not been built — the defect the refoundation removed from
+the README.
+**Consequences** — the product carries one description of itself, and `doctor` can assert the
+absence of the retired surfaces once step 13 has run. Against it: between step 13 and step 44 the
+framework has no deep reference manual at all, only `README.md` and `docs/`; the extraction pass is
+manual judgement over 7 792 lines and nothing verifies that it caught everything; and deleting
+documentation is the one action here that git history makes recoverable but that a reader landing
+on a stale link will experience as loss.
+
 ### D-0023 · The core is harness-neutral; adapters translate and nothing else — accepted · 2026-08-06
 **Context** — being Gemini-native turned a harness retirement into a framework rewrite. The value
 is in the methodology, the governance and the engine, none of which is vendor-specific.
@@ -414,6 +597,59 @@ models above itself, and D-0014 is satisfied by construction since the author si
 the reviewer at heavy. Against it: tier assignments are currently reasoned, not measured, and a
 wrong one shows up as extra gate attempts rather than as a visible error — which is why no saving
 is published before the Gate 7 experiment runs.
+
+### D-0054 · The harness directories are the adapter output; `core/` is the source — accepted · 2026-08-07
+**Context** — the target structure in this document placed the adapters at `adapters/antigravity/`
+and `adapters/claude-code/`. **Neither harness reads those paths.** Antigravity reads `.agents/` at
+the repository root and Claude Code reads `.claude/`; the paths are fixed by the harness, not by
+us. Antigravity's plugin form installs to `~/.gemini/antigravity-cli/plugins/`, outside the
+repository, which puts an installation step in front of something that works today by cloning.
+Neither AI-DLC nor Spec Kit proposes a neutral directory a harness reads, because there is none —
+AI-DLC copies into each harness's own path and Spec Kit generates into it.
+**Decision** — `core/` is the source. `.agents/` and `.claude/` at the repository root are
+**generated from it and committed**. `doctor` regenerates into a temporary directory and diffs, so
+a hand-edited adapter fails a check instead of drifting. The `adapters/` directory holds the
+per-harness *templates* the generator reads, not files any harness loads.
+**Rejected** — (a) hand-copying at install as AI-DLC does: it is the same content in N places with
+nothing comparing them, which is the drift this project has already found five times in its own
+tooling; (b) generating without committing: it costs the clone-and-run property and adds a build
+step to a framework that is currently `git clone`; (c) shipping as an Antigravity plugin: the
+install lands outside the repository, so the framework's own configuration stops being versioned
+with the framework it configures.
+**Consequences** — single-source authorship and zero-install use hold at the same time, and
+"the adapters agree with the core" becomes a computed gate rather than a convention — which neither
+reference implementation has, and which follows from having an engine rather than from being
+cleverer. Against it: generated files are committed, so reviewers see diffs in files nobody edited
+and will be tempted to edit them directly; `doctor` becomes load-bearing for a property that is
+otherwise invisible; and until `doctor` exists at step 6 the guarantee is intention, not mechanism.
+
+### D-0055 · A harness is a declarative profile; the generator is harness-agnostic — accepted · 2026-08-07
+**Context** — this document opened by asserting that the harness is replaceable, then implemented
+replaceability as two hand-written adapters. Stating a property and building a special case is the
+defect that left the State Engine inert, applied to portability: with hand-written adapters the
+third harness costs what the second cost, so the framework buys two vendors rather than escaping
+lock-in. New agents ship monthly and the licences a team holds change between years, so the
+marginal cost of a harness is the number that decides whether the claim is real.
+**Decision** — each harness is a `profile.yaml` under `adapters/<name>/` declaring three things:
+the path template for every primitive, the frontmatter shape each primitive takes, and a
+`capabilities` block naming what the harness cannot do. The generator reads profiles and is
+harness-agnostic. `capabilities: unavailable` is a value `doctor` reports, so a guarantee lost to a
+weaker harness is announced rather than silently absent. Same shape as `toolchain-profile.yaml`
+under D-0007, extended from languages to harnesses.
+**Rejected** — (a) two hand-written adapters, which is the current design: correct output, and the
+cost per additional harness never falls; (b) targeting only the shallowest primitive every harness
+shares, as AI-DLC does — it makes portability free by removing the enforcement this framework
+exists to provide; (c) deferring the generalisation until a third harness is actually needed: the
+profile is cheap now and expensive after two adapters are written and depended on, which is the
+whole argument for doing it at this point in the ladder rather than later.
+**Consequences** — the marginal harness costs one declarative file, and D-0024's weakened
+evidentiary claim is partly repaired, since a profile-driven generator is exercised by every
+profile including the degenerate `generic/` one. Against it: a data-driven generator is more work
+than one that hard-codes two harnesses, and it is work paid before any third harness exists; and a
+profile declares mechanics but not behaviour, so two harnesses can agree on every field and still
+differ in compaction, context isolation or how a deny is surfaced — which means "portable" here
+means the mechanical translation is free and the behavioural difference is visible, not that a
+harness swap is a non-event.
 
 ---
 

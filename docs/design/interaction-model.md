@@ -195,6 +195,41 @@ prose — one of them structured and compiled, the other read once.
 The tier defaults follow from this rather than from taste. What a tier runs is a question for
 [`adaptive-plan.md`](adaptive-plan.md) and Gate 0; what this document fixes is the criterion.
 
+### The same test, applied to instructions
+
+An artifact earns its place by being computed against. An **instruction** earns its place by being
+executed the same way twice — and almost everything this framework ships is an instruction: a
+skill, an agent definition, a workflow, a rule file. All of it is prose whose only consumer is a
+model.
+
+The distinction that makes this concrete came out of `classify.md`. Its promotion rule was
+**wrong but unambiguous** — `max()` over six criteria is a defect, and it is a defect that
+executes identically every time. The first draft of the replacement was **correct and ambiguous**:
+*"use the median, requiring two criteria"* does not say the median of which set, nor how ties
+break, nor what an undetermined criterion contributes. Trading a reliable wrong answer for an
+unreliable right one is not obviously an improvement, and it is the easy mistake to make while
+fixing prose.
+
+An instruction a model has to interpret is resolved differently between runs of the same model.
+That does not produce a methodology; it produces a distribution of methodologies, and the spread
+is invisible because every individual run looks reasonable.
+
+Five conditions, each of which is checkable rather than tasteful:
+
+| Condition | The failure it prevents |
+|---|---|
+| A procedure with a defined output, not a description of one | Every unspecified step is resolved by improvisation |
+| One canonical location; every other mention is a reference | Reconciling two wordings of one rule is indistinguishable from inventing a third |
+| Worked examples that pin the edges | Prose suggests a boundary; an example fixes it and can be checked |
+| A literal output format wherever anything downstream consumes it | "State clearly" is not a format |
+| A defined path for what cannot be determined | An omission silently becomes a default, and a default is an invented measurement |
+
+The last one is the least obvious and it was the one `classify.md` exposed. Under `max()` an
+unknown criterion could be ignored safely, because it could only raise the level. Under a median
+an omission moves the *position* of the answer, not just its value. **A rule change can open a
+hole that the old rule did not have**, which is an argument for specifying the uncertainty path
+whenever a procedure changes, not only when it is first written.
+
 ---
 
 ## Diagram 1 — the full sequence
@@ -395,6 +430,33 @@ genuinely reads a PRD, and the phases carry governance the tiers depend on.
 **Consequences** — the framework gains a criterion it can apply to its own outputs, and tier
 defaults follow from evidence instead of taste. Against it: "genuinely read by a human" is not
 checkable, so the rule constrains design discussions rather than being enforceable by `doctor`.
+
+### D-0053 · Authored instructions are written to be executed, not only read — accepted · 2026-08-07
+**Context** — nearly everything the framework ships is prose whose only consumer is a model: 19
+skills, 12 agent definitions, the workflows and the rule files. `classify.md` made the failure mode
+concrete. Its promotion rule was wrong but unambiguous, and the first replacement drafted for it
+was correct but ambiguous — *"use the median, requiring two criteria"* leaves the set, the
+tie-break and the undetermined case unstated. A rule a model must interpret is resolved differently
+between runs of the same model, which yields a distribution of methodologies rather than one, with
+each individual run looking reasonable.
+**Decision** — an authored instruction meets five conditions: a procedure with a defined output
+rather than a description of one; one canonical location, with every other mention a reference to
+it; worked examples that pin the edges; a literal output format wherever anything downstream
+consumes it; and a defined path for what the model cannot determine. This binds every skill, agent,
+workflow and rule file written from this point, and applies to a rule being *changed* as much as to
+one being written — a change can open an uncertainty hole the previous rule did not have.
+**Rejected** — (a) treating this as authoring style: style is negotiable and re-litigated per
+author, and the cost here lands as unreproducible behaviour rather than as an unpleasant document;
+(b) waiting for `engine` to absorb every rule that can be computed: most of the framework will stay
+prose no matter how far the engine goes, and prose is exactly where the ambiguity lives; (c)
+specifying only the rules that turned out to be ambiguous, which is a rule that fires after the
+damage and cannot be checked before it.
+**Consequences** — ambiguity becomes a defect with a name, reviewable before it ships, and the
+conditions are concrete enough for `doctor` to eventually check three of the five — single
+location, presence of examples, presence of a literal output block. Against it: instructions get
+longer and read as more pedantic than well-written prose, which is a real cost in a framework whose
+surface is already being cut from 41 to 19, and the two conditions a tool cannot check still depend
+on a reviewer.
 
 ---
 

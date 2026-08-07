@@ -192,8 +192,16 @@ not scale and does not repeat. Checks:
    `docs/decisions.md` indexes exactly what is on disk, and the total entry count never decreases
 9. Surface budget: at most 20 skills and 13 agents, reporting the distance to the 19/12 target
 10. Encoding: UTF-8, no BOM, no mojibake across every Markdown file
+11. The classification criteria resolve: no two cells of a criterion overlap, and every
+    observation maps to exactly one level
 
 Check 7 keeps the README honest as the framework changes.
+
+Check 11 exists because the published criteria table was ambiguous in two ways for as long as the
+promotion rule was `max()`, and neither mattered until it stopped being `max()` — see D-0052 and
+D-0056. Rewriting the table removes today's ambiguity; the check is what stops the next editor
+reintroducing it, and it is the D-0050 pattern applied here: a fix that does not carry a check
+outlives its own correctness.
 
 **Checks 1, 2, 5 and 8–10 already run**, as three scripts under [`../../tools/`](../../tools/)
 written before the engine: `check-docs.py` is the runner and owns the structural checks,
@@ -252,6 +260,82 @@ answer.
 The human keeps exactly one thing the other two cannot do: deciding whether the thing built was the
 thing worth building. That is gate 8b in [`guardrails.md`](guardrails.md), and it is the only place
 in the framework where information enters that did not descend from the canvas.
+
+---
+
+## Classification is arithmetic that was written as prose
+
+`/task:classify` scores a task against six criteria and promotes on `max()`: *"If ANY criterion
+matches a higher level, the task is classified at that higher level."* One of the six is *files
+affected > 40 → L4*, so scaffolding a project classifies as Enterprise and routes to
+`/plan:prfaq`.
+
+The obvious repair — take the median instead — inverts the error rather than removing it. A
+one-line change to a cross-system public contract scores L0 on five criteria and L4 on one, and
+the median of six is L0: a breaking change enters through the door built for typos. `max()`
+inflates size; a plain median deflates risk, and risk is the expensive direction to be wrong in.
+
+The six criteria are not one kind of thing. Three measure **size** — files affected, new
+dependencies, projected stories — and three measure **hazard** — public contract, schema change,
+new architecture component. A median is the right operation over magnitudes and the wrong one over
+a risk signal, because one hazard does not average away against five non-hazards.
+
+```text
+size   = median(files, dependencies, stories)   3 determined -> the middle
+                                                2 determined -> the lower
+if reversible: size = min(size, 1)
+hazard = max(contract, schema, architecture)
+level  = max(size, hazard)
+```
+
+Three consequences worth naming, because each one removed a rule instead of adding one:
+
+- **The median of three *is* the two-criteria minimum.** The middle of three values is by
+  definition the level that at least two criteria reach. The separate *"two or more criteria
+  before promoting"* rule becomes redundant once the groups are split.
+- **Three is odd, so there is no tie-break to specify.** Six criteria needed one; three do not.
+- **Reversibility caps size only**, which is what its own wording says — *regardless of file
+  count*, and file count is a size criterion. A spike wrongly marked reversible that touches the
+  schema still lands on the hazard floor, so both mechanisms have to fail together to
+  under-classify it.
+
+An undetermined criterion is excluded from its group rather than defaulted to zero. That is
+D-0020 applied here: a default is an invented measurement, and inside a median it moves the
+position and not only the value. The hazard group goes further and refuses outright — see D-0056,
+and the two resolution rules the acceptance vectors forced into the open:
+
+- **A criterion takes the lowest level whose cell its observation satisfies.** The published table
+  needs this and never said it. Four criteria — contract, dependencies, schema, architecture —
+  read *"No"* in both the L0 and L1 columns, and the story ranges overlap between L2 (`2–8`) and L3
+  (`5–15`). Under `max()` neither mattered; under a median both move the middle value.
+- **The hazard criteria measure blast radius into a running system, not importance.** Greenfield
+  work reads zero on all three, because nothing depends on it yet and nothing can break. That is
+  what puts scaffolding at L2 while adding the same component to a live system sits at L3, and it
+  is self-limiting: the moment something depends on the work, it is no longer greenfield.
+
+The emitted record carries every criterion, both group levels, and which one bound:
+
+```yaml
+last_classification:
+  level: 2
+  confidence: HIGH        # HIGH all six · MEDIUM one null · LOW two or more
+  criteria:
+    files_affected: 2
+    new_dependencies: 1
+    projected_stories: 2
+    public_contract: 0
+    schema_change: null
+    new_architecture: 0
+  size_level: 2
+  hazard_level: 0
+  level_source: size_median   # or hazard_floor, or reversibility_cap
+```
+
+That record is what makes this an engine concern and not only a better paragraph. With the
+intermediates written down, `doctor` recomputes `level` from `criteria` and catches a model that
+skipped the procedure and answered from impression; without them a classification is an assertion.
+The arithmetic lands as `engine classify` once the package exists. Until then it is prose that a
+model executes, which is the honest description of where it currently is.
 
 ---
 
@@ -316,6 +400,57 @@ also make the choice unreproducible across runs, which is the cost determinism e
 without touching a prompt, and `doctor` can check it. Against it: the table grows two columns and
 becomes harder to read as prose, which is acceptable now that the prose is generated *from* it
 rather than being the source.
+
+### D-0052 · Classification takes the median of size and the maximum of hazard — accepted · 2026-08-07
+**Context** — `/task:classify` promotes on `max()` over six criteria, so *files affected > 40*
+alone classifies a scaffolding task as Enterprise. The repair the ladder recorded — replace `max()`
+with a median over all six — inverts the failure rather than removing it: a one-file cross-system
+contract break scores L0 on five criteria, L4 on one, and a median of L0.
+**Decision** — split the criteria by what they measure. Size (files, dependencies, stories) takes
+the median; hazard (public contract, schema, new architecture component) takes the maximum; the
+level is the greater of the two. Reversibility caps the size half at L1. An undetermined criterion
+is excluded from its group, never defaulted. The emitted record carries every criterion, both group
+levels and which one bound, so the arithmetic is recomputable by `doctor`.
+**Rejected** — (a) a plain median over all six: it deflates hazard, which is the costly direction,
+and the file count that motivated the fix is only one of six inputs to it; (b) weighting hazard
+double inside a single median — five size criteria at L0 still outvote one hazard at L4, and a
+weighted median over a duplicated multiset is exactly the operation a model computes differently
+between runs; (c) keeping `max()` and only excluding generated files: it fixes the scaffolding case
+and leaves every other size criterion still able to promote on its own.
+**Consequences** — two rules the fix was going to need disappear, because the median of three
+already *is* the two-criteria minimum and an odd count needs no tie-break; and a wrongly-set
+reversibility flag cannot under-classify a hazard on its own. Against it: two groups are more to
+state than one list, and the split is a judgement about which criteria carry risk — a criterion
+filed in the wrong group fails silently, in the direction of the group it was filed in.
+
+### D-0056 · The hazard group measures blast radius, and an unanswered hazard blocks — accepted · 2026-08-07
+**Context** — writing the acceptance vectors for D-0052 exposed two gaps in it. First, D-0052 said
+an undetermined criterion is excluded from its group and specified the insufficiency rule for size
+only; a reference implementation therefore defaulted an all-unknown hazard group to zero, which is
+the invented measurement D-0020 forbids, in the one direction that is expensive. Second, applying
+`new_architecture` to a greenfield scaffold put it at L3 by the hazard floor, which is heavier than
+the work deserves — and lowering the level to avoid phases would have used the classification as a
+proxy for the execution plan, which D-0034 separated on purpose.
+**Decision** — the hazard criteria measure **blast radius into a running system**, not importance,
+so greenfield work reads zero on all three: nothing depends on it and nothing can break. And **any
+undetermined hazard criterion blocks** — the classifier refuses, reports `hazard_undetermined`, and
+asks. The three questions it asks are the hazard questions, which replaces the generic three the
+workflow already prompted for.
+**Rejected** — (a) excluding an undetermined hazard as the size group does: symmetric, and it
+classifies as though no hazard existed, which is the failure the floor was added to prevent; (b)
+blocking only when two or more hazard criteria are unknown: one unknown contract change is enough
+to route a breaking change to `/build:quick`; (c) mapping `new_architecture: yes` to L2 to get
+scaffolding down: it would lower the level for genuine architectural additions to running systems
+too, trading a correct answer in one case for a wrong one in a more dangerous case; (d) blocking on
+undetermined *size* criteria as well — those need estimates, and blocking on an expensive question
+is friction where blocking on a cheap one is diligence.
+**Consequences** — the cheap closed questions are asked before the expensive estimate, the hazard
+floor stops being silently satisfiable by ignorance, and scaffolding lands at L2 through a rule
+that generalises rather than an exception that does not. Against it: `/task:classify` now refuses
+more often, and it refuses at the first command of the cycle, which is the worst place in the loop
+to add friction; and "greenfield" is a judgement a model makes, so a task wrongly called greenfield
+loses the hazard floor entirely — the mitigation is that the moment anything depends on the work
+the reading is no longer available, not that the judgement is verified.
 
 ---
 
