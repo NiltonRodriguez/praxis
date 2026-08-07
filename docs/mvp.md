@@ -31,7 +31,7 @@ adapters, even though Gemini CLI is gone and that means nothing runs on a harnes
 | **6 · PDCL** | Threshold aggregation + JIT feed-forward | Learning at every cycle, including L0/L1 which have none today | Sprint metrics, Process Analyst integration |
 | **7 · Brownfield** | — nothing | — | All of it. Waits for Code Memory |
 
-**MVP = 79% of v2.** The remaining 21% is listed and ordered in
+**MVP = 77% of v2.** The remaining 23% is listed and ordered in
 [§ Full priority ladder](#full-priority-ladder), and gated on the benchmark.
 
 ---
@@ -92,7 +92,7 @@ anything.
 2. `core/` — move `_praxis/` content unchanged
 3. `engine/` skeleton — port the four Python hook scripts *(Phase 0)*
 4. Retire the three `.sh`/`.ps1` pairs into single Python implementations
-5. `adapters/antigravity/` — `plugin.json`, `hooks.json`, `rules/`
+5. `adapters/antigravity/profile.yaml` — the generator emits `.agents/` from it
 6. Port the command surface to Markdown skills — **19 skills, not 41** (see below)
 7. `AGENTS.md` as canonical entry point; map `settings.json` governance to Antigravity settings
 8. Delete `.gemini/`
@@ -390,56 +390,69 @@ Two things get worse, and they are worth naming:
 
 ## Full priority ladder
 
-Every step of v2, ordered for execution regardless of which track it belongs to. Cumulative
-percentage is of the complete v2 scope.
+Every step of v2, ordered for execution regardless of which track it belongs to.
 
-| # | Track | Step | Cum. | In MVP |
-|---|---|---|------|--------|
-| 0 | Decisions | **Record every decision — the 15 step-0 documents. No code before this** | — | ✅ |
-| 1 | Migration | Fix `/task:classify` promotion rule — median, two-criteria minimum, exclude generated files, add reversibility cap | 2% | ✅ |
-| 2 | Migration | `core/` — move `_praxis/` content unchanged, so everything below reads from its final home | 4% | ✅ |
-| 3 | Engine | `engine/` skeleton, `uv` + Ruff toolchain, **first test** — the framework's own coverage gate stops being red | 7% | ✅ |
-| 4 | Engine | `state.py` — single writer for `status.yaml` | 10% | ✅ |
-| 5 | Engine | `verdict.py` — gates 7/8a/9 computed, attempt counting | 14% | ✅ |
-| 6 | Engine | **`doctor.py`** — the 10 checks, absorbing `tools/check-docs.py`. *Everything below is verifiable as it is written* | 18% | ✅ |
-| 7 | Migration | Retire the 3 `.sh`/`.ps1` pairs into single Python implementations | 20% | ✅ |
-| 8 | Engine | `transitions.yaml` + `route`, with `execution` and `tier` columns | 23% | ✅ |
-| 9 | Migration | Consolidate the surface: 41 → 19 skills, 16 → 12 agents; split the reviewer | 26% | ✅ |
-| 10 | Migration | `adapters/antigravity/` — `plugin.json`, `hooks.json`, `rules/`, skills | 30% | ✅ |
-| 11 | Migration | `adapters/claude-code/` — commands, subagents, hooks, `permissions.deny` | 34% | ✅ |
-| 12 | Migration | `AGENTS.md` canonical; governance mapped in both adapters | 35% | ✅ |
-| 13 | Migration | **Delete `.gemini/`** | 36% | ✅ |
-| 14 | Interaction | **Guided mode** — the loop executes `route`; expert mode is auto-advance off | 39% | ✅ |
-| 15 | Interaction | Mid-flight interjection triaged into the spec; `SPEC_CHANGED_BY_INTERJECTION` | 41% | ✅ |
-| 16 | Guardrails | `toolchain-profile.yaml` + setup wizard + the per-language matrix | 44% | ✅ |
-| 17 | Guardrails | `engine compile-acceptance` — canvas §R → `.feature`, zero model | 47% | ✅ |
-| 18 | Guardrails | Gate 7 extended: **computed maintainability** — Ruff, mypy, radon, complexipy, pylint duplication | 50% | ✅ |
-| 19 | Guardrails | Gate 8a extended: mutation score (cosmic-ray) + baseline + property-based presence | 53% | ✅ |
-| 20 | Guardrails | Gate 8b — chartered exploratory session, blocked until 8a is green | 55% | ✅ |
-| 21 | Guardrails | Anti-tampering: write scoping in both adapters + `ACCEPTANCE_DRIFT` | 58% | ✅ |
-| 22 | Review | 5R rubric in the three reviewers: §1–§5, verified evidence, refutation pass, always-on dependencies and architecture, intensity, judge ≠ author | 61% | ✅ |
-| 23 | Observability | `engine telemetry` — OTLP JSONL, phase spans **and** `gen_ai.*` spans | 65% | ✅ |
-| 24 | Observability | `engine dashboard` — self-contained HTML | 67% | ✅ |
-| 25 | Adaptive | `engine plan` — deterministic tier seed | 69% | ✅ |
-| 26 | Adaptive | `execution-plan.md` + Gate 0, always recorded and conditionally blocking; `decided_by` attribution | 72% | ✅ |
-| 27 | Adaptive | `route` honours the approved plan | 73% | ✅ |
-| 28 | PDCL | Cycle boundaries in state; the ledger as a projection over telemetry | 76% | ✅ |
-| 29 | PDCL | Threshold aggregation + `lessons.md` + JIT feed-forward + closing rule | **79%** | ✅ |
+**`W` is the effort weight, 1–4. `Cum.` is derived from it** — the running sum over the total,
+rounded. The weight is published because it is the estimate and the percentage is only a
+projection of it: with the source hidden, the temptation on a scope change is to adjust a weight
+until the percentage renders nicely, which quietly turns an effort model into a presentation
+model. Two adjacent rows can therefore show the same rounded percentage; the `W` column is what
+distinguishes them, and that is a rounding artifact rather than a defect.
+
+**Weights change when the scope does, and the percentages are recomputed rather than frozen.**
+Step 13 grew from 1 to 3 when it absorbed an extraction pass over 7 792 lines of legacy
+reference; step 44 is new. The total is 105 weight units against the original 100, so every
+cumulative below shifted — **the MVP reads 77% where it used to read 79%, and no work was
+removed from it.** The MVP is the same steps 1–29; what grew is the whole it is a share of.
+
+| # | Track | Step | W | Cum. | In MVP |
+|---|---|---|---|------|--------|
+| 0 | Decisions | **Record every decision — the 15 step-0 documents. No code before this** | — | — | ✅ |
+| 1 | Migration | Fix `/task:classify` promotion rule — median, two-criteria minimum, exclude generated files, add reversibility cap | 2 | 2% | ✅ |
+| 2 | Migration | `core/` — move `_praxis/` content unchanged, so everything below reads from its final home | 2 | 4% | ✅ |
+| 3 | Engine | `engine/` skeleton, `uv` + Ruff toolchain, **first test** — the framework's own coverage gate stops being red | 3 | 7% | ✅ |
+| 4 | Engine | `state.py` — single writer for `status.yaml` | 3 | 10% | ✅ |
+| 5 | Engine | `verdict.py` — gates 7/8a/9 computed, attempt counting | 4 | 13% | ✅ |
+| 6 | Engine | **`doctor.py`** — the 11 checks, absorbing `tools/check-docs.py`. *Everything below is verifiable as it is written* | 4 | 17% | ✅ |
+| 7 | Migration | Retire the 3 `.sh`/`.ps1` pairs into single Python implementations | 2 | 19% | ✅ |
+| 8 | Engine | `transitions.yaml` + `route`, with `execution` and `tier` columns | 3 | 22% | ✅ |
+| 9 | Migration | Consolidate the surface: 41 → 19 skills, 16 → 12 agents; split the reviewer | 3 | 25% | ✅ |
+| 10 | Migration | The profile-driven generator + `adapters/antigravity/profile.yaml` → generates `.agents/` ([D-0055](decisions.md)) | 4 | 29% | ✅ |
+| 11 | Migration | `adapters/claude-code/profile.yaml` → generates `.claude/`; `generic/profile.yaml` as the degenerate case | 4 | 32% | ✅ |
+| 12 | Migration | `AGENTS.md` canonical; governance mapped in every profile; retire `.agents/workflows/` | 1 | 33% | ✅ |
+| 13 | Migration | **Retire every legacy surface** — extract what is still true from `docs/reference/`, then delete it together with `.gemini/` and `.agents/workflows/` ([D-0057](decisions.md)) | 3 | 36% | ✅ |
+| 14 | Interaction | **Guided mode** — the loop executes `route`; expert mode is auto-advance off | 3 | 39% | ✅ |
+| 15 | Interaction | Mid-flight interjection triaged into the spec; `SPEC_CHANGED_BY_INTERJECTION` | 2 | 41% | ✅ |
+| 16 | Guardrails | `toolchain-profile.yaml` + setup wizard + the per-language matrix | 3 | 44% | ✅ |
+| 17 | Guardrails | `engine compile-acceptance` — canvas §R → `.feature`, zero model | 3 | 47% | ✅ |
+| 18 | Guardrails | Gate 7 extended: **computed maintainability** — Ruff, mypy, radon, complexipy, pylint duplication | 3 | 50% | ✅ |
+| 19 | Guardrails | Gate 8a extended: mutation score (cosmic-ray) + baseline + property-based presence | 3 | 52% | ✅ |
+| 20 | Guardrails | Gate 8b — chartered exploratory session, blocked until 8a is green | 2 | 54% | ✅ |
+| 21 | Guardrails | Anti-tampering: write scoping in both adapters + `ACCEPTANCE_DRIFT` | 3 | 57% | ✅ |
+| 22 | Review | 5R rubric in the three reviewers: §1–§5, verified evidence, refutation pass, always-on dependencies and architecture, intensity, judge ≠ author | 3 | 60% | ✅ |
+| 23 | Observability | `engine telemetry` — OTLP JSONL, phase spans **and** `gen_ai.*` spans | 4 | 64% | ✅ |
+| 24 | Observability | `engine dashboard` — self-contained HTML | 2 | 66% | ✅ |
+| 25 | Adaptive | `engine plan` — deterministic tier seed | 2 | 68% | ✅ |
+| 26 | Adaptive | `execution-plan.md` + Gate 0, always recorded and conditionally blocking; `decided_by` attribution | 3 | 70% | ✅ |
+| 27 | Adaptive | `route` honours the approved plan | 1 | 71% | ✅ |
+| 28 | PDCL | Cycle boundaries in state; the ledger as a projection over telemetry | 3 | 74% | ✅ |
+| 29 | PDCL | Threshold aggregation + `lessons.md` + JIT feed-forward + closing rule | 3 | **77%** | ✅ |
 | — | — | **🎯 Benchmark: login with KYC, PRAXIS against a lightweight baseline** | — | — |
-| 30 | Migration | Port the remaining consolidated skills, in both adapters | 83% | |
-| 31 | Security | **MITRE ATLAS** threat-modelling input wired into Phase 4 | 85% | |
-| 32 | Guardrails | Recursive verification — the checkers check themselves | 87% | |
-| 33 | Engine | `check-batch` — `BATCH_LIMIT_EXCEEDED` finally computed | 88% | |
-| 34 | Engine | `validate-canvas` — canvas schema validation | 89% | |
-| 35 | Adaptive | Opt-in governance extensions, blocking once selected | 91% | |
-| 36 | Adaptive | Structured multiple-choice questions in files | 92% | |
-| 37 | Observability | Tier-2 recipes: Phoenix / Langfuse compose files | 93% | |
-| 38 | PDCL | Process Analyst queries the telemetry; sprint metrics | 94% | |
-| 39 | Engine | `trace` — requirement → story → canvas → test matrix | 95% | |
-| 40 | Brownfield | `specs/` structure; canvas sections gain baseline references | 97% | |
-| 41 | Brownfield | `specs-fold` at cycle close | 98% | |
-| 42 | Brownfield | Bootstrap `specs/` from an existing codebase — **needs Code Memory** | 99% | |
-| 43 | Brownfield | `/change:propose`; Gate 6 requires a capability reference | 100% | |
+| 30 | Migration | Port the remaining consolidated skills, in both adapters | 4 | 81% |
+| 31 | Security | **MITRE ATLAS** threat-modelling input wired into Phase 4 | 2 | 83% |
+| 32 | Guardrails | Recursive verification — the checkers check themselves | 2 | 85% |
+| 33 | Engine | `check-batch` — `BATCH_LIMIT_EXCEEDED` finally computed | 1 | 86% |
+| 34 | Engine | `validate-canvas` — canvas schema validation | 1 | 87% |
+| 35 | Adaptive | Opt-in governance extensions, blocking once selected | 2 | 89% |
+| 36 | Adaptive | Structured multiple-choice questions in files | 1 | 90% |
+| 37 | Observability | Tier-2 recipes: Phoenix / Langfuse compose files | 1 | 90% |
+| 38 | PDCL | Process Analyst queries the telemetry; sprint metrics | 1 | 91% |
+| 39 | Engine | `trace` — requirement → story → canvas → test matrix | 1 | 92% |
+| 40 | Brownfield | `specs/` structure; canvas sections gain baseline references | 2 | 94% |
+| 41 | Brownfield | `specs-fold` at cycle close | 1 | 95% |
+| 42 | Brownfield | Bootstrap `specs/` from an existing codebase — **needs Code Memory** | 1 | 96% |
+| 43 | Brownfield | `/change:propose`; Gate 6 requires a capability reference | 1 | 97% |
+| 44 | Docs | Compose `docs/reference/` v2 — `core.md` neutral plus one per harness, mirroring the profile model ([D-0055](decisions.md)); the rebuilt `praxis-docs.html` renders from it | 3 | 100% | |
 
 ### Why the engine comes before the adapters
 
@@ -461,7 +474,7 @@ subsequent step is verifiable as it is written rather than in retrospect.
 package and no user-visible capability. That is a real stretch without gratification, accepted
 deliberately — the alternative is building the migration on top of checks that do not exist yet.
 
-**MVP = 79%.** That is not scope creep against the original 60%: three of the four increments
+**MVP = 77%.** That is not scope creep against the original 60%: three of the four increments
 *replace* work rather than adding it — telemetry replaces the bespoke YAML ledger with the same
 data in a standard format, the guardrails populate the opt-in extension mechanism that was already
 designed, and the 5R rubric replaces the reviewer's ad-hoc dimension list. The genuinely new work
@@ -596,7 +609,7 @@ flowchart TB
     style DEAD stroke-dasharray: 6 4
 ```
 
-### MVP — 79% of v2
+### MVP — 77% of v2
 
 Three clean layers. The engine is where correctness lives; the adapter is translation only.
 
