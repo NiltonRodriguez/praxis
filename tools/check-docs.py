@@ -77,6 +77,19 @@ MOJIBAKE = (
 
 LINK = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
 
+#: A line-range fragment, rejected outright (D-0058). It names a
+#: position that every edit above it moves, and nothing announces the
+#: drift: both that existed here were wrong, and one of them was wrong
+#: only because its target had been rewritten since.
+LINE_ANCHOR = re.compile(r"^L\d+(?:-L?\d+)?$", re.IGNORECASE)
+#: GitHub's heading slugger, in three substitutions: inline links
+#: collapse to their text, emphasis and code ticks vanish, and anything
+#: that is not a word character, hyphen or space is dropped before
+#: spaces become hyphens.
+SLUG_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+SLUG_MARKUP = re.compile(r"[*_`~]")
+SLUG_DROP = re.compile(r"[^\w\- ]", re.UNICODE)
+
 README_MAX_LINES = 200
 PY_MAX_LINES = 500
 PY_MAX_COLS = 79
@@ -208,6 +221,93 @@ def check_links() -> None:
             "links: targets pending a future deliverable",
             f"{len(pending)} link(s) to {sorted(PENDING_TARGETS)}",
         )
+
+
+def heading_slugs(path: pathlib.Path) -> set[str]:
+    """Return the anchor slugs of a Markdown file's ATX headings.
+
+    Mirrors GitHub: collapse inline links to their text, strip
+    emphasis, lowercase, drop punctuation, spaces to hyphens.
+
+    Two ways this set comes out wider than GitHub's, both chosen
+    deliberately. Duplicate headings, which GitHub suffixes ``-1``,
+    collapse onto the base slug; and a ``#`` comment inside a fence is
+    read as a heading. Both make the check accept an anchor GitHub
+    might not, never reject one it would resolve. That direction is the
+    point: a detector that fires on valid input is a detector someone
+    switches off.
+
+    Args:
+        path: Markdown file to read.
+
+    Returns:
+        Every anchor the file is taken to expose.
+    """
+    slugs: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#"):
+            continue
+        text = SLUG_LINK.sub(r"\1", line.lstrip("#").strip())
+        text = SLUG_MARKUP.sub("", text).lower()
+        slugs.add(SLUG_DROP.sub("", text).replace(" ", "-"))
+    return slugs
+
+
+def _anchor_defect(
+    path: pathlib.Path, rel: str, relative: str, fragment: str
+) -> list[str]:
+    """Judge one link fragment.
+
+    Args:
+        path: The file holding the link.
+        rel: Its repository-relative path, for the message.
+        relative: The link target with the fragment removed; empty
+            for an in-page anchor.
+        fragment: The fragment, without its ``#``.
+
+    Returns:
+        At most one message. A missing target file yields nothing:
+        ``check_links`` owns that case and reporting it twice trains
+        readers to skim the output.
+    """
+    if LINE_ANCHOR.match(fragment):
+        return [f"{rel} -> #{fragment} is a line anchor (D-0058)"]
+    target = (path.parent / relative) if relative else path
+    if not target.is_file():
+        return []
+    if fragment.lower() not in heading_slugs(target):
+        return [f"{rel} -> {relative}#{fragment} matches no heading"]
+    return []
+
+
+def check_heading_anchors() -> None:
+    """Gate every link fragment against the target's headings.
+
+    ``check_links`` splits the fragment off and never looks at it, so
+    a citation may resolve to a file and point at nothing inside it.
+    That is not an oversight in that check: it is a surface a
+    ``split("#")[0]`` silently excused, and both fragments in the
+    repository were wrong when this was written. See D-0058.
+    """
+    bad: list[str] = []
+    bases = [
+        *markdown_files(DOCS),
+        *markdown_files(PRAXIS),
+        *markdown_files(BENCHMARK),
+    ]
+    for path in bases:
+        rel = path.relative_to(ROOT).as_posix()
+        for match in LINK.finditer(path.read_text(encoding="utf-8")):
+            target = match.group(1)
+            if target.startswith(("http", "mailto:")) or "#" not in target:
+                continue
+            relative, _, fragment = target.partition("#")
+            bad += _anchor_defect(path, rel, relative, fragment)
+    gate(
+        "links: fragments resolve to a heading, never a line",
+        not bad,
+        "; ".join(bad[:6]),
+    )
 
 
 def check_readme_size() -> None:
@@ -371,6 +471,7 @@ def main() -> int:
     for name, ok, detail in results:
         gate(name, ok, detail)
     check_links()
+    check_heading_anchors()
     check_readme_size()
     check_markdown_style()
     check_python_budget()

@@ -71,6 +71,11 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         ("mvp.md", REGISTER),
     ),
     (
+        "two-criteria minimum",
+        "dropped, not built: the median of three already is it (D-0052)",
+        ("deterministic-engine.md", "classify.md", REGISTER),
+    ),
+    (
         "ledger.yaml",
         "the ledger is a projection over telemetry, not a file (D-0017)",
         ("pdcl-loop.md", "observability.md", REGISTER),

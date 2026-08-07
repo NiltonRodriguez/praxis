@@ -105,19 +105,32 @@ anything.
 10 skills. Item 9 folds into the hook consolidation; item 10 is dropped: `.gemini/`
 is deleted, not frozen ([D-0022](decisions.md)).**
 
-**Item 1 — fix classify first.** [`classify.md:26`](../_praxis/workflows/task/classify.md#L26)
-reads *"If ANY criterion matches a higher level, the task is classified at that higher level."*
-That is a `max()` over six criteria where no criterion can ever lower the level. Combined with
-*files affected > 40 → L4*, scaffolding a new project classifies as Enterprise and routes to
-`/plan:prfaq`. The framework asks you to write an Amazon press release to create folders.
+**Item 1 — fix classify first.** [`classify.md`](../_praxis/workflows/task/classify.md#criteria)
+used to read *"If ANY criterion matches a higher level, the task is classified at that higher
+level."* That was a `max()` over six criteria where no criterion could ever lower the level.
+Combined with *files affected > 40 → L4*, scaffolding a new project classified as Enterprise and
+routed to `/plan:prfaq`. The framework asked you to write an Amazon press release to create
+folders.
 
-The fix, in one file:
-- Replace `max()` with the **median** of the matched levels, and require **two or more** criteria
-  at a level before promoting to it.
-- Exclude generated, vendored and scaffolded files from the file count. A file nobody reasoned
-  about is not evidence of complexity.
-- Add a downward criterion — *reversibility*: work that can be discarded and redone in under an
-  hour caps at L1 regardless of file count.
+**What shipped at step 1** — the algorithm, its alternatives and the arithmetic are in
+[`deterministic-engine.md`](design/deterministic-engine.md#classification-is-arithmetic-that-was-written-as-prose)
+([D-0052](decisions.md), [D-0056](decisions.md)); this is the summary, not a second copy:
+
+- The six criteria **split into two groups**, because they were never homogeneous. Size — files,
+  dependencies, stories — takes the **median**; hazard — contract, schema, architecture — takes
+  the **maximum**; the level is the greater of the two. A median over all six deflates risk,
+  which is the expensive direction to be wrong in.
+- Hazard measures **blast radius, not importance**, so a greenfield reads 0 on all three. An
+  unanswered hazard question blocks instead of defaulting to 0.
+- Generated, vendored and scaffolded files are excluded from the count, against the
+  `generated_paths` list in `config.yaml`. A file nobody reasoned about is not evidence of
+  complexity.
+- *Reversibility* caps **size only**: work that can be discarded and redone in under an hour caps
+  the size half at L1. It cannot talk a hazard down on its own.
+
+The separate *"two or more criteria before promoting"* rule was **dropped rather than built** —
+the median of three already is it. Twelve acceptance vectors pin the behaviour in
+[`classify-vectors.yaml`](../_praxis/workflows/task/classify-vectors.yaml).
 
 Port it fixed. Porting the defect and fixing it afterwards means fixing it twice.
 
@@ -259,7 +272,8 @@ The 41 commands total ~1,450 lines, averaging 35 each. Most are thin wrappers di
 which workflow they point at. Three concrete duplications:
 
 - `/review:observability` is a 50-line command, and **"Observability Posture" is already the 8th
-  dimension of the Code Reviewer** ([`code-reviewer.md:120`](../_praxis/agents/code-reviewer.md#L120)).
+  dimension of the Code Reviewer**
+  ([`code-reviewer.md`](../_praxis/agents/code-reviewer.md#observability-posture)).
   The same check has two entry points and one of them is invisible from the other.
 - `/build:quick` (69 lines), `/build:spec` (49) and `/build:story` (62) are 180 lines describing
   the same act — generate code from a spec — differentiated only by tier.
@@ -408,8 +422,8 @@ removed from it.** The MVP is the same steps 1–29; what grew is the whole it i
 | # | Track | Step | W | Cum. | In MVP |
 |---|---|---|---|------|--------|
 | 0 | Decisions | **Record every decision — the 15 step-0 documents. No code before this** | — | — | ✅ |
-| 1 | Migration | Fix `/task:classify` promotion rule — median, two-criteria minimum, exclude generated files, add reversibility cap | 2 | 2% | ✅ |
-| 2 | Migration | `core/` — move `_praxis/` content unchanged, so everything below reads from its final home | 2 | 4% | ✅ |
+| 1 | Migration | Fix `/task:classify` promotion rule — median of size, maximum of hazard, exclude generated files, reversibility caps size ([D-0052](decisions.md)) | 2 | 2% | ✅ |
+| 2 | Migration | `core/` — move `_praxis/` content unchanged, so everything below reads from its final home. **Rewrite `_praxis/` with the trailing slash: `_praxis-output/` is a different directory and does not move** | 2 | 4% | ✅ |
 | 3 | Engine | `engine/` skeleton, `uv` + Ruff toolchain, **first test** — the framework's own coverage gate stops being red | 3 | 7% | ✅ |
 | 4 | Engine | `state.py` — single writer for `status.yaml` | 3 | 10% | ✅ |
 | 5 | Engine | `verdict.py` — gates 7/8a/9 computed, attempt counting | 4 | 13% | ✅ |

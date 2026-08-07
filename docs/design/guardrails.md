@@ -606,6 +606,30 @@ the build red on a technicality and trains everyone to ignore the output.
 generalises to every future waiver. Against it: each exclusion now costs a check, so the cheap
 option is no longer cheap — which is the intent, and will feel like friction the first few times.
 
+### D-0058 · A reference into a live file is by heading, never by line — accepted · 2026-08-07
+
+**Context** — `mvp.md` cited the promotion rule as `classify.md#L26`. Step 1 rewrote that file
+from 87 lines to 220, and line 26 became a row of the size table. The link checker passed
+throughout, because it splits the fragment off and never looks at it. Both fragments in the
+repository were line anchors, both pointed at the wrong place, and the second was wrong only in
+the sense that nothing had edited its target yet — a correct line anchor and a stale one are
+indistinguishable until someone touches the file.
+**Decision** — a relative link into a repository file carries a heading fragment or none.
+`check-docs.py` rejects `#Lnn` outright and resolves every other fragment against the target's
+headings. One exception, named rather than assumed: `decided_by.evidence` records a line range on
+purpose. That field is a snapshot of what a decision was based on, not a route to something
+current, and it is meant to age with the commit it names — evidence freezes a moment, navigation
+has to survive one.
+**Rejected** — (a) leaving fragments unchecked and relying on review, which is what let both
+defects through; (b) banning fragments outright, which gives up pointing at a section of a
+600-line document; (c) deferring the check to `doctor` at step 6, which leaves five steps of new
+documents free to add more of them.
+**Consequences** — a citation now fails the build when its target's heading is renamed, which is
+the moment the citation actually became wrong. The generalisation is worth more than the rule:
+where a validator discards part of its input — a `split("#")[0]`, a `strip`, an `[0]` — that part
+is unvalidated by design and in silence. Against it: heading anchors are longer than line
+numbers, and the slug rule has to track GitHub's, so an unusual heading can disagree.
+
 ---
 
 ## Related

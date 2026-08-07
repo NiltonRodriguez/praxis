@@ -184,6 +184,7 @@ beside the design they govern.
 | [D-0055](design/harness-adapters.md) | A harness is a declarative profile; the generator is harness-agnostic | `design/harness-adapters.md` |
 | [D-0056](design/deterministic-engine.md) | The hazard group measures blast radius, and an unanswered hazard blocks | `design/deterministic-engine.md` |
 | [D-0057](design/harness-adapters.md) | Legacy is extracted and removed, never deprecated in place | `design/harness-adapters.md` |
+| [D-0058](design/guardrails.md) | A reference into a live file is by heading, never by line | `design/guardrails.md` |
 
 ---
 
@@ -195,7 +196,7 @@ running through it, for a reader who wants the argument rather than the sequence
 | Thread | Decisions | The claim |
 |---|---|---|
 | **Claim no more than the evidence** | D-0001 · D-0002 · D-0003 · D-0005 · D-0020 · D-0039 · D-0047 · D-0048 · D-0055 | Describe the mechanism, never adjective the quality. Null over estimated, inferred labelled as inferred, a gate called active only after someone ran it, and a capability a harness lacks reported rather than quietly dropped |
-| **One source of truth per fact** | D-0004 · D-0017 · D-0029 · D-0030 · D-0050 · D-0054 | Anything written twice will disagree, and an exception written once outlives what justified it. Ledgers become projections; tables become data; waivers carry an expiry check; adapters are generated and diffed |
+| **One source of truth per fact** | D-0004 · D-0017 · D-0029 · D-0030 · D-0050 · D-0054 · D-0058 | Anything written twice will disagree, and an exception written once outlives what justified it. Ledgers become projections; tables become data; waivers carry an expiry check; adapters are generated and diffed; and a citation into the source must break when the source moves |
 | **Nobody grades their own work** | D-0006 · D-0010 · D-0014 · D-0025 · D-0027 | Separate who writes a test from who judges it, which model judges, and whose context it inherits |
 | **Gates are the floor** | D-0008 · D-0009 · D-0011 · D-0012 · D-0026 · D-0046 · D-0049 | What a tool can compute, a tool computes — and a strong gate downstream licenses a cheaper model upstream |
 | **Rigour that fits the work** | D-0007 · D-0015 · D-0031 · D-0034 · D-0035 · D-0036 | Uniform rigour is how rigour gets ignored. Scale it, but never below the floor |
