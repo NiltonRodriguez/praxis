@@ -33,8 +33,14 @@
 # What Ruff does NOT cover, and therefore stays separate:
 #   - cognitive complexity  -> complexipy   (Ruff has McCabe only)
 #   - type checking         -> mypy --strict
-#   - duplication           -> jscpd
-#   - mutation testing      -> mutmut
+#   - duplication           -> pylint --enable=duplicate-code
+#   - mutation testing      -> cosmic-ray
+#   - full SAST             -> bandit       (Ruff's `S` is a subset)
+#   - dependency advisories -> pip-audit
+#
+# The last four are cross-platform choices, not preferences: jscpd needs
+# Node and mutmut needs Linux or WSL, and a gate that only runs on some
+# machines is not a floor. See D-0046.
 #
 # radon is kept alongside Ruff's C901 as a second, independent opinion
 # on cyclomatic complexity. Two implementations disagreeing about a
@@ -47,7 +53,10 @@
 name = "praxis-framework"
 version = "1.2.0"
 description = "Spec-driven development framework for coding agents"
-requires-python = ">=3.9"
+# 3.10, not 3.9: Python 3.9 reached end of life in October 2025, and
+# mypy no longer accepts it as a target. A framework that publishes a
+# security floor cannot itself require an unsupported runtime.
+requires-python = ">=3.10"
 dependencies = []
 
 [dependency-groups]
@@ -91,8 +100,21 @@ exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.ruff]
 line-length = 79
-target-version = "py39"
-extend-exclude = [".venv", "venv", "node_modules", "_praxis-output"]
+target-version = "py310"
+extend-exclude = [
+    ".venv",
+    "venv",
+    "node_modules",
+    "_praxis-output",
+    # Dead: Gemini CLI retired 2026-06-18, and ladder step 13 deletes
+    # this directory outright. Formatting code on its way out is waste.
+    # The exclusion is correct exactly until `.gemini/` is gone, so
+    # tools/consistency.py fails the build the moment it outlives its
+    # cause — the recorded lesson from check-docs.py, which once carried
+    # an exclusion for five decisions that had since been written and
+    # passed green because of it.
+    ".gemini",
+]
 
 [tool.ruff.lint]
 select = [
@@ -134,10 +156,16 @@ max-complexity = 10
 
 [tool.ruff.format]
 docstring-code-format = true
+# Ruff 0.16 formats Python fenced in Markdown. Not wanted here: the
+# code in _praxis/guidelines/ is illustrative, deliberately compressed
+# to keep an example on one screen, and expanding it to production
+# layout would make the guideline worse at the only job it has. The
+# rule is strict formatting for code that runs; these blocks do not.
+exclude = ["*.md"]
 
 [tool.mypy]
 strict = true
-python_version = "3.9"
+python_version = "3.10"
 
 # Gates no linter enforces, checked by tools/check-docs.py and later by
 # `engine doctor`:

@@ -174,6 +174,9 @@ beside the design they govern.
 | [D-0045](mvp.md) | The benchmark task is a login with KYC verification | `mvp.md` |
 | [D-0046](design/guardrails.md) | Ruff is the single Python lint/format source, with named exceptions | `design/guardrails.md` |
 | [D-0047](design/guardrails.md) | The framework runs its own guardrails, at critical-path thresholds | `design/guardrails.md` |
+| [D-0048](design/guardrails.md) | The toolchain is installed and run, not declared | `design/guardrails.md` |
+| [D-0049](design/guardrails.md) | Illustrative code inside guidelines is exempt from the formatter | `design/guardrails.md` |
+| [D-0050](design/guardrails.md) | Every temporary exclusion carries a check that outlives it | `design/guardrails.md` |
 
 ---
 
@@ -184,10 +187,10 @@ running through it, for a reader who wants the argument rather than the sequence
 
 | Thread | Decisions | The claim |
 |---|---|---|
-| **Claim no more than the evidence** | D-0001 · D-0002 · D-0003 · D-0005 · D-0020 · D-0039 · D-0047 | Describe the mechanism, never adjective the quality. Null over estimated, inferred labelled as inferred, and the framework held to the floor it publishes |
-| **One source of truth per fact** | D-0004 · D-0017 · D-0029 · D-0030 | Anything written twice will disagree. Ledgers become projections; tables become data |
+| **Claim no more than the evidence** | D-0001 · D-0002 · D-0003 · D-0005 · D-0020 · D-0039 · D-0047 · D-0048 | Describe the mechanism, never adjective the quality. Null over estimated, inferred labelled as inferred, and a gate called active only after someone ran it |
+| **One source of truth per fact** | D-0004 · D-0017 · D-0029 · D-0030 · D-0050 | Anything written twice will disagree, and an exception written once outlives what justified it. Ledgers become projections; tables become data; waivers carry an expiry check |
 | **Nobody grades their own work** | D-0006 · D-0010 · D-0014 · D-0025 · D-0027 | Separate who writes a test from who judges it, which model judges, and whose context it inherits |
-| **Gates are the floor** | D-0008 · D-0009 · D-0011 · D-0012 · D-0026 · D-0046 | What a tool can compute, a tool computes — and a strong gate downstream licenses a cheaper model upstream |
+| **Gates are the floor** | D-0008 · D-0009 · D-0011 · D-0012 · D-0026 · D-0046 · D-0049 | What a tool can compute, a tool computes — and a strong gate downstream licenses a cheaper model upstream |
 | **Rigour that fits the work** | D-0007 · D-0015 · D-0031 · D-0034 · D-0035 · D-0036 | Uniform rigour is how rigour gets ignored. Scale it, but never below the floor |
 | **The framework must be usable** | D-0040 · D-0041 · D-0042 · D-0043 | Friction is a cost like any other, and a benchmark says so |
 | **Prove it or cut it** | D-0044 · D-0045 | Every claim above is a hypothesis until one measured comparison says otherwise |

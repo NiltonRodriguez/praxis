@@ -193,10 +193,26 @@ not scale and does not repeat. Checks:
 9. Surface budget: at most 20 skills and 13 agents, reporting the distance to the 19/12 target
 10. Encoding: UTF-8, no BOM, no mojibake across every Markdown file
 
-Check 7 keeps the README honest as the framework changes. Checks 8–10 exist today as
-[`../../tools/check-docs.py`](../../tools/check-docs.py), a standalone script written before the
-engine did; it folds in here and is deleted at that point. It also demonstrates the three gate
-states on itself — a link to a document not yet written is `report`, not `fail`.
+Check 7 keeps the README honest as the framework changes.
+
+**Checks 1, 2, 5 and 8–10 already run**, as three scripts under [`../../tools/`](../../tools/)
+written before the engine: `check-docs.py` is the runner and owns the structural checks,
+`register.py` owns the decision register, and `consistency.py` owns checks 1–2 — stated values
+against reality. They fold in here and are deleted at that point.
+
+They are split across three files for a reason worth keeping: `check-docs.py` reached the 500-line
+limit this framework publishes, and **raising a limit to fit the code that enforces limits is how
+a gate stops meaning anything.** The suite also demonstrates the three gate states on itself — a
+link to a document not yet written is `report`, not `fail`.
+
+Check 2 is the one that pays for itself fastest. It was deferred at first as "hard to do in prose"
+and in the meantime seven counts went stale in one document — a skills total, an MVP percentage, a
+count of these very checks, and four references to a `ledger` that a decision had already removed.
+An external audit found four of them by reading; the check finds all seven in under a second, and
+finds them again every time. Its design is narrow on purpose: it asserts that a stated number
+corresponds to *something* real rather than to one particular directory, because "30 workflows"
+and "11 workflows" are both true sentences about this repository. A check that fires on legitimate
+text is a check people switch off.
 
 ### `telemetry` — making the efficiency claim falsifiable
 

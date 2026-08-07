@@ -15,28 +15,34 @@ Checks mirror the three gate states the framework defines in
 * ``pass`` / ``fail`` — binding.
 * ``report`` — measured and shown, not judged.
 
-Two gates here exist because no linter enforces them: Python file
-length and cognitive complexity. Ruff owns everything else; see
-``pyproject.toml``.
+The runner. Two companions hold the checks this file has no room for:
+``register.py`` (the decision register) and ``consistency.py`` (stated
+values against reality). Both return results rather than printing, so
+this stays the only place that decides what a result means.
+
+One gate lives here because no linter enforces it: Python file length.
+Ruff owns everything else, and ``complexipy`` owns cognitive
+complexity; see ``pyproject.toml``.
 
 Example:
     $ python tools/check-docs.py
     $ echo $?   # 0 when nothing failed
 
-No third-party dependencies. Python 3.9+.
+No third-party dependencies. Python 3.10+.
 """
 
 from __future__ import annotations
 
-import collections
 import pathlib
 import re
 import sys
 
+import consistency
+import register
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 PRAXIS = ROOT / "_praxis"
-REGISTER = "decisions.md"
 
 #: Link targets not yet written. Reported, never hidden. Remove an
 #: entry the moment its file lands.
@@ -55,26 +61,15 @@ MOJIBAKE = (
     "Ã±",  # Ã± — ñ
     "Ã¢",  # Ã¢ — â
     "â",  # â€ — the dash and curly-quote family
-    "Â ",  # Â  — non-breaking space artifact
+    # "Â" followed by NBSP, written escaped on purpose: the
+    # NBSP is invisible, and this tuple is read by people asking
+    # what the detector fires on.
+    "\xc2\xa0",
     "ï»¿",  # ï»¿ — BOM decoded as text
     "�",  # replacement character
 )
 
-DECISION_HEADER = re.compile(
-    r"^### (D-\d{4}) · (.+?) — (accepted|proposed|superseded)"
-    r" · (\d{4}-\d{2}-\d{2})\s*$",
-    re.M,
-)
-DECISION_FIELDS = (
-    "**Context**",
-    "**Decision**",
-    "**Rejected**",
-    "**Consequences**",
-)
-#: A field shorter than this is "N/A" wearing a costume.
-MIN_FIELD_CHARS = 20
 LINK = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
-INDEX_ROW = re.compile(r"^\| \[?(D-\d{4})", re.M)
 
 README_MAX_LINES = 200
 PY_MAX_LINES = 500
@@ -129,9 +124,7 @@ def markdown_files(base: pathlib.Path) -> list[pathlib.Path]:
     Returns:
         Sorted paths, excluding anything inside ``.git``.
     """
-    return sorted(
-        p for p in base.rglob("*.md") if ".git" not in p.parts
-    )
+    return sorted(p for p in base.rglob("*.md") if ".git" not in p.parts)
 
 
 def python_files() -> list[pathlib.Path]:
@@ -171,140 +164,6 @@ def check_encoding() -> None:
         "encoding: UTF-8, no BOM, no mojibake",
         not bad,
         "; ".join(bad[:5]),
-    )
-
-
-def decision_body(path: pathlib.Path, text: str) -> str | None:
-    """Return the part of a document that may hold decisions.
-
-    Args:
-        path: The document's path.
-        text: Its full contents.
-
-    Returns:
-        The searchable region, or None when the document has none.
-    """
-    if path.name == REGISTER:
-        # The register holds entries outside a `## Decisions` section.
-        # Scan it whole; index rows do not match the header pattern.
-        return text
-    if "\n## Decisions" in text:
-        return text.split("\n## Decisions", 1)[1]
-    return None
-
-
-def empty_fields(chunk: str) -> list[str]:
-    """Return the mandatory fields absent from one decision entry.
-
-    Args:
-        chunk: The entry's body, header excluded.
-
-    Returns:
-        Field labels that are missing or a token gesture.
-    """
-    missing = []
-    for field in DECISION_FIELDS:
-        parts = chunk.split(field, 1)
-        value = (
-            parts[1].split("\n**")[0].strip(" —\n")
-            if len(parts) > 1
-            else ""
-        )
-        if len(value) < MIN_FIELD_CHARS:
-            missing.append(field)
-    return missing
-
-
-def parse_decisions(
-    found: dict, duplicates: list, malformed: list
-) -> None:
-    """Populate the register and the two problem lists.
-
-    Reports nothing itself, so that parsing stays separable from
-    judging.
-
-    Args:
-        found: Mapping of number to (file, title, state), mutated.
-        duplicates: Collects numbers defined more than once.
-        malformed: Collects entries missing a mandatory field.
-    """
-    for path in markdown_files(DOCS):
-        body = decision_body(path, path.read_text(encoding="utf-8"))
-        if body is None:
-            continue
-        entries = list(DECISION_HEADER.finditer(body))
-        rel = path.relative_to(ROOT).as_posix()
-        for i, match in enumerate(entries):
-            number, title, state = match.group(1, 2, 3)
-            if number in found:
-                where = found[number][0]
-                duplicates.append(f"{number}: {rel} and {where}")
-            last = i + 1 >= len(entries)
-            end = len(body) if last else entries[i + 1].start()
-            for field in empty_fields(body[match.end() : end]):
-                malformed.append(f"{number} {field} missing or empty")
-            found[number] = (rel, title, state)
-
-
-def collect_decisions() -> dict:
-    """Parse every decision and gate on the register's invariants.
-
-    Returns:
-        Mapping of decision number to (file, title, state).
-    """
-    found: dict = collections.OrderedDict()
-    duplicates: list[str] = []
-    malformed: list[str] = []
-    parse_decisions(found, duplicates, malformed)
-
-    gate(
-        "decisions: no duplicate D-NNNN across documents",
-        not duplicates,
-        "; ".join(duplicates),
-    )
-    gate(
-        f"decisions: four fields, each >{MIN_FIELD_CHARS} chars",
-        not malformed,
-        "; ".join(malformed[:6]),
-    )
-
-    numbers = sorted(int(n[2:]) for n in found)
-    if numbers:
-        low, high = min(numbers), max(numbers)
-        gaps = [n for n in range(low, high + 1) if n not in numbers]
-        detail = (
-            "missing " + ", ".join(f"D-{g:04d}" for g in gaps)
-            if gaps
-            else f"{len(numbers)} entries, D-{low:04d}..D-{high:04d}"
-        )
-        gate("decisions: no gaps in the D-NNNN range", not gaps, detail)
-    return found
-
-
-def check_index(found: dict) -> None:
-    """Gate that the register indexes exactly what is on disk.
-
-    Args:
-        found: Decisions parsed from the documents.
-    """
-    index = DOCS / REGISTER
-    if not index.exists():
-        report(
-            "decisions: index cross-check",
-            f"docs/{REGISTER} not written yet — "
-            f"{len(found)} entries would need indexing",
-        )
-        return
-    indexed = set(INDEX_ROW.findall(index.read_text(encoding="utf-8")))
-    missing = sorted(set(found) - indexed)
-    ghosts = sorted(indexed - set(found))
-    detail = (f"not indexed: {missing} " if missing else "") + (
-        f"ghosts: {ghosts}" if ghosts else ""
-    )
-    gate(
-        "decisions: index matches disk",
-        not missing and not ghosts,
-        detail,
     )
 
 
@@ -384,8 +243,8 @@ def check_python_budget() -> None:
     )
     report(
         "python: cognitive complexity",
-        "not measured here — run `complexipy "
-        "--max-complexity-allowed 15 tools engine`",
+        "binding, but owned by pyproject.toml, not here — "
+        "`uv run complexipy --max-complexity-allowed 15 tools`",
     )
 
 
@@ -429,6 +288,29 @@ def _wrappable(line: str, in_fence: bool) -> bool:
     return longest_token <= MD_MAX_COLS
 
 
+def _scan_style(
+    path: pathlib.Path, wide: list[str], trailing: list[str]
+) -> None:
+    """Collect width and whitespace defects from one file.
+
+    Args:
+        path: The Markdown file to read.
+        wide: Collects over-width prose locations, mutated.
+        trailing: Collects trailing-whitespace locations, mutated.
+    """
+    rel = path.relative_to(ROOT).as_posix()
+    in_fence = False
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if line != line.rstrip():
+            trailing.append(f"{rel}:{i}")
+        width = prose_width(line)
+        if width > MD_MAX_COLS and _wrappable(line, in_fence):
+            wide.append(f"{rel}:{i} ({width})")
+
+
 def check_markdown_style() -> None:
     """Gate Markdown width and trailing whitespace.
 
@@ -438,21 +320,9 @@ def check_markdown_style() -> None:
     """
     wide: list[str] = []
     trailing: list[str] = []
-    for path in markdown_files(DOCS) + [ROOT / "README.md"]:
-        if any(part in MD_EXEMPT_DIRS for part in path.parts):
-            continue
-        rel = path.relative_to(ROOT).as_posix()
-        in_fence = False
-        for i, line in enumerate(path.read_text(encoding="utf-8")
-                                 .splitlines(), 1):
-            if line.lstrip().startswith("```"):
-                in_fence = not in_fence
-                continue
-            if line != line.rstrip():
-                trailing.append(f"{rel}:{i}")
-            width = prose_width(line)
-            if width > MD_MAX_COLS and _wrappable(line, in_fence):
-                wide.append(f"{rel}:{i} ({width})")
+    for path in [*markdown_files(DOCS), ROOT / "README.md"]:
+        if not any(part in MD_EXEMPT_DIRS for part in path.parts):
+            _scan_style(path, wide, trailing)
     gate(
         f"markdown: authored prose wraps at {MD_MAX_COLS} columns",
         not wide,
@@ -473,12 +343,24 @@ def main() -> int:
     """
     print(f"PRAXIS self-consistency checks — {ROOT}\n")
     check_encoding()
-    found = collect_decisions()
-    check_index(found)
+    found, results = register.collect(markdown_files(DOCS), ROOT)
+    index = register.check_index(DOCS, found)
+    if index is None:
+        report(
+            "decisions: index cross-check",
+            f"docs/{register.REGISTER} not written yet — "
+            f"{len(found)} entries would need indexing",
+        )
+    else:
+        results.append(index)
+    for name, ok, detail in results:
+        gate(name, ok, detail)
     check_links()
     check_readme_size()
     check_markdown_style()
     check_python_budget()
+    for name, ok, detail in consistency.run(ROOT):
+        gate(name, ok, detail)
 
     print()
     for number, (where, title, state) in found.items():

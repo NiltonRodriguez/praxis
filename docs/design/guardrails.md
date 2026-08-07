@@ -322,6 +322,18 @@ with no command is not a gate.**
 | File length | ≤500 lines | `python tools/check-docs.py` | ✅ active |
 | Line width | 79 / 72 in docstrings | Ruff + `check-docs.py` | ✅ active |
 | Encoding, links, decision register | zero defects | `python tools/check-docs.py` | ✅ active |
+| Stated values match reality | zero drift | `python tools/check-docs.py` | ✅ active |
+
+**First full run: 2026-08-06, and it was not green.** The table above existed for a day before
+anything in it had been executed, which is the same defect as the State Engine it was written to
+prevent: designed, declared, never exercised. Running it found `ruff` errors in the only file the
+framework owned, two functions over the cognitive-complexity limit this document publishes — one
+of them written the same hour — a `requires-python` floor of 3.9 that mypy no longer accepts, and
+a formatter that reformats illustrative code inside guideline documents. All fixed; `ruff`,
+`mypy --strict`, `complexipy`, `radon`, `pylint`, `bandit` and `pip-audit` now run clean.
+
+The lesson is cheap to state and was expensive to learn twice: **a gate is not active because a
+table says so. It is active because someone ran it and it failed for the right reasons.**
 
 Two gaps stated rather than papered over:
 
@@ -540,6 +552,59 @@ shaped to fit whatever got written.
 and the thresholds were fixed before any code could influence them. Against it: the gate is red
 from today until the engine has tests, and a red gate that stays red for weeks is exactly the kind
 of thing teams learn to ignore — so it has to go green with the engine's first module, not later.
+
+### D-0048 · The toolchain is installed and run, not declared — accepted · 2026-08-06
+
+**Context** — `pyproject.toml` was written with twelve commands and the claim that every
+documented gate maps to one of them. None had ever been executed: `uv` was not installed, so not
+one of those twelve lines would run as written. The first run found real defects, including two
+functions over the cognitive-complexity limit this very document publishes. A separate
+contradiction surfaced at the same time: `requires-python = ">=3.9"` against a mypy that no longer
+accepts 3.9 as a target, since that release reached end of life in October 2025.
+**Decision** — the toolchain is installed and every gate is executed before the code it guards is
+written, and the floor moves to **Python 3.10** across `requires-python`, Ruff's `target-version`
+and mypy's `python_version` — one number in three places, so it cannot drift. `uv.lock` is
+committed: the reproducibility argument in the header is void without it.
+**Rejected** — (a) keeping 3.9 and pinning mypy to a version that still accepts it, which is
+freezing a security tool to keep an unsupported runtime; (b) setting mypy to 3.10 while leaving
+`requires-python` at 3.9, which is the contradiction written down twice instead of resolved; (c)
+deferring installation until the engine needs it, which is precisely how the State Engine came to
+be fully designed and never once invoked.
+**Consequences** — the gate table can be dated rather than asserted, and its first run is recorded
+above with what it found. Against it: consumers on 3.9 are excluded, and the lockfile adds a large
+generated file to the repository and a periodic obligation to refresh it.
+
+### D-0049 · Illustrative code inside guidelines is exempt from the formatter — accepted · 2026-08-06
+
+**Context** — Ruff 0.16 formats Python fenced inside Markdown. Applied to
+`_praxis/guidelines/`, it expanded the compressed one-line method bodies that make a pattern
+readable at a glance into production layout, tripling the height of examples whose only job is to
+fit on one screen next to the prose explaining them.
+**Decision** — the formatter excludes `*.md`. The rule is strict formatting for code that runs;
+these blocks do not run.
+**Rejected** — (a) accepting the reformatting, which makes every guideline measurably worse at
+teaching in exchange for consistency nobody reads for; (b) rewriting the examples so they survive
+formatting unchanged, which subordinates the teaching material to a tool preference.
+**Consequences** — examples stay legible, and one class of drift is accepted in exchange: a code
+block in a guideline can go stale in ways the formatter would have caught. The linter still reads
+them, so syntax errors do not survive.
+
+### D-0050 · Every temporary exclusion carries a check that outlives it — accepted · 2026-08-06
+
+**Context** — `.gemini/` holds 22 lint errors in code that ladder step 13 deletes outright, and
+formatting code on its way out is waste. The obvious move is to exclude it. The framework has
+already been bitten by exactly this: `check-docs.py` once carried an exclusion for five decision
+numbers that had since been written, and passed green because of it. The exclusion outlived its
+cause and nothing noticed.
+**Decision** — a temporary exclusion is allowed only with a check that fails once its cause is
+gone. `.gemini/` is excluded from Ruff, and `tools/consistency.py` fails the build if the
+exclusion is still present after the directory is deleted.
+**Rejected** — (a) fixing 22 errors in code scheduled for deletion; (b) excluding it with only a
+comment explaining why, which is what the last exclusion had; (c) leaving it linted, which keeps
+the build red on a technicality and trains everyone to ignore the output.
+**Consequences** — the exclusion cannot become permanent by inattention, and the pattern
+generalises to every future waiver. Against it: each exclusion now costs a check, so the cheap
+option is no longer cheap — which is the intent, and will feel like friction the first few times.
 
 ---
 

@@ -596,7 +596,7 @@ flowchart TB
     style DEAD stroke-dasharray: 6 4
 ```
 
-### MVP — 60% of v2
+### MVP — 79% of v2
 
 Three clean layers. The engine is where correctness lives; the adapter is translation only.
 
@@ -606,7 +606,7 @@ flowchart TB
 
     subgraph AD [" adapters/antigravity/ — TRANSLATION ONLY "]
         PJ["plugin.json · hooks.json"]
-        SK["10 skills of the consolidated 17<br/>the L1/L2 path, all @-refs into core/"]
+        SK["10 of the 19 consolidated skills<br/>the L1/L2 path, all @-refs into core/"]
         RU["rules/ — always-on"]
     end
 
@@ -622,7 +622,7 @@ flowchart TB
     subgraph EN [" engine/ — PYTHON, DETERMINISTIC "]
         ST["state — sole writer of status.yaml"]
         VD["verdict — gates 7/8/9 computed + attempts"]
-        DR["doctor — 7 consistency checks"]
+        DR["doctor — 10 consistency checks"]
         RT["route — lookup over transitions.yaml"]
         PL["plan — tier seed"]
         LD["telemetry — reason codes · attempts · cost"]
@@ -633,7 +633,7 @@ flowchart TB
         SY["status.yaml"]
         EP["planning/execution-plan.md ← Gate 0"]
         CV["stories/ + canvases"]
-        LG["learn/ledger.yaml · lessons.md"]
+        LG["telemetry/*.jsonl · learn/lessons.md<br/>the ledger is a query over the traces"]
     end
 
     AGY --> AD
@@ -659,7 +659,7 @@ flowchart TB
     H -.-> OTH["any other harness"]
 
     subgraph AD3 [" adapters/ "]
-        A1["antigravity/ — 17 skills"]
+        A1["antigravity/ · claude-code/ — 19 skills each"]
         A2["generic/ — AGENTS.md only"]
     end
 
@@ -671,7 +671,7 @@ flowchart TB
 
     subgraph EN3 [" engine/ "]
         E1["state · verdict · doctor · route"]
-        E2["plan · ledger · drift"]
+        E2["plan · telemetry · dashboard · drift"]
         E3["check-batch · validate-canvas · trace"]
         E4["specs-fold"]
     end
@@ -680,7 +680,7 @@ flowchart TB
         S3["status.yaml · execution-plan.md"]
         SP["specs/ — living system truth<br/>capabilities · entities · system-map"]
         CH["changes/ — proposals + delta canvases"]
-        L3["learn/ — ledger · lessons"]
+        L3["telemetry/ — traces · learn/lessons.md"]
     end
 
     CM[("Code Memory<br/>tree-sitter + CozoDB")]
