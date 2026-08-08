@@ -289,3 +289,62 @@ def test_the_real_register_holds_its_invariants(
     assert index is not None
     assert [r for r in [*results, index] if not r[1]] == []
     assert len(found) >= DECISIONS_AT_STEP_THREE
+
+
+IN_PART = (
+    "\n**Superseded in part** — the second clause only;"
+    " superseded by D-0002.\n"
+)
+
+
+def test_a_partial_supersede_that_names_its_clause_passes(
+    docs: pathlib.Path, write: Writer
+) -> None:
+    """One clause dies, the rest holds, and both are legible."""
+    write(
+        "docs/decisions.md",
+        "| [D-0001](#a) |\n| [D-0002](#b) |\n\n"
+        + entry(
+            "D-0001",
+            state="partially-superseded",
+            body=FIELDS + IN_PART,
+        )
+        + entry("D-0002"),
+    )
+    _, ok, detail = find([docs / "decisions.md"], docs.parent, "revised")
+    assert ok, detail
+
+
+def test_a_partial_supersede_without_its_clause_fails(
+    docs: pathlib.Path, write: Writer
+) -> None:
+    """A partial mark with no named clause is a hedge, not a state."""
+    write(
+        "docs/decisions.md",
+        entry(
+            "D-0001",
+            state="partially-superseded",
+            body=FIELDS + "\nsuperseded by D-0002\n",
+        )
+        + entry("D-0002"),
+    )
+    _, ok, detail = find([docs / "decisions.md"], docs.parent, "revised")
+    assert not ok
+    assert "no **Superseded in part** clause" in detail
+
+
+def test_a_partial_supersede_without_a_pointer_fails(
+    docs: pathlib.Path, write: Writer
+) -> None:
+    """The successor requirement covers the new state too."""
+    write(
+        "docs/decisions.md",
+        entry(
+            "D-0001",
+            state="partially-superseded",
+            body=FIELDS + "\n**Superseded in part** — the second clause.\n",
+        ),
+    )
+    _, ok, detail = find([docs / "decisions.md"], docs.parent, "revised")
+    assert not ok
+    assert "partially-superseded, no successor named" in detail

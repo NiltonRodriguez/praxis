@@ -485,7 +485,7 @@ def main() -> int:
         gate(name, ok, detail)
 
     print()
-    for number, (where, title, state, successor) in found.items():
+    for number, (where, title, state, successor, _) in found.items():
         loc = where.replace("docs/", "")
         mark = f"{state} by {successor}" if successor else state
         print(f"        {number}  {mark:10} {loc:30} {title[:44]}")

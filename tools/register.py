@@ -26,21 +26,31 @@ import re
 
 REGISTER = "decisions.md"
 
-#: Decision number -> (file it lives in, title, state, successor).
+#: Decision number -> (file, title, state, successor, names its part).
 #: Named because it is threaded through four functions, and `dict`
 #: told the reader nothing about which dict. The successor is the
-#: ``D-NNNN`` a superseded entry points at, and "" for every other
-#: state.
-Register = dict[str, tuple[str, str, str, str]]
+#: ``D-NNNN`` a revised entry points at, and "" for every other state;
+#: the flag records whether the entry names the clause it lost, which
+#: only ``partially-superseded`` is required to do.
+Register = dict[str, tuple[str, str, str, str, bool]]
 Result = tuple[str, bool, str]
 
 DECISION_HEADER = re.compile(
-    r"^### (D-\d{4}) · (.+?) — (accepted|proposed|superseded)"
+    r"^### (D-\d{4}) · (.+?) — "
+    r"(accepted|proposed|partially-superseded|superseded)"
     r" · (\d{4}-\d{2}-\d{2})\s*$",
     re.M,
 )
 #: The lifecycle pointer `decisions.md` publishes but nothing enforced.
 SUPERSEDED_BY = re.compile(r"superseded by (D-\d{4})")
+#: The states that must name a successor.
+REVISED = ("superseded", "partially-superseded")
+#: What a partially superseded entry must name. A decision with two
+#: clauses can lose one and keep the other, and "partially" without
+#: saying *which* clause is the prose this register exists to replace:
+#: it reads as a hedge, and a reader still cannot tell which sentence
+#: to stop believing.
+IN_PART = "**Superseded in part**"
 DECISION_FIELDS = (
     "**Context**",
     "**Decision**",
@@ -152,6 +162,7 @@ def parse(
                 title,
                 state,
                 pointer.group(1) if pointer else "",
+                IN_PART in chunk,
             )
 
 
@@ -180,8 +191,35 @@ def _gap_result(found: Register) -> list[Result]:
     return [("decisions: no gaps in the D-NNNN range", not gaps, detail)]
 
 
+def _revision_problem(
+    number: str,
+    entry: tuple[str, str, str, str, bool],
+    found: Register,
+) -> str:
+    """Return why one revised entry is malformed, or "" when it is not.
+
+    Args:
+        number: The entry's ``D-NNNN``.
+        entry: Its register row.
+        found: Every decision, to resolve the successor against.
+
+    Returns:
+        A one-line problem, or the empty string.
+    """
+    _, _, state, successor, in_part = entry
+    if not successor:
+        return f"{number}: {state}, no successor named"
+    if successor == number:
+        return f"{number}: supersedes itself"
+    if successor not in found:
+        return f"{number}: {successor} does not exist"
+    if state == "partially-superseded" and not in_part:
+        return f"{number}: partially-superseded, no {IN_PART} clause"
+    return ""
+
+
 def _supersede_result(found: Register) -> list[Result]:
-    """Check that a superseded entry names a successor that exists.
+    """Check that a revised entry names its successor, and its part.
 
     ``decisions.md`` publishes the lifecycle — a revised decision is
     marked ``superseded by D-NNNN`` and stays — and nothing enforced
@@ -190,11 +228,18 @@ def _supersede_result(found: Register) -> list[Result]:
     convention was prose in the one register whose value is that it
     is not prose.
 
-    What this cannot do is make anyone mark a decision superseded in
-    the first place. That judgement stays with the gate audit, and
-    saying so is the point: the check removes the failure where the
-    mark is made and means nothing, not the one where it is never
-    made.
+    ``partially-superseded`` earns a second condition. A decision that
+    settled two questions can lose one and keep the other, and the
+    register had no way to say so: marking the whole entry dead
+    discards a clause still in force, and leaving it accepted
+    publishes one that is false. The state resolves that only if it
+    names the clause it lost -- otherwise "partially" is a hedge, and
+    a hedge is what a reader cannot act on.
+
+    What this cannot do is make anyone mark a decision revised in the
+    first place. That judgement stays with the gate audit, and saying
+    so is the point: the check removes the failure where the mark is
+    made and means nothing, not the one where it is never made.
 
     Args:
         found: Decisions parsed from the documents.
@@ -203,18 +248,15 @@ def _supersede_result(found: Register) -> list[Result]:
         One result.
     """
     problems: list[str] = []
-    for number, (_, _, state, successor) in found.items():
-        if state != "superseded":
+    for number, entry in found.items():
+        if entry[2] not in REVISED:
             continue
-        if not successor:
-            problems.append(f"{number}: superseded, no successor named")
-        elif successor == number:
-            problems.append(f"{number}: supersedes itself")
-        elif successor not in found:
-            problems.append(f"{number}: {successor} does not exist")
+        problem = _revision_problem(number, entry, found)
+        if problem:
+            problems.append(problem)
     return [
         (
-            "decisions: a superseded entry names a successor that exists",
+            "decisions: a revised entry names its successor, and its part",
             not problems,
             "; ".join(problems[:SHOWN]),
         )

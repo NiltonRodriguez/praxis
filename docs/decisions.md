@@ -22,11 +22,12 @@ exist, and a decision reads better beside the design it governs. One new file, n
 ### The format
 
 ```markdown
-### D-NNNN · {title} — accepted | proposed | superseded · YYYY-MM-DD
+### D-NNNN · {title} — accepted | proposed | partially-superseded | superseded · YYYY-MM-DD
 **Context** — what forces the situation, with verifiable evidence.
 **Decision** — what was decided, in the imperative.
 **Rejected** — what else was considered and why not. *Mandatory.*
 **Consequences** — what improves **and** what gets worse. *Both mandatory.*
+**Superseded in part** — which clause died. *Only for `partially-superseded`.*
 ```
 
 `Rejected` is mandatory because it is the only thing that stops a decision being re-litigated every
@@ -42,10 +43,21 @@ Entries are **appended, never edited or deleted, and never inserted** out of ord
 decision is marked `superseded by D-NNNN` and stays. Numbering is global and continuous across
 documents, so a cross-reference does not depend on remembering which file a decision lives in.
 
+**A decision that settled two questions can lose one and keep the other.** Marking the whole entry
+`superseded` then discards a clause still in force, and leaving it `accepted` publishes one that is
+false — so the register would push whoever finds the drift towards the cheaper of two wrong
+answers. `partially-superseded` is the third: the entry stays, names its successor, and **names the
+clause it lost**. That last part is the condition, not a courtesy. "Partially" on its own is a
+hedge, and a hedge is what a reader cannot act on.
+
 `tools/check-docs.py` — later `engine doctor` — enforces this: no duplicate numbers, no gaps, four
-non-empty fields per entry, and the index below matching what is on disk with no missing entries
-and no ghosts. The total entry count never decreases. That invariant gives the property of an ADR
-directory without the directory.
+non-empty fields per entry, a revised entry naming a successor that exists **and, when the revision
+is partial, the clause it lost**, and the index below matching what is on disk with no missing
+entries and no ghosts. The total entry count never decreases. That invariant gives the property of
+an ADR directory without the directory.
+
+What no check can do is make anyone mark a decision revised in the first place. That judgement is
+the gate audit's, and it stays there.
 
 ---
 
@@ -122,8 +134,10 @@ undersells it — accepted, because underselling is the direction this project h
 
 ## Index
 
-All decisions, in order. The **five above** have no design document of their own; the rest live
-beside the design they govern.
+All decisions, in number order. The **five above** have no design document of their own; the rest
+live beside the design they govern. The check below verifies the **set** against disk — no missing
+entries, no ghosts — and not the sequence, so the ordering is a reading convenience and says so
+rather than implying a guarantee it does not have.
 
 | # | Decision | Where |
 |---|---|---|
@@ -184,16 +198,17 @@ beside the design they govern.
 | [D-0055](design/harness-adapters.md) | A harness is a declarative profile; the generator is harness-agnostic | `design/harness-adapters.md` |
 | [D-0056](design/deterministic-engine.md) | The hazard group measures blast radius, and an unanswered hazard blocks | `design/deterministic-engine.md` |
 | [D-0057](design/harness-adapters.md) | Legacy is extracted and removed, never deprecated in place | `design/harness-adapters.md` |
+| [D-0058](design/guardrails.md) | A reference into a live file is by heading, never by line | `design/guardrails.md` |
 | [D-0059](design/harness-adapters.md) | Path coupling is managed by generation and coverage, never by indirection | `design/harness-adapters.md` |
 | [D-0060](design/harness-adapters.md) | The repository holds the framework, not a sample project | `design/harness-adapters.md` |
 | [D-0061](design/harness-adapters.md) | A path substitution rewrites navigation, never history | `design/harness-adapters.md` |
-| [D-0058](design/guardrails.md) | A reference into a live file is by heading, never by line | `design/guardrails.md` |
 | [D-0062](mvp.md) | `compile-acceptance` lands at step 7, not step 17 | `mvp.md` |
 | [D-0063](design/guardrails.md) | The framework's own tests assert behaviour, never internals | `design/guardrails.md` |
 | [D-0064](design/deterministic-engine.md) | The engine reads configuration by required key, with no default | `design/deterministic-engine.md` |
 | [D-0065](design/deterministic-engine.md) | The engine is a pure core behind four rules, not a layered architecture | `design/deterministic-engine.md` |
 | [D-0066](design/deterministic-engine.md) | One command runs every gate, and an unwired gate is reported | `design/deterministic-engine.md` |
 | [D-0067](design/guardrails.md) | The Python floor is 3.12, and it is not the version we develop on | `design/guardrails.md` |
+| [D-0068](design/guardrails.md) | A decision can be superseded in part, and must name the part | `design/guardrails.md` |
 
 ---
 

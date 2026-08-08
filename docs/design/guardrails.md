@@ -553,7 +553,7 @@ and the thresholds were fixed before any code could influence them. Against it: 
 from today until the engine has tests, and a red gate that stays red for weeks is exactly the kind
 of thing teams learn to ignore — so it has to go green with the engine's first module, not later.
 
-### D-0048 · The toolchain is installed and run, not declared — accepted · 2026-08-06
+### D-0048 · The toolchain is installed and run, not declared — partially-superseded · 2026-08-06
 
 **Context** — `pyproject.toml` was written with twelve commands and the claim that every
 documented gate maps to one of them. None had ever been executed: `uv` was not installed, so not
@@ -573,6 +573,10 @@ be fully designed and never once invoked.
 **Consequences** — the gate table can be dated rather than asserted, and its first run is recorded
 above with what it found. Against it: consumers on 3.9 are excluded, and the lockfile adds a large
 generated file to the repository and a periodic obligation to refresh it.
+**Superseded in part** — the Python floor clause only; superseded by D-0067, which moves it to
+3.12. The rest stands: the toolchain is installed and executed before the code it guards, and
+`uv.lock` is committed. This is the first `partially-superseded` entry in the register and the
+case D-0068 was written for.
 
 ### D-0049 · Illustrative code inside guidelines is exempt from the formatter — accepted · 2026-08-06
 
@@ -688,6 +692,37 @@ green output had never shown — a dead code-block exemption in `_wrappable` and
 string — which is the argument for behaviour tests stated as evidence rather than as principle.
 Against it: building a repository on disk per test is slower than calling a function, and a
 failure now says which check broke rather than which line.
+
+### D-0068 · A decision can be superseded in part, and must name the part — accepted · 2026-08-08
+
+**Context** — the register published three states, and a gate audit found the case they cannot
+express. D-0048 settled two questions in one entry: that the toolchain is installed and executed
+rather than declared, and that the Python floor moves to 3.10. D-0067 killed the second and left
+the first standing. Marking the entry `superseded` discards a clause still in force; leaving it
+`accepted` publishes a sentence — *"one number in three places, so it cannot drift"* — that is
+false twice over, the floor having already drifted to a fourth place nobody counted. **The
+register pushed whoever found the drift towards the cheaper of two wrong answers**, and the
+outcome is measurable: 67 entries, zero marks of any kind.
+
+**Decision** — a fourth state, `partially-superseded`, on an entry that keeps its number and its
+place. It names a successor like any revision, **and names the clause it lost** in a
+`**Superseded in part**` line. `tools/register.py` verifies both, so the state cannot be used
+without saying what it means.
+
+**Rejected** — (a) the state without the mandatory clause, which is cheaper to write and turns
+`partially-superseded` into the comfortable way to avoid deciding: "partially" with no named
+clause is a hedge, and a hedge is what a reader cannot act on; (b) editing D-0048 in place, which
+violates the immutability this register is built on and erases the evidence that the floor
+argument came due on schedule; (c) splitting D-0048 retroactively into two entries, which
+renumbers history and breaks every cross-reference to it; (d) leaving the convention as prose and
+relying on the audit, which is the state that produced zero marks in 67 decisions.
+
+**Consequences** — an entry whose parts age at different rates stays readable without the reader
+having to reconstruct which sentence still holds, and the register stops rewarding the cheap
+answer. Against it: a fourth state is a fourth thing to learn, and it invites a decision to be
+marked partial when it should be replaced outright — the mark is not a substitute for writing the
+successor. And the limit is unchanged and worth stating plainly: **no check can force the first
+mark.** That judgement belongs to the gate audit, which is where this one came from.
 
 ---
 
