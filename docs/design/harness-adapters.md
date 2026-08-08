@@ -723,6 +723,38 @@ no longer shows what a configured project looks like, which was a real if accide
 installer at step 12 has to provide it or it is simply lost; and eight versioned placeholder files
 survive until step 4 purely because something depends on their existence.
 
+### D-0061 · A path substitution rewrites navigation, never history — accepted · 2026-08-07
+**Context** — step 2 moved `_praxis/` to `core/` and rewrote 560 references across 77 files. Four
+of those references were not navigation: they were sentences describing the move itself, in which
+the old path names the *source*. They became self-referential — `mvp.md` instructed the reader to
+"move `core/` content unchanged" and to "rewrite `core/` with the trailing slash", and
+`deterministic-engine.md` spoke of "extracting `core/` from `core/`". Both suites passed: every
+string resolved to a directory that exists, and the retired-value blacklist looks for values a
+decision dropped, not for sentences a substitution flattened. The worst of the four destroyed a
+stated acceptance criterion — the ladder cell anchoring the `_praxis-output/` trap, placed there
+precisely because the finding register lives outside the repository.
+**Decision** — a bulk path substitution applies to **navigational** references only. A reference
+naming a path as the origin or the prior state of a change is evidence, and is excluded by hand.
+The ladder step performing a substitution names the documents that describe the move *before*
+running it, and those are reviewed rather than rewritten. What makes this checkable rather than
+advisory: a document recording a change must keep naming the prior state, so the source path is
+asserted **present** in those documents — the mirror of the retired-value blacklist, which asserts
+absence. `tools/consistency.py` carries both tables.
+**Rejected** — (a) substituting everywhere and reviewing afterwards, which is what happened: the
+review passed green because no tool distinguishes a path that resolves from a sentence that means
+something; (b) detecting the self-referential *shape* — `move X content`, `extract X from X`.
+Tested against the four real defects it misses the worst one, whose line also carries
+`_praxis-output/` and therefore does contain two distinct paths. A heuristic that fails on the
+severe case is worse than none, because it grants apparent coverage; (c) an alias layer making
+paths substitution-proof, already rejected by D-0059 and for its reason — `@core/helpers.md` is
+executable by a model and `@{helpers}` is not.
+**Consequences** — the record of a migration survives the migration, and D-0058's line between
+evidence and navigation now covers substitutions as well as anchors. The check names the offending
+files rather than reporting a count, so a future move fails loudly at the document that lost its
+source path. Against it: every bulk substitution now carries a manual review list, a cost that does
+not shrink with tooling; and the presence table is only as good as its rows — a move whose
+recording documents are never declared is a move this check cannot see.
+
 ---
 
 ## Related

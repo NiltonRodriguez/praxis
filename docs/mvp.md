@@ -429,7 +429,7 @@ every step between them without changing what any of them contains.
 | 3 | Engine | `engine/` skeleton, `uv` + Ruff toolchain, **first test** — the framework's own coverage gate stops being red | 3 | 7% | ✅ |
 | 4 | Engine | `state.py` — single writer for `status.yaml` | 3 | 10% | ✅ |
 | 5 | Engine | `verdict.py` — gates 7/8a/9 computed, attempt counting | 4 | 13% | ✅ |
-| 6 | Engine | **`doctor.py`** — the 11 checks, absorbing `tools/check-docs.py`. *Everything below is verifiable as it is written* | 4 | 17% | ✅ |
+| 6 | Engine | **`doctor.py`**, absorbing `tools/check-docs.py`. Its checks are the list enumerated in [`design/deterministic-engine.md`](design/deterministic-engine.md), which is the single source `doctor` reads — the count is not restated here. *Everything below is verifiable as it is written* | 4 | 17% | ✅ |
 | 7 | Guardrails | `engine compile-acceptance` — canvas §R → `.feature`, zero model | 3 | 20% | ✅ |
 | 8 | Migration | Retire the 3 `.sh`/`.ps1` pairs into single Python implementations | 2 | 22% | ✅ |
 | 9 | Engine | `transitions.yaml` + `route`, with `execution` and `tier` columns | 3 | 25% | ✅ |
@@ -932,6 +932,30 @@ process artifacts cannot be credited late, the boundary cannot be narrowed to a 
 and a run cannot be discarded for being unrepresentative. Against it: with a baseline this close in
 methodology, quality will likely converge and the decision will fall to cost, which raises the
 chance the kill criterion fires — accepted, because a benchmark that cannot fail measures nothing.
+
+### D-0062 · `compile-acceptance` lands at step 7, not step 17 — accepted · 2026-08-07
+**Context** — the ladder ordered every step by dependency, which put `engine compile-acceptance` —
+the REASONS canvas §R compiled into `.feature` files with zero model involvement — at position 17,
+behind sixteen migration steps it does not depend on. Its real prerequisites are the `engine/`
+skeleton and the canvas, both finished at step 3. The effect was that **the most falsifiable claim
+in the design sat at the end of the queue**: compiling acceptance criteria from a structured canvas
+either produces usable Gherkin or it does not, and nothing about the migration changes that answer.
+**Decision** — `compile-acceptance` moves to step 7, immediately after `doctor`. Every step between
+7 and 16 shifts up by one; no step changes content, and the MVP stays at 77% because the reordering
+happens inside the 1–29 band that the cumulative total is taken over. Step 7 is also the first
+position at which the command is verifiable as it is written, since `doctor` exists by then.
+**Rejected** — (a) leaving it at 17 on dependency-ordering grounds. Dependency order is the right
+default and the wrong rule when it defers falsification: the constraint this ladder already
+publishes is that every step must be verifiable when written, which is a statement about evidence
+rather than about prerequisites; (b) moving it ahead of `doctor`, which would place the most novel
+component in the one window where nothing checks it; (c) splitting it into a stub now and the real
+compiler later, which buys an earlier date by making the early version unfalsifiable.
+**Consequences** — the design's most distinctive claim becomes testable eight steps earlier, and if
+it fails it fails while the surrounding work can still absorb the answer. The renumbering
+propagated to this document, `harness-adapters.md`, `guardrails.md`, `pyproject.toml` and both
+check scripts. Against it: guardrails work now begins before the migration finishes, so two tracks
+are open at once; and this is the second renumbering of a published ladder that readers have had to
+absorb, after the reweighting in D-0057.
 
 ---
 

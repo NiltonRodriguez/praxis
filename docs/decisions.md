@@ -186,7 +186,9 @@ beside the design they govern.
 | [D-0057](design/harness-adapters.md) | Legacy is extracted and removed, never deprecated in place | `design/harness-adapters.md` |
 | [D-0059](design/harness-adapters.md) | Path coupling is managed by generation and coverage, never by indirection | `design/harness-adapters.md` |
 | [D-0060](design/harness-adapters.md) | The repository holds the framework, not a sample project | `design/harness-adapters.md` |
+| [D-0061](design/harness-adapters.md) | A path substitution rewrites navigation, never history | `design/harness-adapters.md` |
 | [D-0058](design/guardrails.md) | A reference into a live file is by heading, never by line | `design/guardrails.md` |
+| [D-0062](mvp.md) | `compile-acceptance` lands at step 7, not step 17 | `mvp.md` |
 
 ---
 
