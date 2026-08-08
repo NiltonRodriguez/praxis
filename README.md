@@ -117,7 +117,7 @@ cd my-project && gemini --checkpointing
 /project:verify     # checks for unfilled placeholders
 ```
 
-Requires Python ≥3.9 and Git ≥2.30. `yq` (Unix) or `powershell-yaml` (Windows) is needed by the
+Requires Python ≥3.12 and Git ≥2.30. `yq` (Unix) or `powershell-yaml` (Windows) is needed by the
 current verdict writer; the engine removes that. Own toolchain: [`pyproject.toml`](pyproject.toml).
 
 ## Design decisions

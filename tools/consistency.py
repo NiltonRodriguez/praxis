@@ -33,7 +33,7 @@ Both skip fenced code, with one exception: ``mermaid`` fences are read.
 A shell transcript illustrates; an architecture diagram asserts. Every
 stale count this module was written for lived inside a mermaid fence.
 
-No third-party dependencies. Python 3.10+.
+No third-party dependencies. Python 3.12+.
 """
 
 from __future__ import annotations
@@ -109,6 +109,21 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "Ruff replaces both (D-0046)",
         (GUARDRAILS, REGISTER),
     ),
+    # Both retired Python floors. D-0048 moved it off 3.9 and said "one
+    # number in three places, so it cannot drift"; README.md was a
+    # fourth place nobody counted and carried 3.9 for two months. A
+    # retired value is not retired until something refuses to let it
+    # back in. Listed per phrasing rather than as a bare "3.9", which
+    # matches unrelated version numbers in the legacy manuals -- a rule
+    # that fires on valid text is a rule someone switches off.
+    (
+        "Python ≥3.9",
+        "the floor left 3.9 at D-0048 and is 3.12 at D-0067",
+        (GUARDRAILS, REGISTER),
+    ),
+    (">=3.9", "idem, as pyproject.toml spells it", (GUARDRAILS, REGISTER)),
+    (">=3.10", "the floor is 3.12 since D-0067", (GUARDRAILS, REGISTER)),
+    ("Python 3.10", "idem, in prose", (GUARDRAILS, REGISTER)),
 )
 
 #: Value -> the reason, and the files that must still name it.

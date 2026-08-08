@@ -24,11 +24,9 @@ shape, only the shape we would have assumed for it.
 from __future__ import annotations
 
 import pathlib
-from typing import Any, TypeVar
+from typing import Any
 
 import yaml
-
-T = TypeVar("T")
 
 #: Location of the configuration relative to the repository root.
 CONFIG_PATH = pathlib.Path("core") / "config.yaml"
@@ -89,7 +87,7 @@ class Config:
         """Where this configuration was read from."""
         return self._source
 
-    def require(self, path: str, kind: type[T]) -> T:
+    def require[T](self, path: str, kind: type[T]) -> T:
         """Return the value at ``path``, typed as ``kind``.
 
         Args:

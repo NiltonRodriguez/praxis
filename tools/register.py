@@ -15,7 +15,7 @@ triples for the caller to report, which keeps parsing separable from
 judging and lets these fold into ``engine/doctor.py`` at ladder step 6
 without carrying a printer along.
 
-No third-party dependencies. Python 3.10+.
+No third-party dependencies. Python 3.12+.
 """
 
 from __future__ import annotations

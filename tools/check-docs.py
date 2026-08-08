@@ -28,7 +28,7 @@ Example:
     $ python tools/check-docs.py
     $ echo $?   # 0 when nothing failed
 
-No third-party dependencies. Python 3.10+.
+No third-party dependencies. Python 3.12+.
 """
 
 from __future__ import annotations

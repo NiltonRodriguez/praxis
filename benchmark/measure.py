@@ -25,7 +25,7 @@ PRAXIS telemetry still explains a result -- which phase cost what,
 how many attempts per gate. It never produces one. Where the two
 sources disagree, that is a defect in telemetry.py worth having.
 
-No third-party dependencies. Python 3.10+.
+No third-party dependencies. Python 3.12+.
 
     python benchmark/measure.py --arm praxis --run 1 \
         --session ~/.claude/projects/<slug>/<id>.jsonl \
