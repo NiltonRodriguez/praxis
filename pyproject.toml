@@ -10,10 +10,10 @@
 #   uv sync --group dev      install the toolchain
 #   uv run ruff check .      lint + import order + docstrings
 #   uv run ruff format .     format
-#   uv run mypy tools        types
-#   uv run complexipy --max-complexity-allowed 15 tools
-#   uv run radon cc -s -n C tools
-#   uv run pylint --disable=all --enable=duplicate-code tools
+#   uv run mypy              types; targets live in [tool.mypy] below
+#   uv run complexipy --max-complexity-allowed 15 tools engine
+#   uv run radon cc -s -n C tools engine
+#   uv run pylint --disable=all --enable=duplicate-code tools engine
 #   uv run bandit -r tools engine   full SAST; Ruff `S` is fast triage
 #   uv run pip-audit                never skipped, see D-0012
 #   osv-scanner scan source .       second opinion; Go binary, optional
@@ -78,10 +78,24 @@ dev = [
     "hypothesis>=6.0",   # property-based
     "cosmic-ray>=8.4",   # mutation — OS-independent, unlike mutmut
     "pyyaml>=6.0",
+    # Stubs, not a runtime dependency. Without them `strict = true`
+    # treats every yaml.safe_load result as Any, and Any propagates:
+    # engine/config.py exists to reject wrong types, so a config
+    # reader that mypy cannot see into is the one file where losing
+    # type information costs the most. mypy refused the module on
+    # first contact, which is the gate working.
+    "types-PyYAML>=6.0",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Declared rather than inherited. `python -m pytest` happens to put the
+# working directory on sys.path and a bare `pytest` does not, so
+# without this the suite passes or fails depending on how it was
+# invoked -- the kind of difference that shows up first in CI. `tools`
+# is listed because check-docs.py imports its two companions as
+# top-level modules; that entry retires with the file at step 6.
+pythonpath = [".", "tools"]
 addopts = [
     "--cov=tools",
     "--cov=engine",
@@ -145,6 +159,15 @@ ignore = [
     "E203",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# S101 flags `assert` because in production it disappears under -O and
+# a security check written as an assert stops running. In a test the
+# assert IS the mechanism -- pytest rewrites it to produce the failure
+# report -- so the rule is inapplicable here, not suspended. This is
+# not a D-0050 exclusion: nothing about the codebase will make it
+# expire, so there is no check that could retire it.
+"tests/**" = ["S101"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
@@ -166,6 +189,14 @@ exclude = ["*.md"]
 [tool.mypy]
 strict = true
 python_version = "3.10"
+
+# The targets are configuration, not an argument someone has to
+# remember to type. `uv run mypy` with no path checks both packages;
+# adding a third package means editing this line, which is reviewable,
+# instead of editing a habit, which is not. The other four gates take
+# their paths on the command line because their tools read no project
+# config for that -- those live in the runbook at the top of this file.
+files = ["tools", "engine", "tests"]
 
 # Gates no linter enforces, checked by tools/check-docs.py and later by
 # `engine doctor`:
