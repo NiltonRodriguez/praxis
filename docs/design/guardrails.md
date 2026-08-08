@@ -630,6 +630,38 @@ where a validator discards part of its input — a `split("#")[0]`, a `strip`, a
 is unvalidated by design and in silence. Against it: heading anchors are longer than line
 numbers, and the slug rule has to track GitHub's, so an unusual heading can disagree.
 
+### D-0067 · The Python floor is 3.12, and it is not the version we develop on — accepted · 2026-08-08
+
+**Context** — D-0048 moved the floor to 3.10 on one argument: a framework that publishes a
+security floor cannot itself require an unsupported runtime. Python 3.10 reaches end of life in
+October 2026, so that argument came due on schedule and nothing was going to raise it on its own.
+Two facts made the choice cheaper than it looks. The engine is a development tool, not a
+dependency of the software a consumer ships — a project deploying on 3.10 runs this engine the
+same way it runs Ruff — and the toolchain already executes on 3.14, so nothing about the floor
+governs where the gates run.
+
+**Decision** — 3.12, in `requires-python`, Ruff's `target-version` and mypy's `python_version`.
+The gain is named rather than assumed: PEP 695 type parameters, which `engine/config.py` now uses
+so `require[T]` declares its own scope instead of sharing a module-level `TypeVar`. Development
+stays on the newest release. The two numbers are independent and are written down as such: the
+floor is a promise to a consumer, the interpreter is where the gates run.
+
+**Rejected** — (a) 3.14 as the floor, which is where we develop: no feature of 3.14 is needed
+here — deferred annotations already come from `from __future__`, free-threading is irrelevant to
+this workload — and a floor is raised for a named gain, not for recency. It would also exclude
+every environment one or two releases behind, and `cosmic-ray` is the one dependency never yet
+executed, so 3.14 support for it is unverified; (b) 3.11, which is only a year of runway and
+misses PEP 695; (c) staying on 3.10 and revisiting in October, which is the decision made by
+inattention rather than by argument.
+
+**Consequences** — the floor holds until October 2028, and four documents now say 3.12 where
+`README.md` had been saying 3.9 since D-0048 — that decision claimed "one number in three places,
+so it cannot drift", and the README was a fourth place nobody counted. `tools/consistency.py` now
+blacklists both retired floors, which is what makes the claim true rather than intended. Against
+it: consumers on 3.10 and 3.11 are excluded, and the floor is still a promise nothing executes —
+every run happens on 3.14. A two-entry CI matrix over the floor and the newest is what would turn
+it into a gate, and there is no CI yet.
+
 ### D-0063 · The framework's own tests assert behaviour, never internals — accepted · 2026-08-08
 
 **Context** — step 3 had to bring `tools/` under the coverage floor, and step 6 moves every line

@@ -463,6 +463,73 @@ to add friction; and "greenfield" is a judgement a model makes, so a task wrongl
 loses the hazard floor entirely — the mitigation is that the moment anything depends on the work
 the reading is no longer available, not that the judgement is verified.
 
+### D-0065 · The engine is a pure core behind four rules, not a layered architecture — accepted · 2026-08-08
+
+**Context** — the engine had no stated structure, and step 4 adds the first module that composes
+with another. Two failure modes were available. One is drifting into whatever each module happens
+to do, which is how `ROOT` ended up resolved at import time in `check-docs.py` and why testing it
+requires rebinding module globals. The other is importing a layered architecture — domain,
+application, ports, adapters — onto a package that will be roughly two thousand lines. The second
+is the more expensive mistake here, because this engine must pass the maintainability gates it
+publishes: indirection costs files, call depth and duplication, and a structure that fails
+`complexipy` or `duplicate-code` is not defensible by taste.
+
+**Decision** — four rules, and no directory that exists to name a layer.
+
+1. **The core is pure.** Anything that computes a verdict, a level or a check result takes data
+   and returns data. No file reads, no printing, no clock.
+2. **All I/O enters as a parameter.** Root, configuration, clock and process runner are passed in
+   and never resolved at import. `engine/gates.py` is the first module written under this rule:
+   its interpreter and its process runner are arguments, which is why every gate can be enumerated
+   and driven in a test without launching one.
+3. **One writer per artifact.**
+4. **The CLI is the only place that composes, and holds no logic.**
+
+A `Workspace` — root, `Config`, clock — is constructed once at the entry point and passed down.
+One object, not a layer. Structure beyond this arrives when a third module needs it, per D-0043:
+directories named for layers before anything fills them are the scaffolding this ladder already
+rejected at step 3.
+
+**Rejected** — (a) hexagonal or clean architecture with explicit `ports/` and `adapters/`
+packages: the seams that genuinely vary here are three — the filesystem, the harness (already a
+port by D-0023) and the process boundary — and three seams do not need four packages; (b) passing
+`root` to every function separately, which is the same information threaded by hand and reproduces
+the coupling the `Workspace` removes; (c) leaving it undecided until the engine is larger, which
+is how the import-time `ROOT` happened the first time.
+
+**Consequences** — every module from step 4 on is testable without monkeypatching, and step 6 can
+turn `check-docs.py` into `doctor` by making its root a parameter rather than by restructuring it.
+The rules are few enough to check in review, which a layered architecture on this scale is not.
+Against it: rule 2 makes signatures longer, and "the core is pure" is a convention no linter
+enforces — nothing fails the build when a module reads a file it should have been handed.
+
+### D-0066 · One command runs every gate, and an unwired gate is reported — accepted · 2026-08-08
+
+**Context** — the toolchain lived as a comment in `pyproject.toml`, executed by hand, one command
+at a time. Two of the commands only work with an argument nobody would guess: `complexipy` needs
+`PYTHONIOENCODING` on Windows and cannot be reached by `python -m` at all. Running them one by one
+also means reading output rather than exit codes, which is how a `bandit` run that exited 1 was
+summarised as green in the same session this was written.
+
+**Decision** — `engine/gates.py` holds the commands as a table and runs all of them. Three states,
+the same three the framework defines for any gate: **binding** fails the run, **report** is shown
+and never judged — `radon` has no configured threshold, and D-0020 forbids inventing one — and
+**unavailable** is declared and printed, never omitted. `cosmic-ray` is unavailable today, and
+listing it is what stops "every gate passed" from being true by omission.
+
+**Rejected** — (a) the `pre-commit` framework, which installs each hook in its own isolated
+environment: `uv.lock` exists so that a gate result means the same thing on two machines, and a
+second resolver gives that up; (b) a git `pre-commit` hook as the primary mechanism, which is
+skippable with `--no-verify` and, in `.git/hooks/`, is not versioned — a hook may call this runner
+later, but the runner is what has to exist; (c) waiting for `doctor` at step 6, which confuses two
+responsibilities: `doctor` is a set of checks and becomes one entry in this table.
+
+**Consequences** — every step close from here runs one command, and the environment traps recorded
+in the working notes become configuration instead of memory. The runner found two real defects on
+its first execution. Against it: the table is a second place the toolchain is written down, so it
+can drift from the runbook comment — which is why a test asserts every documented gate has an
+entry, and why the comment now points at the table rather than repeating it.
+
 ### D-0064 · The engine reads configuration by required key, with no default — accepted · 2026-08-08
 
 **Context** — `config.yaml` is the single source for tier skips (D-0004) and for a growing share

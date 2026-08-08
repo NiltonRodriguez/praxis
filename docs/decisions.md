@@ -191,6 +191,9 @@ beside the design they govern.
 | [D-0062](mvp.md) | `compile-acceptance` lands at step 7, not step 17 | `mvp.md` |
 | [D-0063](design/guardrails.md) | The framework's own tests assert behaviour, never internals | `design/guardrails.md` |
 | [D-0064](design/deterministic-engine.md) | The engine reads configuration by required key, with no default | `design/deterministic-engine.md` |
+| [D-0065](design/deterministic-engine.md) | The engine is a pure core behind four rules, not a layered architecture | `design/deterministic-engine.md` |
+| [D-0066](design/deterministic-engine.md) | One command runs every gate, and an unwired gate is reported | `design/deterministic-engine.md` |
+| [D-0067](design/guardrails.md) | The Python floor is 3.12, and it is not the version we develop on | `design/guardrails.md` |
 
 ---
 
