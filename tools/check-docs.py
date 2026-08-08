@@ -354,7 +354,7 @@ def check_python_budget() -> None:
     report(
         "python: cognitive complexity",
         "binding, but owned by pyproject.toml, not here — "
-        "`uv run complexipy --max-complexity-allowed 15 tools`",
+        "`uv run complexipy --max-complexity-allowed 15 tools engine`",
     )
 
 
@@ -390,9 +390,15 @@ def _wrappable(line: str, in_fence: bool) -> bool:
     """
     if in_fence:
         return False
-    stripped = line.lstrip()
+    # Indentation is read on the raw line. `lstrip()` removes exactly
+    # the four spaces or the tab that make a block a code block, so
+    # testing the stripped line could never match either prefix: both
+    # were dead from the day they were written, and the first indented
+    # block over the limit would have been flagged as unwrapped prose.
+    if line.startswith(("    ", "\t")):
+        return False
     # A heading cannot be wrapped without becoming two headings.
-    if stripped.startswith(("|", "    ", "\t", "#")):
+    if line.lstrip().startswith(("|", "#")):
         return False
     longest_token = max((len(t) for t in line.split()), default=0)
     return longest_token <= MD_MAX_COLS
