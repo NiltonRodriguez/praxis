@@ -9,21 +9,47 @@ credentials.json
 service-account*.json
 
 # Python
+#
+# One line per artefact a tool in `pyproject.toml` actually writes — the same
+# discipline the toolchain itself follows there. A tool that produces nothing
+# gets no line (bandit, pip-audit, radon, pylint), so this list stays auditable
+# against the dev group instead of accumulating entries nobody can justify.
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
 coverage.xml
 htmlcov/
+.complexipy_cache/
+
+# hypothesis writes its example database to ./.hypothesis and recommends against
+# committing it: the examples are a local cache, and a shared one makes two
+# machines run different tests from the same suite.
+.hypothesis/
+
+# cosmic-ray keeps its mutation run in a SQLite session file whose name we pass
+# on the command line. If the mutation gate is wired with a different name, this
+# line changes with it.
+mutation-session.sqlite*
 
 # Node
+#
+# `dist/` and `build/` are ANCHORED to the repository root. Unanchored, a
+# pattern matches a directory of that name at any depth, and `build/` was
+# silently hiding `core/workflows/build/` and `.gemini/commands/build/` — eight
+# tracked files, plus every future one, invisible to `git status` and refused by
+# `git add` without `-f`. They survived only because they were committed before
+# the pattern existed. `node_modules/` stays unanchored: a nested one is always
+# junk, and no PRAXIS surface will ever be called that.
 node_modules/
-dist/
-build/
+/dist/
+/build/
 *.tsbuildinfo
 
 # PRAXIS runtime output
