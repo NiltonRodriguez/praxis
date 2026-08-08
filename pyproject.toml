@@ -7,23 +7,25 @@
 # computed gate, it is a coincidence. `uv.lock` is what makes a gate
 # result mean the same thing on two machines.
 #
-#   uv sync --group dev      install the toolchain
-#   uv run ruff check .      lint + import order + docstrings
-#   uv run ruff format .     format
-#   uv run mypy              types; targets live in [tool.mypy] below
-#   uv run complexipy --max-complexity-allowed 15 tools engine
-#   uv run radon cc -s -n C tools engine
-#   uv run pylint --disable=all --enable=duplicate-code tools engine
-#   uv run bandit -r tools engine   full SAST; Ruff `S` is fast triage
-#   uv run pip-audit                never skipped, see D-0012
-#   osv-scanner scan source .       second opinion; Go binary, optional
-#   uv run pytest                   tests + coverage, fails under 90%
-#   uv run cosmic-ray ...           mutation (OS-independent; not mutmut)
-#   uv run python tools/check-docs.py
+#   uv sync --group dev             install the toolchain
+#   uv run python -m engine.gates   run every gate, in order (D-0066)
+#
+# The second line is the whole runbook. `engine/gates.py` holds the
+# commands as a table, so a gate cannot be skipped by being forgotten
+# and the two invocations nobody would guess -- complexipy needs
+# PYTHONIOENCODING and a console script, not `-m` -- are executed
+# rather than remembered. Running them by hand is how `bandit` sat at
+# exit 1 while a summary said it was green.
+#
+# What the table holds, for a reader who wants it without opening it:
+# ruff check . / ruff format --check . / mypy / complexipy / radon /
+# pylint duplicate-code / bandit / pip-audit / pytest / check-docs.py,
+# plus cosmic-ray declared unavailable until its session config exists.
+# `osv-scanner scan source .` stays out: a Go binary, optional second
+# opinion, and a gate that cannot be installed by `uv sync` is not one.
 #
 # Every gate documented in docs/design/guardrails.md maps to exactly one
-# line above. That mapping is tabulated in that document; if a gate has
-# no command here, the gate does not exist.
+# entry in that table. If a gate has no entry, the gate does not exist.
 #
 # One tool for lint, format and imports: Ruff replaces flake8 + black +
 # isort + pydocstyle + pyupgrade + mccabe. The framework asks projects
@@ -53,10 +55,18 @@
 name = "praxis-framework"
 version = "1.2.0"
 description = "Spec-driven development framework for coding agents"
-# 3.10, not 3.9: Python 3.9 reached end of life in October 2025, and
-# mypy no longer accepts it as a target. A framework that publishes a
-# security floor cannot itself require an unsupported runtime.
-requires-python = ">=3.10"
+# 3.12 since 2026-08-08 (D-0067). The floor was 3.10, and 3.10 reaches
+# end of life in October 2026 — the same argument that retired 3.9 in
+# D-0048, arriving on schedule: a framework that publishes a security
+# floor cannot itself require an unsupported runtime. 3.12 buys until
+# October 2028 and PEP 695, which engine/config.py uses.
+#
+# This is not the version we develop on. That is whatever is newest —
+# 3.14 today — and the two numbers are independent: the floor is a
+# promise to a consumer, the interpreter is where the gates run. Once
+# there is CI, a two-entry matrix over the floor and the newest turns
+# the promise into something executed rather than declared.
+requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
@@ -114,7 +124,7 @@ exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.ruff]
 line-length = 79
-target-version = "py310"
+target-version = "py312"
 extend-exclude = [
     ".venv",
     "venv",
@@ -188,7 +198,7 @@ exclude = ["*.md"]
 
 [tool.mypy]
 strict = true
-python_version = "3.10"
+python_version = "3.12"
 
 # The targets are configuration, not an argument someone has to
 # remember to type. `uv run mypy` with no path checks both packages;
