@@ -189,6 +189,17 @@ max-complexity = 10
 
 [tool.ruff.format]
 docstring-code-format = true
+# `.gitattributes` declares `*.py text eol=lf` and the index holds LF.
+# The working tree does not: files checked out before that file was
+# added -- and every one rewritten since by a Windows tool -- sit as
+# CRLF on disk, because `.gitattributes` normalises the index and
+# never retrofits an existing checkout. Ruff's default is `auto`,
+# which copies whatever a file already has, so the formatter
+# propagated the drift instead of ending it. Nothing reported this:
+# git normalises on read, so `git status` stayed clean while the disk
+# disagreed with the published policy. Pinning it makes the formatter
+# obey that policy rather than inherit the accident.
+line-ending = "lf"
 # Ruff 0.16 formats Python fenced in Markdown. Not wanted here: the
 # code in core/guidelines/ is illustrative, deliberately compressed
 # to keep an example on one screen, and expanding it to production
