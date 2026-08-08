@@ -193,3 +193,25 @@ def test_the_subprocess_runner_reports_a_real_exit_status() -> None:
     code = f"raise SystemExit({DISTINCTIVE_EXIT})"
     status = g.subprocess_runner([sys.executable, "-c", code], {})
     assert status == DISTINCTIVE_EXIT
+
+
+def test_a_missing_executable_is_scored_not_raised(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A gate that cannot run must not take the verdict down with it."""
+    status = g.subprocess_runner(["no-such-tool-anywhere"], {})
+    assert status == g.NOT_INSTALLED
+    assert "executable not found" in capsys.readouterr().out
+
+
+def test_a_run_survives_a_missing_executable_and_still_reports() -> None:
+    """The failure that mattered: an aborted run printed no verdict."""
+    to_run = (
+        g.Gate("present", (sys.executable, "-c", "")),
+        g.Gate("absent", ("no-such-tool-anywhere",)),
+    )
+    results = g.run(to_run, g.subprocess_runner)
+    lines = g.verdict(results)
+    assert [status for _, status in results] == [0, g.NOT_INSTALLED]
+    assert f"FAIL  absent (exit {g.NOT_INSTALLED})" in lines[1]
+    assert "1 failing of 2 gates" in lines[2]

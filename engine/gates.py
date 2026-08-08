@@ -46,6 +46,12 @@ Runner = Callable[[Sequence[str], Mapping[str, str]], int]
 
 #: Exit status stood in for a gate that was never executed.
 NOT_RUN = -1
+#: Exit status for a gate whose executable is not installed. 127 is
+#: the shell's own code for "command not found", so the number needs
+#: no local convention to read. It is a failure, not a fourth state:
+#: a gate that could not run did not pass, and calling it anything
+#: softer is the omission this module exists to prevent.
+NOT_INSTALLED = 127
 
 MAX_COMPLEXITY = "15"
 #: Width of the separator printed before each gate runs.
@@ -155,19 +161,33 @@ def gates(python: str) -> tuple[Gate, ...]:
 def subprocess_runner(argv: Sequence[str], env: Mapping[str, str]) -> int:
     """Run one command in a copy of this environment.
 
+    A missing executable is reported and scored, never raised. The
+    interpreter this runs under owns the toolchain, and when it does
+    not -- ``python -m engine.gates`` outside the project environment
+    is the easy mistake -- the first gate whose entry point is an
+    absolute path raised ``FileNotFoundError`` out of the loop. The
+    run died mid-way and printed no verdict at all, so nothing
+    distinguished an aborted run from one nobody read to the end.
+    That is a worse failure than the gate itself: a reporter that can
+    die halfway is not a reporter.
+
     Args:
         argv: The command and its arguments.
         env: Variables added on top of the current environment.
 
     Returns:
-        The command's exit status.
+        The command's exit status, or :data:`NOT_INSTALLED`.
     """
     merged = {**os.environ, **env}
-    # S603: argv comes from `gates` above, which is a literal table in
-    # this file. No part of it is built from input.
-    completed = subprocess.run(  # noqa: S603  # nosec B603
-        list(argv), env=merged, check=False
-    )
+    try:
+        # S603: argv comes from `gates` above, which is a literal
+        # table in this file. No part of it is built from input.
+        completed = subprocess.run(  # noqa: S603  # nosec B603
+            list(argv), env=merged, check=False
+        )
+    except FileNotFoundError:
+        print(f"executable not found: {argv[0]}", flush=True)
+        return NOT_INSTALLED
     return completed.returncode
 
 
