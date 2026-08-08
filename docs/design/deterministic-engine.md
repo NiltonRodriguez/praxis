@@ -463,6 +463,34 @@ to add friction; and "greenfield" is a judgement a model makes, so a task wrongl
 loses the hazard floor entirely — the mitigation is that the moment anything depends on the work
 the reading is no longer available, not that the judgement is verified.
 
+### D-0064 · The engine reads configuration by required key, with no default — accepted · 2026-08-08
+
+**Context** — `config.yaml` is the single source for tier skips (D-0004) and for a growing share
+of what the engine must not invent. In phase 1.3 a workflow document cited `generated_paths` in
+that file and the key did not exist; the citation read as if it resolved and nothing failed. The
+prose half of that defect is closed by a doctor check on cited keys. The code half had no owner
+yet, and the first module to read the file decides which failure mode the rest inherit.
+
+**Decision** — `engine/config.py` exposes `require(path, kind)` and nothing else. It raises when
+the path is absent, when it traverses a non-mapping, or when the value is of another type, and
+every message names the file, the dotted path and the reason. There is no `get`, no default
+parameter, and `bool` is rejected where an `int` was asked for, because `bool` subclasses `int`
+and a threshold written `true` would otherwise reach a gate comparison as the number 1. Typed
+accessors for individual settings are added when a consumer arrives, not in advance.
+
+**Rejected** — (a) `get(path, default)`, which turns a missing key into a plausible value and is
+precisely the phase 1.3 defect expressed in code; (b) modelling the whole document as dataclasses,
+which mypy rewards but which fixes the shape of keys nothing reads yet — a key with no consumer
+has only the shape we would have assumed for it; (c) validating the file once at startup against
+a schema, which moves the failure away from the caller that needed the key and reports it as a
+document error rather than as a missing input.
+
+**Consequences** — a gate can no longer run against a value the configuration never supplied, and
+`state.py`, `verdict.py` and `doctor.py` inherit that without deciding it again. The bool guard
+makes one silent coercion impossible in the one place where a wrong number is invisible. Against
+it: every consumer must name the type at the call site, and a genuinely optional setting will have
+to be expressed as a key with an explicit value rather than as an absence.
+
 ---
 
 ## Related

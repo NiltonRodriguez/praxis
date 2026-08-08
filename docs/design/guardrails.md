@@ -630,6 +630,33 @@ where a validator discards part of its input — a `split("#")[0]`, a `strip`, a
 is unvalidated by design and in silence. Against it: heading anchors are longer than line
 numbers, and the slug rule has to track GitHub's, so an unusual heading can disagree.
 
+### D-0063 · The framework's own tests assert behaviour, never internals — accepted · 2026-08-08
+
+**Context** — step 3 had to bring `tools/` under the coverage floor, and step 6 moves every line
+of it into `engine/doctor.py`. A suite written against `_retired_in`, `_anchor_defect` or
+`heading_slugs` dies with the move it exists to make safe, so the work would be spent twice and
+the riskiest step in the ladder — 365 statements changing homes — would arrive with no net.
+
+**Decision** — a test for the framework's own code exercises a public entry point against a
+repository built on disk, and asserts on what the check reports: that it fails, and that the
+message names the file, the line and the value. Private helpers are covered transitively or not
+at all. Where a module makes that impossible — `check-docs.py` resolves its root at import time —
+the test retargets that root and nothing else, and the awkwardness is recorded as the design
+defect it is rather than worked around.
+
+**Rejected** — (a) unit tests per function, which reach coverage faster and are worth nothing at
+step 6; (b) excluding `tools/` from coverage until step 6, which is a temporary exclusion under
+D-0050 and would have needed a check to retire it — more configuration than the tests cost, for
+less; (c) subprocess tests over the real repository only, which prove the green path and can
+never show a check failing.
+
+**Consequences** — the suite becomes the acceptance criteria for the absorption: step 6 is done
+when it passes unchanged against `engine/doctor.py`. Writing the tests found two live defects the
+green output had never shown — a dead code-block exemption in `_wrappable` and a stale command
+string — which is the argument for behaviour tests stated as evidence rather than as principle.
+Against it: building a repository on disk per test is slower than calling a function, and a
+failure now says which check broke rather than which line.
+
 ---
 
 ## Related

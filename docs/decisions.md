@@ -189,6 +189,8 @@ beside the design they govern.
 | [D-0061](design/harness-adapters.md) | A path substitution rewrites navigation, never history | `design/harness-adapters.md` |
 | [D-0058](design/guardrails.md) | A reference into a live file is by heading, never by line | `design/guardrails.md` |
 | [D-0062](mvp.md) | `compile-acceptance` lands at step 7, not step 17 | `mvp.md` |
+| [D-0063](design/guardrails.md) | The framework's own tests assert behaviour, never internals | `design/guardrails.md` |
+| [D-0064](design/deterministic-engine.md) | The engine reads configuration by required key, with no default | `design/deterministic-engine.md` |
 
 ---
 
