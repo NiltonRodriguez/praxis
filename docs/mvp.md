@@ -89,7 +89,7 @@ anything.
 ### The full scope
 
 1. Fix the `/task:classify` promotion rule *before* porting it
-2. `core/` — move `core/` content unchanged
+2. `core/` — move `_praxis/` content unchanged
 3. `engine/` skeleton — port the four Python hook scripts *(Phase 0)*
 4. Retire the three `.sh`/`.ps1` pairs into single Python implementations
 5. `adapters/antigravity/profile.yaml` — the generator emits `.agents/` from it
@@ -425,7 +425,7 @@ every step between them without changing what any of them contains.
 |---|---|---|---|------|--------|
 | 0 | Decisions | **Record every decision — the 15 step-0 documents. No code before this** | — | — | ✅ |
 | 1 | Migration | Fix `/task:classify` promotion rule — median of size, maximum of hazard, exclude generated files, reversibility caps size ([D-0052](decisions.md)) | 2 | 2% | ✅ |
-| 2 | Migration | `core/` — move `core/` content unchanged, so everything below reads from its final home. **Rewrite `core/` with the trailing slash: `_praxis-output/` is a different directory and does not move** | 2 | 4% | ✅ |
+| 2 | Migration | `core/` — move `_praxis/` content unchanged, so everything below reads from its final home. **Rewrite `_praxis/` with the trailing slash: `_praxis-output/` is a different directory and does not move** | 2 | 4% | ✅ |
 | 3 | Engine | `engine/` skeleton, `uv` + Ruff toolchain, **first test** — the framework's own coverage gate stops being red | 3 | 7% | ✅ |
 | 4 | Engine | `state.py` — single writer for `status.yaml` | 3 | 10% | ✅ |
 | 5 | Engine | `verdict.py` — gates 7/8a/9 computed, attempt counting | 4 | 13% | ✅ |

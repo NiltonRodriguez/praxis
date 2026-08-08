@@ -353,7 +353,7 @@ Steps 1 and 2 come before anything else in the v2 programme, including the harne
 `doctor` is what stops the migration itself introducing new drift, and what makes the adapters'
 purity check meaningful **while they are being written** rather than six steps later.
 
-The one thing that precedes even this: extracting `core/` from `core/`, so the engine reads
+The one thing that precedes even this: extracting `core/` from `_praxis/`, so the engine reads
 from its final home from the first line. The ordering is in
 [`../mvp.md`](../mvp.md) § Full priority ladder.
 

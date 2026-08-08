@@ -464,7 +464,7 @@ Seven stages, each leaving the framework usable.
 
 | Stage | Work | Check |
 |---|---|---|
-| 1 | Extract `core/` — move `core/` content, no rewriting | Everything below reads from its final home |
+| 1 | Extract `core/` — move `_praxis/` content, no rewriting | Everything below reads from its final home |
 | 2 | Build `engine` with `state`, `verdict`, **`doctor`** | `doctor` runs clean |
 | 3 | `transitions.yaml` from the Markdown table; `orchestration-rules.md` becomes prose about it | `doctor` confirms table ↔ config agreement |
 | 4 | Consolidate the surface: 41 commands → 19 skills, 16 → 12 agents | `doctor` enforces the ceiling |
