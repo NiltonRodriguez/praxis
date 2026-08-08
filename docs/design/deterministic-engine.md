@@ -194,6 +194,17 @@ not scale and does not repeat. Checks:
 10. Encoding: UTF-8, no BOM, no mojibake across every Markdown file
 11. The classification criteria resolve: no two cells of a criterion overlap, and every
     observation maps to exactly one level
+12. A document that records a change still names the prior state — the mirror of the
+    retired-value blacklist, which asserts absence ([D-0061](../mvp.md))
+
+**This list is the single source, and `doctor` reads it rather than restating it.** No other
+document publishes the count: `mvp.md` links here instead of repeating a number, because a count
+duplicated in two places needs a check to reconcile them and a count that exists in one place
+cannot disagree with itself ([D-0004](../decisions.md)). The published string *"doctor — 10
+checks"* went stale twice — once inside the blacklist that exists to catch stale values — which is
+what a restated count does rather than an argument against counting. The obligation this creates on
+the engine: every check `doctor` runs appears here, and every entry here has an implementation, so
+the list can be trusted as the inventory rather than read as prose.
 
 Check 7 keeps the README honest as the framework changes.
 

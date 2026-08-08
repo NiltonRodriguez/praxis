@@ -9,23 +9,31 @@ a number or a name that a later decision retired.
 Split out rather than appended because ``check-docs.py`` sits at its own
 published 500-line budget, and raising a limit to fit the code that
 enforces limits is how a gate stops meaning anything. Both files fold
-into ``engine/doctor.py`` at ladder step 6; these become checks 1-2.
+into ``engine/doctor.py`` at ladder step 6, where the enumeration in
+``design/deterministic-engine.md`` is the inventory of what runs.
 
-Two checks, deliberately narrow:
+Four checks, deliberately narrow:
 
 * **Retired values** — a blacklist of numbers and names that decisions
   superseded, each with the documents allowed to still mention it (the
   ones that *record* the retirement). Asserting what must be absent is
   far more precise than validating every number in prose, and precision
   is what keeps a check switched on.
+* **Required values** — the mirror. A document that records a change
+  must keep naming the prior state, so a bulk substitution that
+  flattens the record fails by filename. Both strings resolve to real
+  directories, so nothing else can see it. ``doctor`` check 12,
+  D-0061.
 * **Declared counts** — present-tense claims about the repository, read
   back from disk. This is ``doctor`` check 2.
+* **Stale exclusions** — a temporary tool exclusion that outlived the
+  cause it was granted for. D-0050.
 
 Both skip fenced code, with one exception: ``mermaid`` fences are read.
 A shell transcript illustrates; an architecture diagram asserts. Every
 stale count this module was written for lived inside a mermaid fence.
 
-No third-party dependencies. Python 3.9+.
+No third-party dependencies. Python 3.10+.
 """
 
 from __future__ import annotations
@@ -62,7 +70,8 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ),
     (
         "7 consistency checks",
-        "doctor has 11 checks (deterministic-engine.md)",
+        "doctor's checks are enumerated in deterministic-engine.md, "
+        "which is the only place the count exists (D-0004)",
         (REGISTER,),
     ),
     (
@@ -99,6 +108,31 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "black + isort",
         "Ruff replaces both (D-0046)",
         (GUARDRAILS, REGISTER),
+    ),
+)
+
+#: Value -> the reason, and the files that must still name it.
+#:
+#: The mirror of :data:`RETIRED`. That table asserts a value is absent
+#: everywhere except the document recording its retirement; this one
+#: asserts a value is still present in the documents that record a
+#: change. A bulk path substitution rewrites navigational references
+#: correctly and flattens the sentences describing the move, because
+#: the new path resolves exactly as well as the old one did -- so the
+#: link checker, the blacklist and the count checker all pass. Naming
+#: the documents that must keep the source path is what makes it
+#: visible. D-0061.
+#:
+#: ``_praxis/`` carries its trailing slash for the same reason the
+#: ladder cell demands it: ``_praxis-output/`` is a different
+#: directory, and without the slash it would satisfy this check.
+REQUIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "_praxis/",
+        "the source path of the step-2 move; a substitution that "
+        "rewrites it leaves the record of the move self-referential "
+        "(D-0061)",
+        ("mvp.md", "harness-adapters.md", "deterministic-engine.md"),
     ),
 )
 
@@ -246,6 +280,55 @@ def check_retired(root: pathlib.Path) -> tuple[str, bool, str]:
     )
 
 
+def _names(path: pathlib.Path, value: str) -> bool:
+    """Report whether a file still states a value.
+
+    Args:
+        path: The file to read.
+        value: The literal string looked for.
+
+    Returns:
+        True if ``value`` appears in a line that makes an assertion.
+    """
+    return any(value in line for _, line in readable_lines(path))
+
+
+def check_required(root: pathlib.Path) -> tuple[str, bool, str]:
+    """Assert a document recording a change still names the prior state.
+
+    The mirror of :func:`check_retired`, and ``doctor`` check 12. A
+    bulk path substitution rewrites navigation correctly and flattens
+    history silently: both the old and the new string resolve, so
+    nothing structural can tell the two apart. Declaring which
+    documents must keep the source path is what turns that into a
+    named failure. D-0061.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        A ``(name, ok, detail)`` triple for the caller to report.
+    """
+    scanned = {p.relative_to(root).as_posix(): p for p in scanned_files(root)}
+    missing: list[str] = []
+    for value, why, wanted in REQUIRED:
+        for name in wanted:
+            hits = [r for r in scanned if r.endswith(name)]
+            if not hits:
+                missing.append(f"{name} is not on disk -- {why}")
+            missing.extend(
+                f"{rel} no longer names '{value}' -- {why}"
+                for rel in hits
+                if not _names(scanned[rel], value)
+            )
+    return (
+        "consistency: a document that records a change still names "
+        "the prior state",
+        not missing,
+        "; ".join(missing[:SHOWN]),
+    )
+
+
 def _counts(
     root: pathlib.Path, sources: tuple[tuple[str, str], ...]
 ) -> dict[str, int]:
@@ -379,6 +462,7 @@ def run(root: pathlib.Path) -> list[tuple[str, bool, str]]:
     """
     return [
         check_retired(root),
+        check_required(root),
         check_declared(root),
         check_exclusions(root),
     ]

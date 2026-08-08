@@ -26,10 +26,12 @@ import re
 
 REGISTER = "decisions.md"
 
-#: Decision number -> (file it lives in, title, state). Named because
-#: it is threaded through four functions, and `dict` told the reader
-#: nothing about which dict.
-Register = dict[str, tuple[str, str, str]]
+#: Decision number -> (file it lives in, title, state, successor).
+#: Named because it is threaded through four functions, and `dict`
+#: told the reader nothing about which dict. The successor is the
+#: ``D-NNNN`` a superseded entry points at, and "" for every other
+#: state.
+Register = dict[str, tuple[str, str, str, str]]
 Result = tuple[str, bool, str]
 
 DECISION_HEADER = re.compile(
@@ -37,6 +39,8 @@ DECISION_HEADER = re.compile(
     r" · (\d{4}-\d{2}-\d{2})\s*$",
     re.M,
 )
+#: The lifecycle pointer `decisions.md` publishes but nothing enforced.
+SUPERSEDED_BY = re.compile(r"superseded by (D-\d{4})")
 DECISION_FIELDS = (
     "**Context**",
     "**Decision**",
@@ -89,6 +93,32 @@ def empty_fields(chunk: str) -> list[str]:
     return missing
 
 
+def entries_in(body: str) -> list[tuple[str, str, str, str]]:
+    """Split one document's decision region into whole entries.
+
+    Extracted from :func:`parse` so that locating an entry and judging
+    it are separate concerns; the boundary arithmetic — an entry runs
+    to the next header, or to the end of the region — is the part that
+    is easy to get subtly wrong and has no business being interleaved
+    with the checks.
+
+    Args:
+        body: The searchable region, from :func:`decision_body`.
+
+    Returns:
+        ``(number, title, state, chunk)`` per entry, in document order,
+        where chunk is the body below the header.
+    """
+    entries = list(DECISION_HEADER.finditer(body))
+    out: list[tuple[str, str, str, str]] = []
+    for i, match in enumerate(entries):
+        last = i + 1 >= len(entries)
+        end = len(body) if last else entries[i + 1].start()
+        number, title, state = match.group(1, 2, 3)
+        out.append((number, title, state, body[match.end() : end]))
+    return out
+
+
 def parse(
     paths: list[pathlib.Path],
     root: pathlib.Path,
@@ -101,7 +131,7 @@ def parse(
     Args:
         paths: Documents to scan.
         root: Repository root, for relative locations.
-        found: Mapping of number to (file, title, state), mutated.
+        found: Number to (file, title, state, successor), mutated.
         duplicates: Collects numbers defined more than once.
         malformed: Collects entries missing a mandatory field.
     """
@@ -109,18 +139,20 @@ def parse(
         body = decision_body(path, path.read_text(encoding="utf-8"))
         if body is None:
             continue
-        entries = list(DECISION_HEADER.finditer(body))
         rel = path.relative_to(root).as_posix()
-        for i, match in enumerate(entries):
-            number, title, state = match.group(1, 2, 3)
+        for number, title, state, chunk in entries_in(body):
             if number in found:
                 where = found[number][0]
                 duplicates.append(f"{number}: {rel} and {where}")
-            last = i + 1 >= len(entries)
-            end = len(body) if last else entries[i + 1].start()
-            for field in empty_fields(body[match.end() : end]):
+            for field in empty_fields(chunk):
                 malformed.append(f"{number} {field} missing or empty")
-            found[number] = (rel, title, state)
+            pointer = SUPERSEDED_BY.search(chunk)
+            found[number] = (
+                rel,
+                title,
+                state,
+                pointer.group(1) if pointer else "",
+            )
 
 
 def _gap_result(found: Register) -> list[Result]:
@@ -146,6 +178,47 @@ def _gap_result(found: Register) -> list[Result]:
         else f"{len(numbers)} entries, D-{low:04d}..D-{high:04d}"
     )
     return [("decisions: no gaps in the D-NNNN range", not gaps, detail)]
+
+
+def _supersede_result(found: Register) -> list[Result]:
+    """Check that a superseded entry names a successor that exists.
+
+    ``decisions.md`` publishes the lifecycle — a revised decision is
+    marked ``superseded by D-NNNN`` and stays — and nothing enforced
+    it: an entry could carry the state with no pointer at all, or
+    point at a number never written, and both passed green. The
+    convention was prose in the one register whose value is that it
+    is not prose.
+
+    What this cannot do is make anyone mark a decision superseded in
+    the first place. That judgement stays with the gate audit, and
+    saying so is the point: the check removes the failure where the
+    mark is made and means nothing, not the one where it is never
+    made.
+
+    Args:
+        found: Decisions parsed from the documents.
+
+    Returns:
+        One result.
+    """
+    problems: list[str] = []
+    for number, (_, _, state, successor) in found.items():
+        if state != "superseded":
+            continue
+        if not successor:
+            problems.append(f"{number}: superseded, no successor named")
+        elif successor == number:
+            problems.append(f"{number}: supersedes itself")
+        elif successor not in found:
+            problems.append(f"{number}: {successor} does not exist")
+    return [
+        (
+            "decisions: a superseded entry names a successor that exists",
+            not problems,
+            "; ".join(problems[:SHOWN]),
+        )
+    ]
 
 
 def collect(
@@ -177,7 +250,7 @@ def collect(
             "; ".join(malformed[:SHOWN]),
         ),
     ]
-    return found, results + _gap_result(found)
+    return found, results + _gap_result(found) + _supersede_result(found)
 
 
 def check_index(docs: pathlib.Path, found: Register) -> Result | None:
