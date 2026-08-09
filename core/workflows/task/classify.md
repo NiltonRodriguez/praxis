@@ -135,7 +135,10 @@ last_classification:
   classified_at: "{ISO-8601}"
 ```
 
-Write it to `_praxis-output/status.yaml`.
+Report the block. The engine records it under `last_classification`; this workflow does not write
+`_praxis-output/status.yaml` and must not state that the classification was recorded unless the
+engine confirmed it. Same rule as `VERDICT-WRITE-1` in `@core/helpers.md`, for the same reason: a
+record claimed and not made is worse than no record, because the next step trusts it.
 
 The intermediates are not decoration. With `criteria`, `size_level` and `hazard_level` recorded,
 `engine doctor` can recompute `level` and catch a classification that skipped the procedure and
