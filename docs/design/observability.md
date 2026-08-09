@@ -124,13 +124,21 @@ same discipline as the `report` gate state.
 ## What is deliberately not recorded
 
 **Prompt and completion content are off by default.** OTel allows capturing them and Phoenix and
-Langfuse are more useful with them. Here the default has to be off, for a concrete reason:
-`.gitignore` states that artifacts under `_praxis-output/` **are version-controlled by design** —
-they are the project's traceable record. Telemetry lands in that directory. Capturing content by
-default would put prompts, and anything a prompt contained, into the project's git history.
+Langfuse are more useful with them. Here the default has to be off, for a concrete reason: in a
+consuming project `_praxis-output/` is the traceable record and is normally committed, and
+telemetry lands in that directory. Capturing content by default would put prompts, and anything a
+prompt contained, into that project's git history.
 
 Enabling it is one flag plus a `.gitignore` entry, and that ordering — off by default, on
 deliberately — is the only safe one when the storage location is a repository.
+
+> **Corrected 2026-08-09.** This paragraph used to cite *this repository's* `.gitignore` as
+> establishing the property. It no longer can: ladder step 4 took `_praxis-output/` out of version
+> control here, because the repository holds the framework and not a sample project (D-0060). The
+> argument is unchanged — it was always about the **consuming** project's tree, and only the
+> evidence was borrowed from the wrong repository. `D-0021` below keeps its original wording: a
+> register entry is a dated record, and editing one to keep its citations current is how a register
+> stops being worth reading.
 
 **Token counts are null, never estimated.** If the harness does not expose per-invocation usage,
 those fields stay null. An estimated token count is precisely the kind of unsupported number this

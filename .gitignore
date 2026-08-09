@@ -53,10 +53,23 @@ node_modules/
 *.tsbuildinfo
 
 # PRAXIS runtime output
-# Artifacts under _praxis-output/ ARE version-controlled by design — they are the
-# project's traceable record. Only volatile session data is excluded.
-_praxis-output/audit/session-*.yaml
-_praxis-output/audit/canvas-events/
+#
+# Not versioned here, since 2026-08-09 (D-0060): this repository holds
+# the framework, not a sample project, and _praxis-output/ is the
+# consuming project's tree. It used to be committed — eight scaffolding
+# README files, project-context.md and status.yaml — on the argument
+# that the artifacts are the project's traceable record. They are, in a
+# project. In the framework's own repository they were a sample.
+#
+# The tree is created by `engine/state.py:init`, not copied from here.
+# That is what makes the engine the single writer of status.yaml rather
+# than one of two: a committed status.yaml is simultaneously the
+# artifact and a template for it, and anything copyable can be filled
+# in by hand.
+#
+# A consuming project decides for itself whether to version its own
+# _praxis-output/. Nothing here is a recommendation about that.
+_praxis-output/
 
 # Editors and OS
 .vscode/

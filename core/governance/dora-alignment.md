@@ -123,7 +123,8 @@ defined as workflows but not automated.
 **PRAXIS mechanism**:
 - Checkpoint-as-gate: artifact writes create a checkpoint
 - Commit-per-layer convention with conventional commit format
-- `_praxis-output/status.yaml` is version-controlled
+- `_praxis-output/status.yaml` is written by one module, `engine/state.py`, and a project that
+  commits its output tree gets a diffable history of every phase and gate verdict
 - Audit hooks log tool invocations with timestamps
 
 **Limitation**: checkpointing is a Gemini CLI feature and does not port to other harnesses.

@@ -110,9 +110,9 @@ guided mode removes in [`docs/design/interaction-model.md`](docs/design/interact
 ## Install
 
 ```bash
-cp -r PRAXIS_Framework/{core,_praxis-output,.gemini,.agents} my-project/
+cp -r PRAXIS_Framework/{core,.gemini,.agents} my-project/
 cp PRAXIS_Framework/{AGENTS.md,GEMINI.md} my-project/
-cd my-project && gemini --checkpointing
+cd my-project && python -m engine.state && gemini --checkpointing
 /project:setup      # fills context templates
 /project:verify     # checks for unfilled placeholders
 ```
