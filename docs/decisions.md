@@ -209,6 +209,7 @@ rather than implying a guarantee it does not have.
 | [D-0066](design/deterministic-engine.md) | One command runs every gate, and an unwired gate is reported | `design/deterministic-engine.md` |
 | [D-0067](design/guardrails.md) | The Python floor is 3.12, and it is not the version we develop on | `design/guardrails.md` |
 | [D-0068](design/guardrails.md) | A decision can be superseded in part, and must name the part | `design/guardrails.md` |
+| [D-0069](design/guardrails.md) | A property the tools cannot compute is held by a shrinking list | `design/guardrails.md` |
 
 ---
 

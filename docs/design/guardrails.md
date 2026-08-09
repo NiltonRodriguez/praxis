@@ -634,6 +634,43 @@ where a validator discards part of its input — a `split("#")[0]`, a `strip`, a
 is unvalidated by design and in silence. Against it: heading anchors are longer than line
 numbers, and the slug rule has to track GitHub's, so an unusual heading can disagree.
 
+### D-0069 · A property the tools cannot compute is held by a shrinking list — accepted · 2026-08-09
+
+**Context** — ladder step 4 is "`state.py`, the single writer of `status.yaml`". Writing the module
+makes that true of the engine and says nothing about the prose a model executes: an audit found
+nine documents under `core/` mentioning a write, and D-0028 had asserted the property since step 0
+with nothing able to check it. That is the State Engine failure exactly — designed, written, never
+true — and it survived four steps because "single writer" was never computable. Closing it inside
+step 4 was not available either: the correct sentence for each document depends on surface that
+step 10 restructures, so the prose would be rewritten twice.
+
+**Decision** — the property is held by a list of the documents still allowed to instruct the write,
+each row naming the ladder step that must remove it, and a check that fails when any document
+outside the list does. The list is installed at five and leaves step 4 at four, because
+`classify.md` was corrected in the same step. Detection is two conditions: a write verb appears
+before the file name — English puts a verb ahead of its object in an instruction and behind it in
+an assertion about state, so `update status.yaml` and `status.yaml updated` separate without either
+being marked — and the line names neither the engine as writer nor a prohibition.
+
+**Rejected** — (a) a budget of at most N files, which admits *any* N: a new workflow could add the
+instruction and stay green as long as another dropped it, and the failure would print a number
+instead of a filename; (b) counting mentions by keyword, which is how the audit reached nine —
+three of those documents already said *"The Engine, not this agent, writes"*, and one was
+`VERDICT-WRITE-1`, the prohibition itself, so the metric could have been improved by deleting the
+rule that protects us; (c) sweeping all nine now, which writes prose that step 10 rewrites; (d)
+deferring to step 10, which is what let the claim travel this far.
+
+**Consequences** — the property is now checked in both halves: code by the tests, prose by the
+list. The generalisation is the point — this is D-0050's shape, *every temporary exclusion carries
+a check that outlives it*, applied to a property rather than to an exclusion, and the repository
+already speaks it (`README.md is at most 200 lines`). Against it, stated before it can happen: a
+list nobody shortens documents the debt in green, which is worse than not writing it down because
+it looks covered. The defence is the step named on every row and the same destination in the
+working notes. **If this list still holds four entries at step 10, the check is not working — it is
+covering.** The detection is also a heuristic, and its first run against the real repository proved
+it: `\b` treated hyphens as word boundaries and read `update` out of `#status-update-protocol`, a
+cross-reference to the format, as an order to apply it.
+
 ### D-0067 · The Python floor is 3.12, and it is not the version we develop on — accepted · 2026-08-08
 
 **Context** — D-0048 moved the floor to 3.10 on one argument: a framework that publishes a
