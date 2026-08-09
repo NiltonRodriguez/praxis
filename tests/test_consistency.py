@@ -14,11 +14,12 @@ from collections.abc import Callable
 
 import consistency
 import pytest
+import rules
 
 Writer = Callable[[str, str], pathlib.Path]
 
 #: Checks `run` reports, one per entry in its return list.
-SEMANTIC_CHECKS = 4
+SEMANTIC_CHECKS = 5
 #: A value in NOT_DISK_CLAIMS, used to show the exemption is real.
 A_TARGET_NOT_A_COUNT = 12
 
@@ -49,7 +50,7 @@ def repo(write: Writer, tmp_path: pathlib.Path) -> pathlib.Path:
 def test_a_clean_repository_passes_every_check(
     repo: pathlib.Path,
 ) -> None:
-    """All four checks agree on a repository built to be consistent."""
+    """Every check agrees on a repository built to be consistent."""
     results = consistency.run(repo)
     assert len(results) == SEMANTIC_CHECKS
     assert all(ok for _, ok, _ in results), [
@@ -183,7 +184,7 @@ def test_a_target_number_is_not_read_as_a_disk_claim(
     )
     _, ok, _ = consistency.check_declared(repo)
     assert ok
-    assert A_TARGET_NOT_A_COUNT in consistency.NOT_DISK_CLAIMS
+    assert A_TARGET_NOT_A_COUNT in rules.NOT_DISK_CLAIMS
 
 
 def test_an_exclusion_that_outlived_its_cause_fails(
@@ -220,3 +221,70 @@ def test_the_real_repository_is_semantically_consistent(
         if not ok
     ]
     assert not failed
+
+
+@pytest.mark.parametrize(
+    ("line", "instructs"),
+    [
+        ("Write it to `_praxis-output/status.yaml`.", True),
+        ("- Update `_praxis-output/status.yaml`:", True),
+        ("- **Write**: `.gemini/context/`, `status.yaml`", True),
+        ("After the workflow, update `status.yaml`:", True),
+        # The target form. Every remaining instruction is being
+        # rewritten into one of these two shapes.
+        ("Engine writes verdict block to `status.yaml`.", False),
+        ("The State Engine -- not this agent -- writes to status.yaml", False),
+        ("an agent never hand-edits `gates.*` in `status.yaml`", False),
+        # A checklist condition, not a command: English puts the verb
+        # after its object when asserting state.
+        ("- [ ] `_praxis-output/status.yaml` updated", False),
+        # An input list.
+        ("- `_praxis-output/status.yaml` -- gate metrics", False),
+        # The anchor that documents the format, not an order to apply
+        # it. `\b` alone treated the hyphens as word boundaries and
+        # read `update` out of the identifier -- the check's first run
+        # against the real repository found this and nothing else.
+        ("- `helpers.md#status-update-protocol` -- status.yaml format", False),
+    ],
+)
+def test_an_instruction_is_told_apart_from_a_description(
+    line: str, instructs: bool
+) -> None:
+    """Two conditions: verb before the file, and no writer named."""
+    assert consistency.instructs_write(line) is instructs
+
+
+def test_a_document_outside_the_list_that_instructs_the_write_fails(
+    repo: pathlib.Path, write: Writer
+) -> None:
+    """The ratchet: a new file fails by name, not by count."""
+    write("core/governance/new.md", "Update `status.yaml` when done.\n")
+    _, ok, detail = consistency.check_status_writers(repo)
+    assert not ok
+    assert "core/governance/new.md:1" in detail
+
+
+def test_a_listed_document_may_still_instruct_the_write(
+    repo: pathlib.Path, write: Writer
+) -> None:
+    """The list is what shrinks; the instruction inside it is debt."""
+    write("core/helpers.md", "Update `status.yaml` after the workflow.\n")
+    _, ok, _ = consistency.check_status_writers(repo)
+    assert ok
+
+
+def test_the_clean_detail_names_the_documents_still_on_the_list(
+    repo: pathlib.Path,
+) -> None:
+    """A passing ratchet must show what it is still permitting.
+
+    A budget prints a number, and a number that never moves looks the
+    same as one nobody has to move. Printing the filenames is what
+    makes an unshrinking list visible at a glance.
+    """
+    _, ok, detail = consistency.check_status_writers(repo)
+    assert ok
+    assert "helpers.md" in detail
+    assert "project-setup.md" in detail
+    # classify.md came off the list in the step that installed it.
+    assert "classify.md" not in detail

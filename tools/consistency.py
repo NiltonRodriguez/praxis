@@ -41,145 +41,30 @@ from __future__ import annotations
 import pathlib
 import re
 
-#: The document that records every retirement, and so is allowed to
-#: name all of them. Named once: it appears in most rows below.
-REGISTER = "decisions.md"
-GUARDRAILS = "guardrails.md"
-PYPROJECT = "pyproject.toml"
-
-#: Retired value -> the reason, and the files still allowed to name it.
-#: A document that records why something was dropped must be able to
-#: say what was dropped. Everything else is drift.
-#:
-#: Paths are matched as substrings of the POSIX-style relative path.
-RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
-    (
-        "17 skills",
-        "the consolidation target moved to 19 (D-0026)",
-        (REGISTER,),
-    ),
-    (
-        "11 agents",
-        "the reviewer split moved the target to 12 (D-0026)",
-        (REGISTER,),
-    ),
-    (
-        "60% of v2",
-        "the MVP is 77% of v2 (mvp.md, ladder)",
-        (REGISTER,),
-    ),
-    (
-        "7 consistency checks",
-        "doctor's checks are enumerated in deterministic-engine.md, "
-        "which is the only place the count exists (D-0004)",
-        (REGISTER,),
-    ),
-    (
-        "If ANY criterion matches a higher level",
-        "classify promotes on median of size and max of hazard (D-0052)",
-        ("mvp.md", REGISTER),
-    ),
-    (
-        "two-criteria minimum",
-        "dropped, not built: the median of three already is it (D-0052)",
-        ("deterministic-engine.md", "classify.md", REGISTER),
-    ),
-    (
-        "ledger.yaml",
-        "the ledger is a projection over telemetry, not a file (D-0017)",
-        ("pdcl-loop.md", "observability.md", REGISTER),
-    ),
-    (
-        "antigravity-migration.md",
-        "renamed to harness-adapters.md (D-0022)",
-        ("harness-adapters.md", REGISTER),
-    ),
-    (
-        "mutmut",
-        "cosmic-ray instead: mutmut needs Linux or WSL (D-0046)",
-        (GUARDRAILS, REGISTER, PYPROJECT),
-    ),
-    (
-        "jscpd",
-        "pylint duplicate-code instead: jscpd needs Node (D-0046)",
-        (GUARDRAILS, REGISTER, PYPROJECT),
-    ),
-    (
-        "black + isort",
-        "Ruff replaces both (D-0046)",
-        (GUARDRAILS, REGISTER),
-    ),
-    # Both retired Python floors. D-0048 moved it off 3.9 and said "one
-    # number in three places, so it cannot drift"; README.md was a
-    # fourth place nobody counted and carried 3.9 for two months. A
-    # retired value is not retired until something refuses to let it
-    # back in. Listed per phrasing rather than as a bare "3.9", which
-    # matches unrelated version numbers in the legacy manuals -- a rule
-    # that fires on valid text is a rule someone switches off.
-    (
-        "Python ≥3.9",
-        "the floor left 3.9 at D-0048 and is 3.12 at D-0067",
-        (GUARDRAILS, REGISTER),
-    ),
-    (">=3.9", "idem, as pyproject.toml spells it", (GUARDRAILS, REGISTER)),
-    (">=3.10", "the floor is 3.12 since D-0067", (GUARDRAILS, REGISTER)),
-    ("Python 3.10", "idem, in prose", (GUARDRAILS, REGISTER)),
+from rules import (
+    DECLARED,
+    NAMES_THE_WRITER,
+    NOT_DISK_CLAIMS,
+    PYPROJECT,
+    REQUIRED,
+    RETIRED,
+    STATUS_FILE,
+    STATUS_WRITERS,
+    WRITE_VERBS,
 )
 
-#: Value -> the reason, and the files that must still name it.
-#:
-#: The mirror of :data:`RETIRED`. That table asserts a value is absent
-#: everywhere except the document recording its retirement; this one
-#: asserts a value is still present in the documents that record a
-#: change. A bulk path substitution rewrites navigational references
-#: correctly and flattens the sentences describing the move, because
-#: the new path resolves exactly as well as the old one did -- so the
-#: link checker, the blacklist and the count checker all pass. Naming
-#: the documents that must keep the source path is what makes it
-#: visible. D-0061.
-#:
-#: ``_praxis/`` carries its trailing slash for the same reason the
-#: ladder cell demands it: ``_praxis-output/`` is a different
-#: directory, and without the slash it would satisfy this check.
-REQUIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
-    (
-        "_praxis/",
-        "the source path of the step-2 move; a substitution that "
-        "rewrites it leaves the record of the move self-referential "
-        "(D-0061)",
-        ("mvp.md", "harness-adapters.md", "deterministic-engine.md"),
-    ),
+#: A write verb as a whole word, and not as part of a hyphenated
+#: identifier. `\b` alone treats a hyphen as a word boundary, so it
+#: matched "update" inside `#status-update-protocol` -- a cross-
+#: reference to the anchor that documents the write format, read as an
+#: instruction to perform it. Found on the check's first run against
+#: the real repository, which is the only place that kind of defect
+#: shows up: a rule that fires on valid text is a rule someone
+#: switches off.
+VERB = re.compile(
+    r"(?<![-\w])(" + "|".join(WRITE_VERBS) + r")(?![-\w])",
+    re.IGNORECASE,
 )
-
-#: Present-tense claims about the repository, and every place on disk
-#: that could legitimately be what they are counting.
-#:
-#: A phrase can be ambiguous without being wrong: "30 workflows" counts
-#: the files under ``core/workflows/``, "11 workflows" counts the
-#: categories mirrored into ``.agents/``, and both sentences are true.
-#: So the assertion is *a stated count corresponds to something that
-#: exists*, not *to one particular directory*. Weaker than it first
-#: looks, and it still catches the whole defect class: a number that
-#: was right once and is now right about nothing.
-#:
-#: Every pattern must match at least once. A pattern that has stopped
-#: matching fails rather than passing vacuously — a check covering
-#: nothing prints identically to one covering everything.
-DECLARED: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
-    (r"(\d+) TOML commands", ((".gemini", "*.toml"),)),
-    (r"(\d+) agents", (("core/agents", "*.md"),)),
-    (
-        r"(\d+) workflows",
-        (("core/workflows", "*.md"), (".agents/workflows", "*")),
-    ),
-    (r"(\d+) templates", (("core/templates", "*"),)),
-    (r"(\d+) governance files", (("core/governance", "*"),)),
-)
-
-#: Numbers that are targets or ceilings rather than claims about disk.
-#: Listed explicitly so that adding one is a visible decision, not a
-#: quiet widening of the exemption.
-NOT_DISK_CLAIMS = frozenset({12, 13, 18, 19, 20})
 
 MERMAID = "```mermaid"
 FENCE = "```"
@@ -466,6 +351,71 @@ def check_exclusions(root: pathlib.Path) -> tuple[str, bool, str]:
     )
 
 
+def instructs_write(line: str) -> bool:
+    """Report whether a line tells someone to write ``status.yaml``.
+
+    Two conditions, and the second is the one that matters. First, a
+    write verb appears *before* the file name: English puts a verb
+    ahead of its object in an instruction (``update status.yaml``) and
+    behind it in an assertion about state (``status.yaml updated``), so
+    the order separates a command from a checklist item without either
+    having to be marked. Second, the line must not name the engine as
+    the writer or forbid the write, because those sentences are the
+    target form -- the shape every remaining instruction is being
+    rewritten into.
+
+    A heuristic, and said plainly: its precision inside a file already
+    on the list is not what the check rests on. What it guarantees is
+    that a *new* file instructing the write fails, by name.
+
+    Args:
+        line: One line of an authored document.
+
+    Returns:
+        True if the line instructs a write.
+    """
+    where = line.lower().find(STATUS_FILE)
+    if where < 0:
+        return False
+    if any(word in line.lower() for word in NAMES_THE_WRITER):
+        return False
+    found = VERB.search(line[:where])
+    return found is not None
+
+
+def check_status_writers(root: pathlib.Path) -> tuple[str, bool, str]:
+    """Assert only listed documents instruct writing ``status.yaml``.
+
+    The engine is the single writer (D-0028); step 4 makes that true in
+    code, and this makes it true in the prose a model executes. The
+    list only ever shrinks, and every entry names the step that must
+    remove it.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        A ``(name, ok, detail)`` triple for the caller to report.
+    """
+    allowed = tuple(name for name, _ in STATUS_WRITERS)
+    hits: list[str] = []
+    for path in scanned_files(root):
+        rel = path.relative_to(root).as_posix()
+        if not rel.startswith("core/") or any(a in rel for a in allowed):
+            continue
+        hits.extend(
+            f"{rel}:{number} instructs writing {STATUS_FILE}"
+            for number, line in readable_lines(path)
+            if instructs_write(line)
+        )
+    return (
+        f"consistency: only {len(allowed)} listed documents instruct "
+        f"writing {STATUS_FILE}",
+        not hits,
+        "; ".join(hits[:SHOWN]) or f"list: {', '.join(allowed)}",
+    )
+
+
 def run(root: pathlib.Path) -> list[tuple[str, bool, str]]:
     """Run every semantic check.
 
@@ -480,4 +430,5 @@ def run(root: pathlib.Path) -> list[tuple[str, bool, str]]:
         check_required(root),
         check_declared(root),
         check_exclusions(root),
+        check_status_writers(root),
     ]
