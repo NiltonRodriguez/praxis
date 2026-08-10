@@ -61,10 +61,10 @@ The framework is mid-rebuild. This table is the authority on what runs today.
 | REASONS Canvas + SPDD sync rules | **Works** | [`docs/reasons-canvas.md`](docs/reasons-canvas.md) |
 | Governance layer (OWASP ×3, NIST, ISTQB) | **Works** | Consumed just-in-time, not preloaded |
 | Hooks: secret scan, audit, canvas events, drift · doc self-checks | **Works** | `.gemini/scripts/` · `python tools/check-docs.py` |
-| State Engine — verdict persistence | **Partially wired** | The writer is argument-driven and was never invoked; invocation is now contracted in [`helpers.md`](core/helpers.md), but reliability needs the engine |
+| State Engine — verdict persistence | **Partially wired** | `engine/state.py` is the sole writer of `status.yaml`, and no cycle calls it yet: the workflows still name the shell script, which the ladder retires |
 | Routing determinism | **Partially wired** | A table lookup performed by the model, not by code |
 | Harness adapters (Antigravity, Claude Code) | **In migration** | [`docs/design/harness-adapters.md`](docs/design/harness-adapters.md) |
-| Deterministic engine (Python) | **Designed, not built** | [`docs/design/deterministic-engine.md`](docs/design/deterministic-engine.md) |
+| Deterministic engine (Python) | **Partially wired** | Config, workspace, state and the gate runner exist under `engine/`; routing, verdict, telemetry and drift are still [design](docs/design/deterministic-engine.md) |
 | Guardrails: four test layers, computed maintainability, 5R review | **Designed, not built** | [`guardrails.md`](docs/design/guardrails.md) · [`review-rubric.md`](docs/design/review-rubric.md) |
 | Telemetry (OTLP) and dashboard | **Designed, not built** | Prerequisite for any efficiency claim — [`observability.md`](docs/design/observability.md) |
 | Guided mode — one command per cycle | **Designed, not built** | [`interaction-model.md`](docs/design/interaction-model.md) |
@@ -110,15 +110,15 @@ guided mode removes in [`docs/design/interaction-model.md`](docs/design/interact
 ## Install
 
 ```bash
-cp -r PRAXIS_Framework/{core,.gemini,.agents} my-project/
+cp -r PRAXIS_Framework/{core,engine,.gemini,.agents} my-project/
 cp PRAXIS_Framework/{AGENTS.md,GEMINI.md} my-project/
 cd my-project && python -m engine.state && gemini --checkpointing
 /project:setup      # fills context templates
 /project:verify     # checks for unfilled placeholders
 ```
 
-Requires Python ≥3.12 and Git ≥2.30. `yq` (Unix) or `powershell-yaml` (Windows) is needed by the
-current verdict writer; the engine removes that. Own toolchain: [`pyproject.toml`](pyproject.toml).
+Requires Python ≥3.12, PyYAML and Git ≥2.30. `yq` (Unix) or `powershell-yaml` (Windows) is needed
+by the current verdict writer; the engine removes that. Toolchain: [`pyproject.toml`](pyproject.toml).
 
 ## Design decisions
 

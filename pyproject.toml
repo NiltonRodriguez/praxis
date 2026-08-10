@@ -67,7 +67,13 @@ description = "Spec-driven development framework for coding agents"
 # there is CI, a two-entry matrix over the floor and the newest turns
 # the promise into something executed rather than declared.
 requires-python = ">=3.12"
-dependencies = []
+
+# The only runtime dependency, and it belongs here rather than in the
+# dev group because `engine/state.py` imports it on the consumer's
+# machine, not on ours. Listed as dev it installed anyway for everyone
+# who ran the gates, so nothing failed here and the framework was
+# unusable there -- the failure mode a dev-only declaration always has.
+dependencies = ["pyyaml>=6.0"]
 
 [dependency-groups]
 dev = [
@@ -87,7 +93,6 @@ dev = [
     "pytest-bdd>=7.0",   # compiled acceptance features
     "hypothesis>=6.0",   # property-based
     "cosmic-ray>=8.4",   # mutation — OS-independent, unlike mutmut
-    "pyyaml>=6.0",
     # Stubs, not a runtime dependency. Without them `strict = true`
     # treats every yaml.safe_load result as Any, and Any propagates:
     # engine/config.py exists to reject wrong types, so a config
