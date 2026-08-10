@@ -220,10 +220,10 @@ D-0056. Rewriting the table removes today's ambiguity; the check is what stops t
 reintroducing it, and it is the D-0050 pattern applied here: a fix that does not carry a check
 outlives its own correctness.
 
-**Checks 2, 5, 8, 10 and 12–15 already run**, as three scripts under [`../../tools/`](../../tools/)
-written before the engine: `check-docs.py` is the runner and owns the structural checks,
-`register.py` owns the decision register, and `consistency.py` owns 2 and 12–15 — stated values
-against reality. They fold in here and are deleted at that point.
+**Checks 2, 5, 8, 10 and 12–15 already run**, under [`../../tools/`](../../tools/): `check-docs.py`
+is the runner and owns the structural checks, `register.py` owns the decision register, and
+`consistency.py` owns 2 and 12–15 — stated values against reality — with its tables held apart in
+`rules.py`. They fold in here and are deleted at that point.
 
 The rest have no implementation yet, and the gap is stated rather than left to be inferred from a
 range: check 1 needs `transitions.yaml`, which arrives at ladder step 9, and checks 9 and 11 need
@@ -231,7 +231,7 @@ the surface consolidation and the classification rewrite of step 10. **An invent
 if everything in it runs is worse than no inventory**, because the entries with no code behind
 them are exactly the ones nobody thinks to write.
 
-They are split across three files for a reason worth keeping: `check-docs.py` reached the 500-line
+They are split rather than appended for a reason worth keeping: `check-docs.py` reached the 500-line
 limit this framework publishes, and **raising a limit to fit the code that enforces limits is how
 a gate stops meaning anything.** The suite also demonstrates the three gate states on itself — a
 link to a document not yet written is `report`, not `fail`.

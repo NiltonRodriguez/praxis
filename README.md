@@ -64,7 +64,7 @@ The framework is mid-rebuild. This table is the authority on what runs today.
 | State Engine — verdict persistence | **Partially wired** | `engine/state.py` is the sole writer of `status.yaml`, and no cycle calls it yet: the workflows still name the shell script, which the ladder retires |
 | Routing determinism | **Partially wired** | A table lookup performed by the model, not by code |
 | Harness adapters (Antigravity, Claude Code) | **In migration** | [`docs/design/harness-adapters.md`](docs/design/harness-adapters.md) |
-| Deterministic engine (Python) | **Partially wired** | Config, workspace, state and the gate runner exist under `engine/`; routing, verdict, telemetry and drift are still [design](docs/design/deterministic-engine.md) |
+| Deterministic engine (Python) | **Partially wired** | Config, workspace, state and the gate runner exist under `engine/`; verdict, doctor, route, plan, telemetry and drift are still [design](docs/design/deterministic-engine.md) |
 | Guardrails: four test layers, computed maintainability, 5R review | **Designed, not built** | [`guardrails.md`](docs/design/guardrails.md) · [`review-rubric.md`](docs/design/review-rubric.md) |
 | Telemetry (OTLP) and dashboard | **Designed, not built** | Prerequisite for any efficiency claim — [`observability.md`](docs/design/observability.md) |
 | Guided mode — one command per cycle | **Designed, not built** | [`interaction-model.md`](docs/design/interaction-model.md) |

@@ -12,7 +12,9 @@ enforces limits is how a gate stops meaning anything. Both files fold
 into ``engine/doctor.py`` at ladder step 6, where the enumeration in
 ``design/deterministic-engine.md`` is the inventory of what runs.
 
-Five checks, deliberately narrow:
+The checks, deliberately narrow, each naming its ``doctor`` entry. The
+count is not repeated here — it carried "Four" for a step after the
+fifth arrived, and the test asserts the length of :func:`run` anyway.
 
 * **Retired values** — a blacklist of numbers and names that decisions
   superseded, each with the documents allowed to still mention it (the
