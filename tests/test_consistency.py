@@ -23,22 +23,35 @@ SEMANTIC_CHECKS = 5
 #: A value in NOT_DISK_CLAIMS, used to show the exemption is real.
 A_TARGET_NOT_A_COUNT = 12
 
-#: Counts that make every DECLARED pattern resolve against disk. The
-#: repository built below contains exactly one of each thing named.
+#: Counts that make every DECLARED pattern resolve against disk. One
+#: of each thing named, plus the whitelisted documents the fixture is
+#: obliged to carry: two of them are agents or workflows, and the
+#: counts are stated rather than derived so that a change to
+#: STATUS_WRITERS fails a test instead of quietly rewriting the claim.
 TRUE_CLAIMS = """
-The suite ships 1 TOML commands, 1 agents, 1 workflows,
+The suite ships 1 TOML commands, 2 agents, 3 workflows,
 1 templates and 1 governance files.
 """
 
 
 @pytest.fixture
 def repo(write: Writer, tmp_path: pathlib.Path) -> pathlib.Path:
-    """A minimal repository that every consistency check passes."""
+    """A minimal repository that every consistency check passes.
+
+    It has to contain every document on the status-writer whitelist,
+    now that a listed document which stops instructing is a failure.
+    That is the point of the symmetry rather than a cost of it: the
+    list is a record of debt, and a repository where the debt is
+    already gone should not be describable as one that passes with the
+    debt still listed.
+    """
     write(".gemini/commands/one.toml", "prompt = 'x'\n")
     write("core/agents/one.md", "# Agent\n")
     write("core/workflows/one.md", "# Workflow\n")
     write("core/templates/one.md", "# Template\n")
     write("core/governance/one.md", "# Governance\n")
+    for name, _ in rules.STATUS_WRITERS:
+        write(f"core/{name}", f"Update `{rules.STATUS_FILE}` when done.\n")
     write("docs/mvp.md", f"# MVP\n{TRUE_CLAIMS}\n_praxis/ moved.\n")
     write("docs/design/harness-adapters.md", "# H\n_praxis/ moved.\n")
     write("docs/design/deterministic-engine.md", "# E\n_praxis/ moved.\n")
@@ -155,12 +168,18 @@ def test_a_required_document_missing_from_disk_fails(
 def test_a_count_that_matches_nothing_on_disk_fails(
     repo: pathlib.Path, write: Writer
 ) -> None:
-    """A number right once and now right about nothing."""
+    """A number right once and now right about nothing.
+
+    The disk figure is the fixture's, stated as a literal for the same
+    reason TRUE_CLAIMS is: reporting the wrong number is the whole
+    behaviour under test, so recomputing it here would assert the
+    check against a copy of itself.
+    """
     write("docs/stale.md", "The suite ships 7 agents.\n")
     _, ok, detail = consistency.check_declared(repo)
     assert not ok
     assert "states 7" in detail
-    assert "core/agents=1" in detail
+    assert "core/agents=2" in detail
 
 
 def test_a_pattern_that_matches_no_claim_at_all_fails(
@@ -271,6 +290,32 @@ def test_a_listed_document_may_still_instruct_the_write(
     write("core/helpers.md", "Update `status.yaml` after the workflow.\n")
     _, ok, _ = consistency.check_status_writers(repo)
     assert ok
+
+
+def test_a_listed_document_that_stopped_instructing_fails(
+    repo: pathlib.Path, write: Writer
+) -> None:
+    """The half a whitelist usually lacks, and the one that shrinks it.
+
+    `classify.md` was corrected and taken off the list by hand, in the
+    same step that created it. Nothing would have noticed if the second
+    half had not happened, and an entry that permits a write nobody
+    makes is how a ratchet stops being a record of debt.
+    """
+    write("core/helpers.md", "The Engine -- not this agent -- writes it.\n")
+    _, ok, detail = consistency.check_status_writers(repo)
+    assert not ok
+    assert "helpers.md no longer instructs the write" in detail
+
+
+def test_a_listed_document_deleted_outright_fails_the_same_way(
+    repo: pathlib.Path,
+) -> None:
+    """Gone and corrected are one case: the entry has to come off."""
+    (repo / "core" / "helpers.md").unlink()
+    _, ok, detail = consistency.check_status_writers(repo)
+    assert not ok
+    assert "helpers.md no longer instructs the write" in detail
 
 
 def test_the_clean_detail_names_the_documents_still_on_the_list(

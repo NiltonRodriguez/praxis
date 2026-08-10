@@ -12,13 +12,13 @@ enforces limits is how a gate stops meaning anything. Both files fold
 into ``engine/doctor.py`` at ladder step 6, where the enumeration in
 ``design/deterministic-engine.md`` is the inventory of what runs.
 
-Four checks, deliberately narrow:
+Five checks, deliberately narrow:
 
 * **Retired values** — a blacklist of numbers and names that decisions
   superseded, each with the documents allowed to still mention it (the
   ones that *record* the retirement). Asserting what must be absent is
   far more precise than validating every number in prose, and precision
-  is what keeps a check switched on.
+  is what keeps a check switched on. ``doctor`` check 13.
 * **Required values** — the mirror. A document that records a change
   must keep naming the prior state, so a bulk substitution that
   flattens the record fails by filename. Both strings resolve to real
@@ -27,9 +27,16 @@ Four checks, deliberately narrow:
 * **Declared counts** — present-tense claims about the repository, read
   back from disk. This is ``doctor`` check 2.
 * **Stale exclusions** — a temporary tool exclusion that outlived the
-  cause it was granted for. D-0050.
+  cause it was granted for. ``doctor`` check 14, D-0050.
+* **Status writers** — a whitelist, not a budget, of the documents
+  under ``core/`` still instructing a write the engine owns. A budget
+  of N admits any N files and can be met by deleting the rule that
+  forbids the write; a list fails by filename and shrinks only by
+  fixing a document, and a stale entry fails too, so something makes
+  it shrink. ``doctor`` check 15, D-0069 and D-0070.
 
-Both skip fenced code, with one exception: ``mermaid`` fences are read.
+Every check that reads prose skips fenced code, with one exception:
+``mermaid`` fences are read.
 A shell transcript illustrates; an architecture diagram asserts. Every
 stale count this module was written for lived inside a mermaid fence.
 
@@ -383,13 +390,46 @@ def instructs_write(line: str) -> bool:
     return found is not None
 
 
+def _instructions(path: pathlib.Path, rel: str) -> list[str]:
+    """Report every line of one document that instructs the write.
+
+    Args:
+        path: The document to read.
+        rel: Its repository-relative path, for the message.
+
+    Returns:
+        One ``path:line`` message per instructing line.
+    """
+    return [
+        f"{rel}:{number} instructs writing {STATUS_FILE}"
+        for number, line in readable_lines(path)
+        if instructs_write(line)
+    ]
+
+
 def check_status_writers(root: pathlib.Path) -> tuple[str, bool, str]:
-    """Assert only listed documents instruct writing ``status.yaml``.
+    """Assert only listed documents under ``core/`` instruct the write.
 
     The engine is the single writer (D-0028); step 4 makes that true in
     code, and this makes it true in the prose a model executes. The
     list only ever shrinks, and every entry names the step that must
     remove it.
+
+    Scope is ``core/`` and the name says so, because the two trees left
+    out are not oversights: ``.gemini/`` and ``.agents/workflows/`` hold
+    six more instructing lines, and **ladder step 14 deletes both
+    outright**. Rewriting prose on its way to deletion buys nothing, and
+    a list of files scheduled to vanish would let this ratchet shorten
+    itself without a single document improving.
+
+    Failure is symmetric, which is the half a whitelist usually lacks.
+    An unlisted document that instructs fails by filename; a *listed*
+    one that has stopped instructing fails too, because the entry has
+    become a permission nobody needs and the list can only shrink if
+    something makes it shrink. ``classify.md`` left this list by hand in
+    the same step that created it -- this is that move, automated
+    (D-0070). Corrected and deleted are one case: both mean the entry
+    permits something nobody does.
 
     Args:
         root: Repository root.
@@ -399,18 +439,26 @@ def check_status_writers(root: pathlib.Path) -> tuple[str, bool, str]:
     """
     allowed = tuple(name for name, _ in STATUS_WRITERS)
     hits: list[str] = []
+    active: set[str] = set()
     for path in scanned_files(root):
         rel = path.relative_to(root).as_posix()
-        if not rel.startswith("core/") or any(a in rel for a in allowed):
+        if not rel.startswith("core/"):
             continue
-        hits.extend(
-            f"{rel}:{number} instructs writing {STATUS_FILE}"
-            for number, line in readable_lines(path)
-            if instructs_write(line)
-        )
+        found = _instructions(path, rel)
+        listed = next((a for a in allowed if a in rel), "")
+        if not listed:
+            hits.extend(found)
+        elif found:
+            active.add(listed)
+    hits.extend(
+        f"{name} no longer instructs the write -- remove it from "
+        "STATUS_WRITERS"
+        for name in allowed
+        if name not in active
+    )
     return (
-        f"consistency: only {len(allowed)} listed documents instruct "
-        f"writing {STATUS_FILE}",
+        f"consistency: only {len(allowed)} listed documents under core/ "
+        f"instruct writing {STATUS_FILE}",
         not hits,
         "; ".join(hits[:SHOWN]) or f"list: {', '.join(allowed)}",
     )

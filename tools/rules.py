@@ -57,6 +57,18 @@ RETIRED: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         (REGISTER,),
     ),
     (
+        # Third time this count went stale, second time inside the
+        # blacklist meant to catch it: the entry above named 7, and 10
+        # walked past it in a mermaid node. Matching is literal, so a
+        # blacklist of counts always trails the next number by one.
+        # Step 6 folds these tables into doctor and is where the value
+        # becomes a pattern.
+        "10 consistency checks",
+        "doctor's checks are enumerated in deterministic-engine.md, "
+        "which is the only place the count exists (D-0004)",
+        (REGISTER,),
+    ),
+    (
         "If ANY criterion matches a higher level",
         "classify promotes on median of size and max of hazard (D-0052)",
         ("mvp.md", REGISTER),

@@ -634,6 +634,39 @@ where a validator discards part of its input — a `split("#")[0]`, a `strip`, a
 is unvalidated by design and in silence. Against it: heading anchors are longer than line
 numbers, and the slug rule has to track GitHub's, so an unusual heading can disagree.
 
+### D-0070 · A whitelist that cannot fail for its own entries is not a ratchet — accepted · 2026-08-10
+
+**Context** — D-0069 rests on one claim: the list *only ever shrinks*. The check it installed
+enforced a single direction. A document outside the list that instructs the write fails by name; a
+listed document that has been corrected, or deleted outright, passes in green. The list did shrink
+from five to four inside step 4, and that happened because `classify.md` was rewritten by hand and
+somebody remembered to remove the row — the same "somebody remembers" that D-0069 exists to
+replace. The gate audit of step 4's close found this by reading, which is the cost D-0069 was
+written to stop paying.
+
+**Decision** — the check fails in both directions. An entry whose document no longer instructs the
+write, for any reason including the file being gone, reports `X no longer instructs the write --
+remove it from STATUS_WRITERS`. Corrected and deleted are one case on purpose: both mean the entry
+now permits something nobody does, and an entry like that is indistinguishable from one still
+needed. This does not retire the obligation D-0069 recorded — *if the list still holds four entries
+at step 10, the check is covering* — because symmetry catches an entry whose document changed, and
+says nothing about one nobody has touched.
+
+**Rejected** — (a) pruning stale entries in review, which is precisely the mechanism that was not a
+mechanism; (b) reporting rather than failing, which is the third gate state and is for a check that
+cannot run, not for one whose answer is inconvenient; (c) failing only for a listed document that
+still exists, which would let deleting a file silently retire its row — the one path where the
+whitelist shortens without a document improving, and the exact hole D-0069 rejected budgets for.
+
+**Consequences** — the cost arrived in the same turn as the rule, which is the evidence it bites:
+the synthetic repository the tests build must now contain every whitelisted document, because *a
+minimal repository that passes every check* can no longer mean one where the listed debt does not
+exist. That is the symmetry stated in the fixture rather than a side effect of it. Against it, said
+plainly: the fixture is now coupled to `STATUS_WRITERS`, so shortening the list edits tests as well
+as data. That coupling is the thing being bought — a list that can be edited alone is a list whose
+entries were never checked — but it means the next removal is not a one-line change, and a reviewer
+who expects one will read the test churn as unrelated.
+
 ### D-0069 · A property the tools cannot compute is held by a shrinking list — accepted · 2026-08-09
 
 **Context** — ladder step 4 is "`state.py`, the single writer of `status.yaml`". Writing the module
