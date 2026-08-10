@@ -176,6 +176,37 @@ def test_an_unsupplied_verdict_field_keeps_its_unknown_default(
     assert document["gates"]["gate_1"]["reasons"] == []
 
 
+def test_a_gate_status_the_schema_does_not_define_is_refused(
+    ws: Workspace,
+) -> None:
+    """The asymmetry `set_phase` did not have.
+
+    A phase key nobody routes on is at least visible in the file. A
+    valid `gate_N` key holding an invented status is not: routing reads
+    it as neither pass nor fail and stops without saying why.
+    """
+    with pytest.raises(state.StateError) as caught:
+        state.set_gate(ws, 7, status="banana")
+    # One token, not two: TRY003 reads a multi-word subject at the
+    # raise site as a sentence, and the other three subjects are
+    # single words for the same reason.
+    assert "gate_status: found 'banana'" in str(caught.value)
+    assert not ws.status_path.exists()
+
+
+def test_a_verdict_with_no_status_stays_unknown_rather_than_refused(
+    ws: Workspace,
+) -> None:
+    """Why the check reads the merged block and not the keywords.
+
+    `unknown` is a legal state, and it is the one the default carries.
+    Validating the keywords would reject the very call that records a
+    gate as not yet run.
+    """
+    document = state.set_gate(ws, 5, reasons=[])
+    assert document["gates"]["gate_5"]["status"] == "unknown"
+
+
 def test_a_supplied_run_time_is_not_overwritten_by_the_clock(
     ws: Workspace,
 ) -> None:
@@ -218,14 +249,40 @@ def test_the_engine_is_the_only_module_that_writes_the_status_file(
     Every write goes through ``state.save``. This asserts no other
     engine module opens the file for writing -- the prose half, that
     no document instructs a model to do it, is `consistency.py`.
+
+    A module counts as reaching the file if it names ``status_path`` or
+    the literal file name, because composing the path by hand is the
+    obvious way around a check that only knows the accessor. It counts
+    as writing if any of four APIs appears, not just ``write_text``:
+    ``verdict.py`` arrives at step 5 and could persist with ``open``,
+    ``write_bytes`` or a ``safe_dump`` to a stream, and pass a test that
+    only knew one of them. ``rglob``, so a future ``engine/`` package
+    cannot hide a writer one directory down.
+
+    ``workspace.py`` is the deliberate near-miss: it *provides* the
+    path, so the rule is "reaches the file **and** writes", and a test
+    that failed on reference alone would have to grant it an exemption
+    -- which is the check turning back into a list of allowed files.
     """
+    reaches = ("status_path", "status.yaml")
+    writes = ("write_text", "write_bytes", "open(", "safe_dump")
+    sources = {
+        path: path.read_text(encoding="utf-8")
+        for path in sorted((real_repo / "engine").rglob("*.py"))
+    }
     writers = [
         path.name
-        for path in sorted((real_repo / "engine").glob("*.py"))
-        if "status_path" in path.read_text(encoding="utf-8")
-        and "write_text" in path.read_text(encoding="utf-8")
+        for path, text in sources.items()
+        if any(name in text for name in reaches)
+        and any(api in text for api in writes)
     ]
     assert writers == ["state.py"]
+    referenced = [
+        path.name
+        for path, text in sources.items()
+        if any(name in text for name in reaches)
+    ]
+    assert referenced == ["state.py", "workspace.py"]
 
 
 def test_init_creates_the_whole_output_tree(ws: Workspace) -> None:

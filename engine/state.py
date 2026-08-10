@@ -69,6 +69,14 @@ PHASE_STATES = (
     "skipped",
 )
 
+#: Gate states, from the schema in ``core/helpers.md``. Validated for
+#: the same reason phases are, and the asymmetry was a real defect:
+#: ``set_phase`` rejected an unknown state while ``set_gate`` wrote
+#: whatever it was handed. A phase key nobody routes on is visible in
+#: the file; a *valid* gate key holding an invalid status is not, and
+#: routing reads it as neither pass nor fail.
+GATE_STATES: tuple[str, ...] = ("pass", "fail", "blocked", "unknown")
+
 #: Directories the framework's workflows write into, relative to
 #: ``artifacts.output_dir``. They were eight committed ``README.md``
 #: files until ladder step 4 took the output tree out of version
@@ -292,6 +300,15 @@ def set_gate(ws: Workspace, gate: int, **verdict: Any) -> dict[str, Any]:
     the two apart is what lets a verdict be recomputed from its inputs
     and compared with what was stored.
 
+    **Narrower than the script it replaces, on purpose.**
+    ``gate-verdict.sh`` also sets ``phases.{name}.status`` from the
+    verdict and increments ``metrics.gates_passed``. Neither moves here:
+    the phase mapping is a rule, and the counter needs to know whether
+    the gate was *already* passing -- the script does not ask, so a gate
+    rerun inflates it. Both are computation, so both belong to
+    ``verdict.py`` at step 5, and until then this writer is knowingly
+    partial rather than quietly so.
+
     Args:
         ws: The workspace.
         gate: Gate number, 1 to 10.
@@ -302,12 +319,18 @@ def set_gate(ws: Workspace, gate: int, **verdict: Any) -> dict[str, Any]:
         The document as written.
 
     Raises:
-        StateError: The gate number is not one the framework defines.
+        StateError: The gate number or the resulting status is not one
+            the framework defines.
     """
     if gate not in GATES:
         raise StateError("gate", gate, GATES)
     document = load(ws)
     block = {**UNKNOWN_GATE, **verdict}
+    # Checked on the merged block rather than on `verdict`, so that
+    # omitting the status keeps UNKNOWN_GATE's "unknown" -- which is a
+    # legal state -- instead of being rejected for not being passed in.
+    if block["status"] not in GATE_STATES:
+        raise StateError("gate_status", block["status"], GATE_STATES)
     # Not setdefault: UNKNOWN_GATE already carries `last_run: None`,
     # so the key exists and setdefault leaves the None in place. A
     # verdict written without its run time reads as never run.
