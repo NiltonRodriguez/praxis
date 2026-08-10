@@ -196,6 +196,12 @@ not scale and does not repeat. Checks:
     observation maps to exactly one level
 12. A document that records a change still names the prior state — the mirror of the
     retired-value blacklist, which asserts absence ([D-0061](../mvp.md))
+13. The retired-value blacklist itself: no number or name a decision superseded survives outside
+    the documents that record the retirement — the assertion of absence entry 12 mirrors
+14. No temporary tool exclusion outlives the cause it was granted for ([D-0050](guardrails.md))
+15. Only the listed documents under `core/` instruct writing `status.yaml` ([D-0069](guardrails.md)),
+    and a listed document that has stopped instructing fails too, so the list can only shrink
+    ([D-0070](guardrails.md))
 
 **This list is the single source, and `doctor` reads it rather than restating it.** No other
 document publishes the count: `mvp.md` links here instead of repeating a number, because a count
@@ -214,10 +220,16 @@ D-0056. Rewriting the table removes today's ambiguity; the check is what stops t
 reintroducing it, and it is the D-0050 pattern applied here: a fix that does not carry a check
 outlives its own correctness.
 
-**Checks 1, 2, 5 and 8–10 already run**, as three scripts under [`../../tools/`](../../tools/)
+**Checks 2, 5, 8, 10 and 12–15 already run**, as three scripts under [`../../tools/`](../../tools/)
 written before the engine: `check-docs.py` is the runner and owns the structural checks,
-`register.py` owns the decision register, and `consistency.py` owns checks 1–2 — stated values
+`register.py` owns the decision register, and `consistency.py` owns 2 and 12–15 — stated values
 against reality. They fold in here and are deleted at that point.
+
+The rest have no implementation yet, and the gap is stated rather than left to be inferred from a
+range: check 1 needs `transitions.yaml`, which arrives at ladder step 9, and checks 9 and 11 need
+the surface consolidation and the classification rewrite of step 10. **An inventory that reads as
+if everything in it runs is worse than no inventory**, because the entries with no code behind
+them are exactly the ones nobody thinks to write.
 
 They are split across three files for a reason worth keeping: `check-docs.py` reached the 500-line
 limit this framework publishes, and **raising a limit to fit the code that enforces limits is how

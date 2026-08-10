@@ -659,7 +659,7 @@ flowchart TB
     subgraph EN [" engine/ — PYTHON, DETERMINISTIC "]
         ST["state — sole writer of status.yaml"]
         VD["verdict — gates 7/8/9 computed + attempts"]
-        DR["doctor — 10 consistency checks"]
+        DR["doctor — framework self-consistency"]
         RT["route — lookup over transitions.yaml"]
         PL["plan — tier seed"]
         LD["telemetry — reason codes · attempts · cost"]
