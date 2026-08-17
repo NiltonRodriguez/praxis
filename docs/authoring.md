@@ -38,40 +38,10 @@ Each file under `core/` opens with YAML frontmatter. The generator reads it, `do
 against the schema for its type, and no component may carry a field its type does not define — an
 unknown key is a typo or a convention nobody agreed to, and both should fail.
 
-**This frontmatter is input to the generator. It never ships verbatim.** A generated skill carries
-only fields the Agent Skills standard defines, and everything PRAXIS needs travels inside
-`metadata` — the standard's free-form map, read by our own tooling and not acted on by a harness.
-
-The evidence for that rule differs by harness, and the difference is the reason for it:
-
-| | Claude Code | Antigravity |
-|---|---|---|
-| Unknown top-level field | **Hard error** on packaging or upload | **Undocumented** |
-| `metadata` free-form map | Documented and sanctioned | Not mentioned |
-
-One harness rejects an invented field outright; the other does not say. Relying on an undocumented
-behaviour to be tolerant is how this framework once mapped a hook to an event that did not exist.
-The six standard fields are the only ones documented as safe in one and not contradicted in the
-other, so they are the whole surface.
-
-```yaml
-# core/workflows/task/classify.md  — authored, read by the generator
-name: praxis-classify
-type: workflow
-phase: pre-routing
-gate: null
-
-# generated skill  — only what the standard defines
-name: praxis-classify
-description: "Classify a task into a PRAXIS level"
-metadata:
-  type: workflow
-  phase: pre-routing
-  gate: null
-```
-
-Putting a PRAXIS field at the top level of a generated skill is not a style mistake: packaging or
-upload fails outright. A check verifies that generated frontmatter carries standard fields only.
+**This frontmatter is input to the generator. It never ships verbatim.** A generated file carries
+only the fields **its own target schema** defines — and the targets do not share a schema. What a
+skill accepts, a subagent does not, and vice versa. That is why the authored form is ours and the
+generated form is theirs.
 
 ### Quoting
 
@@ -99,6 +69,12 @@ no exceptions, including the bare entry point `/praxis`.
 | Command | `/praxis-classify`, `/praxis-build-story`, `/praxis-status` |
 | Component `name` | matches the directory exactly |
 
+The standard makes the match a rule rather than a habit — `name` **must** equal the parent
+directory name — and constrains it further: at most 64 characters, only lowercase `a-z`, digits
+and hyphens, never leading, trailing or doubled. `praxis-build-story` is legal;
+`praxis--build-story` and `Praxis-Build-Story` are not, and a subagent name may not contain `:` at
+all.
+
 The prefix is not decoration. A harness puts every skill from every source into one flat command
 namespace, so an unprefixed `/status` or `/sync` collides with whatever else the user installed,
 and a mixed surface where some commands announce their origin and others do not is a surface
@@ -110,43 +86,178 @@ without prefixed directories, but that is a distribution choice, and the prefix 
 identically whether or not it is made. A profile declares how its harness spells the command; no
 component outside a profile writes a harness-specific spelling.
 
-### Fields every type carries
+### What each target actually accepts
 
-| Field | Purpose |
+Taken from the specification and the vendor documentation, not inferred.
+
+**Both harnesses declare conformance to the Agent Skills standard**, so the standard — not either
+vendor — is the contract a skill is written against. On top of it each may add its own fields, and
+a vendor that does documents them as extensions and warns that they do not travel. That gives three
+layers, and knowing which one a field belongs to is what decides where it may be written:
+
+| Layer | Written in |
 |---|---|
-| `name` | Stable identifier, `kebab-case`. Renaming one is a consumer-visible break |
-| `description` | One sentence, imperative, no marketing. Both harnesses surface this to a user |
+| **Standard** — the six fields, the directory conventions, progressive disclosure | `core/` |
+| **Harness extension** — fields one vendor adds and documents as its own | **only a `profile.yaml`**, when it buys something |
+| **Invented** — anything else | nowhere |
+
+**Subagents are outside the standard.** Agent Skills covers skills. Both harnesses have subagents
+and each defines its own schema for them, which is why the two tables below share almost nothing.
+
+**Skill — the Agent Skills standard. Six fields, and no others.**
+
+| Field | Required | Constraint |
+|---|---|---|
+| `name` | Yes | 1–64 chars, lowercase `a-z0-9` and `-`, no leading, trailing or doubled hyphen, **must match the parent directory name** |
+| `description` | Yes | 1–1024 chars, non-empty; says what it does *and* when to use it |
+| `license` | No | Licence name or a bundled licence file |
+| `compatibility` | No | ≤500 chars, environment requirements |
+| `metadata` | No | **A map from string keys to string values** |
+| `allowed-tools` | No | Space-separated tool string. **Experimental — support varies** |
+
+**Subagent — a vendor primitive on both sides, and the two schemas differ.** Neither has a
+`metadata` field, so nothing of ours travels in either.
+
+Only two fields mean the same thing in both:
+
+| Field | Required | Both |
+|---|---|---|
+| `name` | Yes | Unique identifier. In Claude Code it may not contain `:` |
+| `description` | Yes | When to delegate to it. This is what the planner matches against |
+
+Four field names appear in both **with different vocabularies**, which is exactly why they are
+profile territory and never written in `core/`:
+
+| Field | Claude Code | Antigravity |
+|---|---|---|
+| `tools` | Its own tool names, `Agent(...)` and `mcp__<server>` patterns | Its own tool names; **an array, and a misspelling is a documented hang, not an error** |
+| `model` | `sonnet` · `opus` · `haiku` · `fable` · a full ID · `inherit` | `flash` · `pro` · `inherit` |
+| Command policy | `permissionMode`: `default` · `acceptEdits` · `auto` · `dontAsk` · `bypassPermissions` · `plan` | `commandExecutionPolicy`: `off` · `auto` · `eager` · `sandbox` |
+| `skills` · `mcpServers` | Preloaded at startup | Skill paths and server configs |
+
+And the rest exist on one side only — Claude Code adds `disallowedTools`, `maxTurns`, `hooks`,
+`memory`, `background`, `effort`, `isolation`, `color` and `initialPrompt`; Antigravity adds
+`mainAgent`, `subagent` and `plugins`.
+
+Files live at `.claude/agents/<name>.md`, and at `.agents/agents/<name>.md` or
+`.agents/agents/<name>/agent.md`.
+
+**One subagent surface serves both the editor and the command line**, verified rather than assumed:
+the command-line documentation lists the same discovery paths and defers to the same schema, and
+`subagent: true` is what exposes an agent to invocation by the primary one. This is worth checking
+per primitive rather than per vendor — the same vendor's `workflows/` directory is editor-only and
+the command line never reads it, so "the vendor supports X" and "every surface of that vendor
+supports X" are different claims.
+
+**The consequence for authoring is the whole reason this table is here.** A `core/` agent declares
+*intent* — `tier`, `reads`, `writes`, `phases` — and a profile maps intent onto that harness's
+vocabulary. Writing `model: opus` or a literal tool name into `core/` would encode one vendor's
+dictionary into the harness-neutral tree, and the same word means nothing, or something else, next
+door.
+
+**The generator validates tool names against the vocabulary its profile declares.** One harness
+documents that a misspelled tool name makes a subagent *hang* rather than fail. A typo that
+produces no error and no output is the worst failure mode available, and the only place to catch
+it is before the file is written.
+
+**Rules and supporting files carry no frontmatter.** A rule file is Markdown a harness loads whole.
+Templates, guidelines and governance are not harness primitives at all: they travel as supporting
+files under `references/` or `assets/` and are referenced by relative path from the component that
+uses them.
+
+**Where an invented field lands:**
+
+| | Skill | Subagent |
+|---|---|---|
+| Claude Code | **Hard error** on packaging or upload | Ignored |
+| Antigravity | Undocumented | Undocumented |
+
+One target rejects outright and the others are silent, and silence is not permission — treating it
+as permission is how this framework once mapped a hook to an event that did not exist. Writing to
+the standard removes the question: it is the layer both vendors committed to, so it is the only one
+where conformance is a promise rather than an observation.
+
+Two of the six spec fields are worth a caveat even so. `allowed-tools` is marked **experimental**
+by the standard itself, with support varying by implementation, so a guarantee must never rest on
+it. And Antigravity's documentation names only `name` and `description`; the other four are covered
+by its declared conformance rather than by its own pages, which is a weaker guarantee and should be
+treated as one until a profile exercises them.
+
+### The authored schema — ours, and generator input only
+
+These fields exist in `core/` and are read by the generator. They are **not** what ships.
+
+| Field | Every type carries it |
+|---|---|
+| `name` | Matches the file's directory once generated. Renaming is a consumer-visible break |
+| `description` | One sentence: what it does and when to use it. Quoted if it contains a colon |
 | `type` | `agent` · `workflow` · `template` · `guideline` · `governance` |
 | `load` | `always` or `jit` — see § C |
-
-### Fields by type
 
 | Type | Adds |
 |---|---|
 | `agent` | `phases` · `tier` · `writes` · `reads` |
-| `workflow` | `phase` · `agent` · `command` · `inputs` · `outputs` · `gate` |
+| `workflow` | `phase` · `agent` · `inputs` · `outputs` · `gate` |
 | `template` | `produces` — the artifact path pattern it fills |
 | `guideline` | `domain` |
 | `governance` | `applies_to` — the levels it binds |
 
+**There is no `command` field, and its absence is the rule working.** The command is the directory
+name, the directory name is `name`, and a value that exists once cannot disagree with itself. A
+`command` field would be a second copy of `name` with a slash in front, and the first time the two
+drifted, nothing would be able to say which was right.
+
+**`writes` is a contract, not documentation.** It compiles into the permissions block that denies
+the agent every path it did not declare, so an out-of-scope write is refused by the harness before
+it happens rather than reported after. That only works if the field is exact.
+
+**`tier` is intent, not a model.** It says how much capability the work needs; the profile maps it
+onto whatever that harness calls its models. The mapping belongs there because the vocabularies do
+not overlap, and because a tier that named a model would go stale with every vendor release.
+
+### What survives generation
+
 ```yaml
+# core/workflows/task/classify.md  — authored. Rich, typed, ours
 ---
-name: task-classify
-description: Classify a task into a PRAXIS level before an implementation command is chosen
+name: praxis-classify
+description: "Classify a task into a PRAXIS level: hazard first, then size"
 type: workflow
 load: jit
 phase: pre-routing
 agent: task-classifier
-command: /task:classify
 inputs: [description]
 outputs: [last_classification]
 gate: null
 ---
 ```
 
-**`writes` is a contract, not documentation.** It is the list a write-scoping hook is generated
-from, so an agent that writes outside its declaration is denied by the harness rather than
-reported afterwards. That only works if the field is exact.
+```yaml
+# adapters/<harness>/.../praxis-classify/SKILL.md  — generated
+---
+name: praxis-classify
+description: "Classify a task into a PRAXIS level: hazard first, then size"
+metadata:
+  praxis-type: "workflow"
+  praxis-phase: "pre-routing"
+  praxis-gate: ""
+---
+```
+
+Three things in that mapping are the whole point, and each is a constraint the spec imposes:
+
+1. **`metadata` values are strings.** `gate: null` becomes `praxis-gate: ""`; a list becomes a
+   space-separated string. A nested map or a bare `null` under `metadata` is outside the spec, and
+   a validator is entitled to reject it.
+2. **Keys are prefixed `praxis-`.** The spec recommends unique key names to avoid collisions with
+   whatever else writes into that map.
+3. **Everything else is dropped, not relocated.** `type`, `load`, `inputs`, `outputs`, `agent`
+   exist for the generator and for `doctor`. A field the target has no schema for does not get
+   smuggled to the top level.
+
+For a subagent the mapping is narrower still: `name` and `description` cross, execution controls
+come from the profile, and **no PRAXIS metadata travels at all** — that schema has nowhere to put
+it. Anything `doctor` needs about an agent, it reads from `core/`, which is the authority anyway.
 
 ---
 
@@ -159,11 +270,14 @@ reported afterwards. That only works if the field is exact.
 | `always` | In context for every session, whatever the task | **100 lines, hard** |
 | `jit` | Pulled in when the phase, level or domain calls for it | **500 lines** |
 
-**The unit of loading is the file, not the section.** A harness loads a component whole and keeps
-it in the conversation for the rest of the session — it is not re-read and not evicted. Numbering
-sections does not make them separately loadable, so a large component costs its full size from the
-first moment any part of it is needed. The 500-line ceiling is the harness vendors' own guidance
-for a loadable unit, not a number invented here.
+**The unit of loading is the file, not the section.** The standard defines three stages: `name` and
+`description` load at startup for everything (~100 tokens); the body loads whole on activation
+(under 5 000 tokens recommended); referenced files load only when required. A harness keeps an
+activated component in the conversation for the rest of the session — not re-read, not evicted.
+
+So numbering sections buys nothing: a large component costs its full size from the first moment any
+part of it is needed. **The 500-line ceiling is the standard's own guidance for a loadable unit**,
+not a number invented here.
 
 Above 500 a component becomes **a directory: an index plus parts**, never an exception. The index
 carries the frontmatter and a table saying what each part covers and when to load it; each part is
@@ -264,6 +378,42 @@ escaped, and it is the only thing that can make two harnesses disagree about a r
 Because what varies is declarative — input channel, response shape, verb vocabulary — the shim is
 **generated from the profile**, not written twice.
 
+### Declarative enforcement comes first; a hook is what is left over
+
+**Both harnesses scope file writes declaratively, and neither needs a hook to do it.** One takes
+`permissions.deny`; the other takes a `permissions` object with `allow`, `deny` and `ask` lists of
+`action(target)` rules — `write_file(src/)`, `command(git)`, `mcp(server/*)` — evaluated
+**deny before ask before allow**, with directory prefixes granted recursively.
+
+So an agent's `writes` declaration compiles into **a permissions block on both sides**, not into
+code. That matters beyond convenience: a declarative deny is enforced by the harness before the
+tool call happens, while a hook is a process that has to run, succeed and answer in time. Anything
+expressible as a rule is written as a rule, and a hook is reserved for what rules cannot say.
+
+### The hook contract
+
+A hook is configured, not compiled: an event name and a command with a timeout. What differs is
+the payload and the vocabulary, and both are declared in the profile.
+
+| | |
+|---|---|
+| Events | `PreToolUse` · `PostToolUse` · `PreInvocation` · `PostInvocation` · `Stop` on one side; `PreToolUse` · `PostToolUse` · `SessionStart` · `Stop` on the other |
+| Configured in | `hooks.json` under the customization directory · or the harness settings file |
+| Transport | JSON on stdin, JSON on stdout. One harness uses **camelCase** field names |
+| Blocking verbs | `allow` · `deny` · `ask` · `force_ask` · `deny_unless_prior_grant` |
+| Timeout | Declared per handler, **defaulting to 30 seconds** |
+
+Three consequences bind every shim we generate:
+
+1. **It must finish well inside the timeout.** A shim that calls the engine, which reads a file and
+   returns, is milliseconds. A shim that grows work is a hook that intermittently does not answer,
+   and a guardrail that sometimes does not answer is worse than none.
+2. **It reads the payload by field name, and field names are a profile fact.** A shim that hardcodes
+   one vendor's casing is a shim that silently receives nothing on the other.
+3. **Only the event names overlap partially.** Three names match across the two; the rest do not,
+   and one has no counterpart at all. A profile that cannot express a guarantee declares the
+   capability `unavailable` rather than approximating it.
+
 ### Invocation
 
 The default form is `python -m engine.<module>`, and the profile declares the exact string.
@@ -332,6 +482,11 @@ practice:
 They are suggestions in a guideline, not requirements and not framework components. Shipping an
 MCP server would be a new distribution surface with its own lifecycle, and that requires a
 recorded decision rather than drift.
+
+**Granting a subagent an MCP server is a profile decision.** Both harnesses can attach servers to a
+subagent and both can gate them through permissions, with their own syntax for naming a server and
+its tools. A `core/` agent never names one: it declares what it needs to do, and a profile decides
+what that harness hands it.
 
 ---
 
